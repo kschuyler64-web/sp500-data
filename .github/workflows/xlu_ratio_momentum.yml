@@ -1,0 +1,40 @@
+name: XLU ratio momentum research (fork only)
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "First date to include"
+        required: true
+        default: "2007-01-01"
+      costs_bps:
+        description: "Comma-separated one-way transaction costs in bps"
+        required: true
+        default: "0,5,10,20"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: xlu-research-test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy
+      - name: Run canonical-data backtest
+        run: |
+          python research/xlu_ratio_momentum.py --start "${{ inputs.start_date }}" --costs "${{ inputs.costs_bps }}" --out research_output
+      - name: Upload reproducible outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: xlu-ratio-momentum-results
+          path: |
+            research_output/summary.csv
+            research_output/daily_equity.csv
+            research_output/methodology.json
+          if-no-files-found: error
