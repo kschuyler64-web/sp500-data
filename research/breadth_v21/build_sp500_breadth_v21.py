@@ -111,10 +111,10 @@ def main():
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) n252, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) f20, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) f50, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) f200, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) f252,
       lag(px) OVER(PARTITION BY ticker ORDER BY date) prev,lag(date) OVER(PARTITION BY ticker ORDER BY date) prevdate FROM s)
       SELECT *,(n20=20 AND session_seq-f20=19) full20,(n50=50 AND session_seq-f50=49) full50,(n200=200 AND session_seq-f200=199) full200,(n252=252 AND session_seq-f252=251) full252,
-      CASE WHEN prevdate IS DISTINCT FROM session_prev THEN NULL WHEN px>prev THEN 1 WHEN px<prev THEN -1 ELSE 0 END direction,
-      CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px>prev THEN volume ELSE 0 END upvol,
-      CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px<prev THEN volume ELSE 0 END downvol,
-      CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL ELSE volume END dirvol FROM r""")
+      CASE WHEN prev IS NULL OR prevdate IS DISTINCT FROM session_prev THEN NULL WHEN px>prev THEN 1 WHEN px<prev THEN -1 ELSE 0 END direction,
+      CASE WHEN prev IS NULL OR prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px>prev THEN volume ELSE 0 END upvol,
+      CASE WHEN prev IS NULL OR prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px<prev THEN volume ELSE 0 END downvol,
+      CASE WHEN prev IS NULL OR prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL ELSE volume END dirvol FROM r""")
     con.execute("""CREATE TEMP VIEW mt AS SELECT i.* FROM ind i JOIN mem m ON i.ticker=m.ticker AND i.date>=m.st AND (m.en IS NULL OR i.date<m.en)""")
     x=con.execute("""WITH ac AS (SELECT c.date,count(*) active FROM cal c JOIN mem m ON c.date>=m.st AND (m.en IS NULL OR c.date<m.en) GROUP BY c.date),
     d AS (SELECT date,count(*) priced,count(*) FILTER(WHERE full20) e20,count(*) FILTER(WHERE full50) e50,count(*) FILTER(WHERE full200) e200,count(*) FILTER(WHERE full252) e252,
