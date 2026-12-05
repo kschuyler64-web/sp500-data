@@ -66,12 +66,10 @@ def main():
     raw["adj_open"] = raw["open"] * raw["adj_close"] / raw["close"]
     close = raw.pivot(index="date", columns="ticker", values="adj_close")
     opn = raw.pivot(index="date", columns="ticker", values="adj_open")
-    common = close.dropna(subset=TICKERS).index.intersection(opn.dropna(subset=TICKERS).index)
-    close, opn = close.loc[common, TICKERS], opn.loc[common, TICKERS]
-    if len(common) < 300:
-        raise RuntimeError(f"Insufficient common history: {len(common)} sessions")
-
-    monthly = close.resample("ME").last().dropna(subset=["SPY","XLU"])
+    available = sorted(set(raw["ticker"].unique()))
+    if not {"SPY", "XLU"}.issubset(available):
+        raise RuntimeError(f"Canonical file lacks required signal tickers SPY/XLU; found {available}")
+    monthly = close[["SPY", "XLU"]].resample("ME").last().dropna()
     ratio = monthly["SPY"] / monthly["XLU"]
     momentum = ratio / ratio.shift(10) - 1
     signal = momentum.gt(0).where(momentum.notna())
@@ -79,22 +77,31 @@ def main():
 
     costs = [float(x) for x in args.costs.split(",") if x.strip()]
     rows, equity_rows = [], []
-    # Buy-and-hold reference series, adjusted close-to-close.
-    daily_asset_returns = close.pct_change().fillna(0.0)
-    for t in ["SPY","XLU","BIL","SHY"]:
-        eq = 100000 * (1 + daily_asset_returns[t]).cumprod()
-        rows.append(metrics(daily_asset_returns[t], eq, 0, 0,
+    # Buy-and-hold references are calculated independently for each available ETF.
+    for t in [x for x in ["SPY","XLU","BIL","SHY"] if x in close.columns]:
+        asset = close[t].dropna()
+        asset_ret = asset.pct_change().fillna(0.0)
+        eq = 100000 * (1 + asset_ret).cumprod()
+        rows.append(metrics(asset_ret, eq, 0, 0,
                             1 if t=="SPY" else 0, 0 if t=="SPY" else 1,
                             f"{t} buy-and-hold", 0))
 
+    tested_defensives = []
     for defensive in ["XLU","BIL","SHY"]:
+        if defensive not in close.columns or defensive not in opn.columns:
+            continue
+        pair_dates = close[["SPY", defensive]].dropna().index.intersection(
+            opn[["SPY", defensive]].dropna().index)
+        if len(pair_dates) < 300:
+            continue
+        tested_defensives.append(defensive)
         for bps in costs:
             w_prev = {"SPY":1.0, defensive:0.0}
             wealth = 100000.0
             rets, vals = [], []
             total_turnover, changes = 0.0, 0
             spy_weights, def_weights = [], []
-            dates = list(common)
+            dates = list(pair_dates)
             for i, dt in enumerate(dates):
                 if i == 0:
                     vals.append(wealth); rets.append(0.0)
@@ -102,7 +109,6 @@ def main():
                     continue
                 prev_dt = dates[i-1]
                 target = dict(w_prev)
-                # New month: prior completed month's close signal is now tradable.
                 if dt.to_period("M") != prev_dt.to_period("M"):
                     sig = signal_by_period.get(prev_dt.to_period("M"), np.nan)
                     if pd.notna(sig):
@@ -129,15 +135,17 @@ def main():
             equity_rows.append(pd.DataFrame({"date":idx, "strategy":f"{defensive}_{bps}bps",
                                              "equity":e.values, "daily_return":r.values,
                                              "SPY_weight":spy_weights, "defensive_weight":def_weights}))
+    if not tested_defensives:
+        raise RuntimeError(f"No defensive ETF had sufficient paired data. Available tickers: {available}")
     summary = pd.DataFrame(rows)
     summary.to_csv(os.path.join(args.out,"summary.csv"), index=False)
     if equity_rows:
         pd.concat(equity_rows, ignore_index=True).to_csv(os.path.join(args.out,"daily_equity.csv"), index=False)
     meta = {
         "source_url": args.url, "start_filter": args.start,
-        "first_common_session": str(common.min().date()),
-        "last_common_session": str(common.max().date()),
-        "common_sessions": int(len(common)), "tickers": TICKERS,
+        "first_common_session": str(raw["date"].min().date()),
+        "last_common_session": str(raw["date"].max().date()),
+        "available_tickers_in_query": available, "tested_defensives": tested_defensives,
         "signal": "completed month-end SPY/XLU adjusted-close ratio vs 10 completed months earlier; positive => SPY, otherwise defensive",
         "execution": "next common session open; adjusted open = raw open * adj_close / close",
         "costs_bps_per_side": costs,
