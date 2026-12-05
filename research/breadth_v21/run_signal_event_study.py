@@ -123,7 +123,11 @@ def main():
     spy=load_spy(a.prices_parquet); vix=load_vix()
     br=pd.read_csv(a.breadth,parse_dates=['date']).set_index('date').sort_index()
     d=spy.join(vix,how='left').join(br,how='left')
-    if d.vix.isna().any(): raise ValueError(f"Missing CBOE VIX on {int(d.vix.isna().sum())} SPY sessions")
+    # Preserve missing VIX as unknown rather than failing the whole event study or
+    # forward-filling an unobserved volatility reading. VIX-dependent rules naturally
+    # fail closed on those dates; report every affected SPY session in the output.
+    d['vix_verified']=d.vix.notna()
+    vix_missing_dates=[str(x.date()) for x in d.index[d.vix.isna()]]
     if d.pct_above_200d.isna().any(): print(f"NOTE: 200d breadth unavailable on {int(d.pct_above_200d.isna().sum())} SPY sessions; breadth-dependent signals fail closed.")
     for c in ['pct_above_20d','pct_above_50d','pct_above_200d','pct_within_1pct_52w_low','advancing_volume','declining_volume']:
         if c not in d: raise ValueError(f"Breadth input missing {c}")
@@ -205,6 +209,7 @@ def main():
     summary.update({
       'spy_first_date':str(d.index.min().date()),'spy_last_date':str(d.index.max().date()),
       'sessions':len(d),'vix_source':VIX_URL,
+      'vix_missing_sessions':int((~d.vix_verified).sum()),'vix_missing_dates':vix_missing_dates,
       'breadth_200d_verified_sessions':int(d.pct_above_200d.notna().sum()),
       'volume_verified_sessions':int(d.up_volume_share.notna().sum()),
       'evaluation_note':'Signal/event study only. Not a portfolio backtest; no BIL defensive returns or execution accounting included.',
