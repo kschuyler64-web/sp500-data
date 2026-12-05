@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Descriptive IEF-vs-SHY rate-regime attribution during frozen strategy defensive days.
 
-Uses the canonical ETF price parquet and FRED DGS10/DGS2. Does not alter signals.
-Rate regimes are classified retrospectively by trailing 63-session yield change:
-falling <= -0.25 percentage points; rising >= +0.25; otherwise stable.
+Uses canonical ETF prices and FRED DGS10/DGS2. Does not alter the allocation signal.
+Rate regimes use trailing 63-observation DGS10 change: falling <= -0.25 percentage
+points; rising >= +0.25; otherwise stable. Classification is retrospective.
 """
 import argparse, os, json
 import duckdb
@@ -23,10 +23,11 @@ def main():
     os.makedirs(args.out,exist_ok=True)
 
     eq=pd.read_csv(args.equity,parse_dates=["date"])
-    # IEF strategy dates define defensive exposure intervals. The same dates are
-    # used for SHY, avoiding any difference in signal timing.
-    ie=eq[eq.strategy=="IEF_0bps"].set_index("date")
-    if ie.empty: raise RuntimeError("IEF_0bps strategy series missing from daily_equity.csv")
+    # Float formatting in the existing output writes 0.0bps, not 0bps.
+    zero_ief=eq[(eq.strategy.astype(str).str.match(r"^IEF_0(?:\.0)?bps$"))].copy()
+    if zero_ief.empty:
+        raise RuntimeError(f"Zero-cost IEF strategy series missing; found labels: {sorted(eq.strategy.astype(str).unique())}")
+    ie=zero_ief.set_index("date")
     defensive=ie["defensive_weight"]>0.5
 
     con=duckdb.connect()
@@ -42,15 +43,20 @@ def main():
 
     yields=pd.read_csv(args.fred_url)
     yields.columns=[c.strip() for c in yields.columns]
-    date_col=yields.columns[0]
+    date_col=next((c for c in yields.columns if c.upper() in ["DATE","observation_date"]),yields.columns[0])
     yields[date_col]=pd.to_datetime(yields[date_col])
     yields=yields.rename(columns={date_col:"date"}).set_index("date")
+    missing=[c for c in ["DGS10","DGS2"] if c not in yields.columns]
+    if missing:
+        raise RuntimeError(f"FRED CSV missing required columns {missing}; returned columns: {list(yields.columns)}")
     for c in ["DGS10","DGS2"]:
         yields[c]=pd.to_numeric(yields[c],errors="coerce")
-    # FRED values are percent yields; differences are percentage points.
+
+    # Align rates to trading dates and carry forward only the most recent published observation.
+    yields=yields.reindex(rets.index).ffill()
     y10_63=yields["DGS10"]-yields["DGS10"].shift(63)
     y2_63=yields["DGS2"]-yields["DGS2"].shift(63)
-    regime=pd.Series("stable",index=yields.index)
+    regime=pd.Series("stable",index=yields.index,dtype="object")
     regime[y10_63<=-0.25]="falling"
     regime[y10_63>=0.25]="rising"
 
@@ -76,7 +82,7 @@ def main():
     pd.DataFrame(summaries).to_csv(os.path.join(args.out,"rate_regime_summary.csv"),index=False)
     d.to_csv(os.path.join(args.out,"daily_rate_join.csv"))
     meta={"price_source":args.price_url,"yield_source":args.fred_url,"yield_series":{"DGS10":"10-year Treasury constant maturity yield","DGS2":"2-year Treasury constant maturity yield"},
-          "regime_rule":"retrospective trailing 63-session DGS10 change: falling <= -0.25 percentage points; rising >= +0.25; otherwise stable",
+          "regime_rule":"retrospective trailing 63 trading-session DGS10 change: falling <= -0.25 percentage points; rising >= +0.25; otherwise stable",
           "defensive_day_rule":"use dates when frozen SPY/XLU->IEF 0bps strategy defensive_weight > 0.5; compare IEF and SHY on exactly the same dates",
           "caveat":"Descriptive attribution, not a tradable signal. FRED yield changes are not ETF duration-adjusted returns."}
     with open(os.path.join(args.out,"methodology.json"),"w") as f: json.dump(meta,f,indent=2)
