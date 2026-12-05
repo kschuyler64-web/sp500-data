@@ -1,0 +1,121 @@
+name: Isolated S&P 500 breadth research
+
+on:
+  workflow_dispatch:
+    inputs:
+      membership_mode:
+        description: 'point-in-time is preferred; current-constituents is a survivorship-biased sensitivity only'
+        type: choice
+        required: true
+        default: point-in-time
+        options: [point-in-time, current-constituents]
+      source_priority:
+        description: 'Optional comma-separated primary source priority, highest priority first'
+        type: string
+        required: false
+        default: ''
+      min_coverage:
+        description: 'Minimum full-window price coverage (0–1)'
+        type: string
+        required: true
+        default: '0.95'
+      min_volume_coverage:
+        description: 'Minimum volume coverage (0–1)'
+        type: string
+        required: true
+        default: '0.95'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-breadth-research
+  cancel-in-progress: false
+
+jobs:
+  breadth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check pandas duckdb pyarrow
+
+      - name: Run breadth contract tests
+        run: python -m unittest discover -s research/breadth_v21 -p 'test_*.py'
+
+      - name: Download published point-in-time data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research_input research_output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir research_input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'membership_intervals.parquet' --dir research_input
+          test -s research_input/prices.parquet
+          test -s research_input/membership_intervals.parquet
+          sha256sum research_input/prices.parquet research_input/membership_intervals.parquet > research_output/input_sha256.txt
+
+      - name: Inventory source labels and validate selection policy
+        id: inventory
+        env:
+          SOURCE_PRIORITY: ${{ inputs.source_priority }}
+        run: |
+          python research/breadth_v21/source_inventory.py \
+            --prices research_input/prices.parquet \
+            --output research_output/source_inventory.csv \
+            --priority "$SOURCE_PRIORITY" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Build point-in-time breadth series
+        if: steps.inventory.outputs.ready == 'true'
+        env:
+          MEMBERSHIP_MODE: ${{ inputs.membership_mode }}
+          SOURCE_PRIORITY: ${{ inputs.source_priority }}
+          MIN_COVERAGE: ${{ inputs.min_coverage }}
+          MIN_VOLUME_COVERAGE: ${{ inputs.min_volume_coverage }}
+        run: |
+          args=(
+            --prices research_input/prices.parquet
+            --membership research_input/membership_intervals.parquet
+            --membership-mode "$MEMBERSHIP_MODE"
+            --output research_output/sp500_breadth_v21.csv
+            --source-report research_output/breadth_source_selection_v21.csv
+            --min-coverage "$MIN_COVERAGE"
+            --min-volume-coverage "$MIN_VOLUME_COVERAGE"
+          )
+          if [ -n "$SOURCE_PRIORITY" ]; then args+=(--source-priority "$SOURCE_PRIORITY"); fi
+          python research/breadth_v21/build_sp500_breadth_v21.py "${args[@]}"
+
+      - name: Write run manifest
+        if: always()
+        env:
+          MEMBERSHIP_MODE: ${{ inputs.membership_mode }}
+          SOURCE_PRIORITY: ${{ inputs.source_priority }}
+          MIN_COVERAGE: ${{ inputs.min_coverage }}
+          MIN_VOLUME_COVERAGE: ${{ inputs.min_volume_coverage }}
+          INVENTORY_READY: ${{ steps.inventory.outputs.ready }}
+          INVENTORY_REASON: ${{ steps.inventory.outputs.reason }}
+        run: |
+          {
+            echo "Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Commit: $GITHUB_SHA"
+            echo "Membership mode: $MEMBERSHIP_MODE"
+            echo "Minimum price coverage: $MIN_COVERAGE"
+            echo "Minimum volume coverage: $MIN_VOLUME_COVERAGE"
+            echo "Source priority: ${SOURCE_PRIORITY:-not supplied}"
+            echo "Source inventory ready: ${INVENTORY_READY:-not reached}"
+            echo "Source inventory result: ${INVENTORY_REASON:-not available}"
+            echo "This workflow produces breadth inputs only; it does not run a trading strategy."
+          } > research_output/research_manifest.txt
+
+      - name: Upload research outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp500-breadth-research-${{ github.run_id }}
+          path: research_output/
+          if-no-files-found: warn
+          retention-days: 30
