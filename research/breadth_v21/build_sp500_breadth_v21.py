@@ -91,13 +91,13 @@ def main():
     if bad or ov: raise ValueError(f"Invalid membership={bad}; overlaps={ov}")
     if a.calendar:
         src=f"read_parquet('{q(a.calendar)}')" if Path(a.calendar).suffix.lower() in ('.parquet','.pq') else f"read_csv_auto('{q(a.calendar)}')"
-        con.execute(f"CREATE TEMP VIEW cal AS SELECT DISTINCT CAST(date AS DATE) date FROM {src} WHERE date IS NOT NULL")
+        con.execute(f"CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT CAST(date AS DATE) date FROM {src} WHERE date IS NOT NULL)")
         calnote='explicit calendar'
     elif con.execute("SELECT count(*) FROM prices WHERE ticker='SPY'").fetchone()[0]:
-        con.execute("CREATE TEMP VIEW cal AS SELECT DISTINCT date FROM prices WHERE ticker='SPY'"); calnote='SPY calendar'
+        con.execute("CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices WHERE ticker='SPY')"); calnote='SPY calendar'
     else:
-        con.execute("CREATE TEMP VIEW cal AS SELECT DISTINCT date FROM prices"); calnote='fallback union calendar; unverified'
-    con.execute("""CREATE TEMP VIEW ind AS WITH s AS (SELECT p.*,c.date caldate,
+        con.execute("CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices)"); calnote='fallback union calendar; unverified'
+    con.execute("""CREATE TEMP VIEW ind AS WITH s AS (SELECT p.*,c.session_prev,
       CASE WHEN lower(base_source) IN ('tiingo','wiki','crsp') THEN close*EXP(-COALESCE(SUM(LN(CASE WHEN stock_splits IS NULL OR stock_splits=0 THEN 1.0 ELSE stock_splits END)) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING),0)) ELSE close END px
       FROM selected p JOIN cal c ON p.date=c.date),
       r AS (SELECT *,row_number() OVER(PARTITION BY ticker ORDER BY date) seq,
@@ -109,8 +109,7 @@ def main():
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) n50,
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) n200,
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) n252,
-      lag(px) OVER(PARTITION BY ticker ORDER BY date) prev,lag(date) OVER(PARTITION BY ticker ORDER BY date) prevdate,
-      lag(date) OVER(ORDER BY date) session_prev FROM s)
+      lag(px) OVER(PARTITION BY ticker ORDER BY date) prev,lag(date) OVER(PARTITION BY ticker ORDER BY date) prevdate FROM s)
       SELECT *,n20=20 full20,n50=50 full50,n200=200 full200,n252=252 full252,
       CASE WHEN prevdate IS DISTINCT FROM session_prev THEN NULL WHEN px>prev THEN 1 WHEN px<prev THEN -1 ELSE 0 END direction,
       CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px>prev THEN volume ELSE 0 END upvol,
