@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 DEFAULT_URL = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
-TICKERS = ["SPY", "XLU", "BIL", "SHY"]
+TICKERS = ["SPY", "XLU", "BIL", "SHY", "IEF", "SGOV", "CSHI"]
 
 def metrics(returns, equity, turnover, trades, avg_spy, avg_def, label, cost_bps):
     r = returns.dropna()
@@ -54,7 +54,7 @@ def main():
     q = f"""
       SELECT CAST(date AS DATE) AS date, ticker, open, close, adj_close
       FROM read_parquet('{args.url}')
-      WHERE ticker IN ('SPY','XLU','BIL','SHY')
+      WHERE ticker IN ('SPY','XLU','BIL','SHY','IEF','SGOV','CSHI')
         AND date >= DATE '{args.start}'
       ORDER BY date, ticker
     """
@@ -78,7 +78,7 @@ def main():
     costs = [float(x) for x in args.costs.split(",") if x.strip()]
     rows, equity_rows = [], []
     # Buy-and-hold references are calculated independently for each available ETF.
-    for t in [x for x in ["SPY","XLU","BIL","SHY"] if x in close.columns]:
+    for t in [x for x in ["SPY","XLU","BIL","SHY","IEF","SGOV","CSHI"] if x in close.columns]:
         asset = close[t].dropna()
         asset_ret = asset.pct_change().fillna(0.0)
         eq = 100000 * (1 + asset_ret).cumprod()
@@ -87,7 +87,7 @@ def main():
                             f"{t} buy-and-hold", 0))
 
     tested_defensives = []
-    for defensive in ["XLU","BIL","SHY"]:
+    for defensive in ["XLU","BIL","SHY","IEF","SGOV","CSHI"]:
         if defensive not in close.columns or defensive not in opn.columns:
             continue
         pair_dates = close[["SPY", defensive]].dropna().index.intersection(
