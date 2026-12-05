@@ -46,7 +46,7 @@ def main():
         "xlu_lead": (xlu_ratio > xlu_ratio.shift(10)),
         "ief_duration_lead": (duration_ratio > duration_ratio.shift(10)),
     }, index=monthly.index)
-    tags = tags.dropna()
+    # Comparisons against an unavailable 10-month lookback evaluate False, not NaN.\n    # Explicitly exclude those warm-up months so they are never mislabeled as SHY-favored.\n    valid = xlu_ratio.shift(10).notna() & duration_ratio.shift(10).notna()\n    tags = tags.loc[valid].copy()
     tags["environment"] = np.select(
         [tags.xlu_lead & tags.ief_duration_lead,
          tags.xlu_lead & ~tags.ief_duration_lead,
