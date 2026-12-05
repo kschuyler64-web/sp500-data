@@ -94,10 +94,10 @@ def main():
         con.execute(f"CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT CAST(date AS DATE) date FROM {src} WHERE date IS NOT NULL)")
         calnote='explicit calendar'
     elif con.execute("SELECT count(*) FROM prices WHERE ticker='SPY'").fetchone()[0]:
-        con.execute("CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices WHERE ticker='SPY')"); calnote='SPY calendar'
+        con.execute("CREATE TEMP VIEW cal AS SELECT date,row_number() OVER(ORDER BY date) session_seq,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices WHERE ticker='SPY')"); calnote='SPY calendar'
     else:
-        con.execute("CREATE TEMP VIEW cal AS SELECT date,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices)"); calnote='fallback union calendar; unverified'
-    con.execute("""CREATE TEMP VIEW ind AS WITH s AS (SELECT p.*,c.session_prev,
+        con.execute("CREATE TEMP VIEW cal AS SELECT date,row_number() OVER(ORDER BY date) session_seq,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices)"); calnote='fallback union calendar; unverified'
+    con.execute("""CREATE TEMP VIEW ind AS WITH s AS (SELECT p.*,c.session_prev,c.session_seq,
       CASE WHEN lower(base_source) IN ('tiingo','wiki','crsp') THEN close*EXP(-COALESCE(SUM(LN(CASE WHEN stock_splits IS NULL OR stock_splits=0 THEN 1.0 ELSE stock_splits END)) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING),0)) ELSE close END px
       FROM selected p JOIN cal c ON p.date=c.date),
       r AS (SELECT *,row_number() OVER(PARTITION BY ticker ORDER BY date) seq,
@@ -108,9 +108,9 @@ def main():
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) n20,
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) n50,
       count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) n200,
-      count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) n252,
+      count(*) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) n252, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) f20, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) f50, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) f200, min(session_seq) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW) f252,
       lag(px) OVER(PARTITION BY ticker ORDER BY date) prev,lag(date) OVER(PARTITION BY ticker ORDER BY date) prevdate FROM s)
-      SELECT *,n20=20 full20,n50=50 full50,n200=200 full200,n252=252 full252,
+      SELECT *,(n20=20 AND session_seq-f20=19) full20,(n50=50 AND session_seq-f50=49) full50,(n200=200 AND session_seq-f200=199) full200,(n252=252 AND session_seq-f252=251) full252,
       CASE WHEN prevdate IS DISTINCT FROM session_prev THEN NULL WHEN px>prev THEN 1 WHEN px<prev THEN -1 ELSE 0 END direction,
       CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px>prev THEN volume ELSE 0 END upvol,
       CASE WHEN prevdate IS DISTINCT FROM session_prev OR volume IS NULL OR volume<=0 THEN NULL WHEN px<prev THEN volume ELSE 0 END downvol,
