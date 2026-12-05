@@ -31,12 +31,9 @@ jobs:
       - name: Run canonical-data backtest
         run: |
           python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
-      # Environment tags exclude the initial 10-month signal warm-up.
-      - name: Record environment-tag version
-        run: echo "Using explicit 10-month warm-up exclusion"
-      - name: Run monthly environment-tag analysis
+      - name: Run IEF versus SHY rate-regime attribution
         run: |
-          python research/environment_tag_analysis.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --out environment_output
+          python research/ief_shy_rate_regime.py --equity research_output/daily_equity.csv --out rate_output
       - name: Upload reproducible outputs
         uses: actions/upload-artifact@v4
         with:
@@ -45,7 +42,7 @@ jobs:
             research_output/summary.csv
             research_output/daily_equity.csv
             research_output/methodology.json
-            environment_output/environment_asset_performance.csv
-            environment_output/monthly_environment_tags.csv
-            environment_output/methodology.json
+            rate_output/rate_regime_summary.csv
+            rate_output/daily_rate_join.csv
+            rate_output/methodology.json
           if-no-files-found: error
