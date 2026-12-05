@@ -31,7 +31,7 @@ jobs:
       - name: Run canonical-data backtest
         run: |
           python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
-      - name: Run defensive sector alternative comparison (fixed target-weight vector)
+      - name: Run defensive sector alternative comparison (corrected complete target-weight vector)
         run: |
           python research/xlu_defensive_sector_comparison.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out sector_output
       - name: Run exact IEF/SHY defensive blend comparison
