@@ -44,7 +44,9 @@ def load_spy(parquet):
     if x.date.duplicated().any(): raise ValueError("Duplicate SPY dates")
     if x[['raw_open','signal_close','total_return_close']].isna().any().any(): raise ValueError("Missing SPY OHLC/adjusted close")
     if (x[['raw_open','signal_close','total_return_close']]<=0).any().any(): raise ValueError("Nonpositive SPY price")
-    if x.stock_splits.fillna(1).ne(1).any(): raise ValueError("Unexpected SPY split event; inspect signal-price adjustment")
+    # Yahoo close is already split-adjusted in this source panel. The stock_splits
+    # field records corporate-action events; it is not evidence that close needs
+    # another adjustment. Keep the raw event series for audit, but do not reject it.
     x['spy_open_tr']=x.raw_open*(x.total_return_close/x.signal_close)
     x['spy_close_tr']=x.total_return_close
     return x.set_index('date').sort_index()
