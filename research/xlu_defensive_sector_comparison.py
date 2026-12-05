@@ -44,7 +44,7 @@ def main():
     dt,prior=dates[i],dates[i-1];target=prev.copy()
     if dt.to_period("M")!=prior.to_period("M"):
      s=sig.get(prior.to_period("M"),np.nan)
-     if pd.notna(s): target={"SPY":1.,"XLU":0.,"XLP":0.,"XLV":0.,"IEF":0.} if bool(s) else {"SPY":0.,**dw}
+     if pd.notna(s): target={"SPY":1.,"XLU":0.,"XLP":0.,"XLV":0.,"IEF":0.} if bool(s) else {"SPY":0.,"XLU":0.,"XLP":0.,"XLV":0.,"IEF":0.,**dw}
     t=sum(abs(target[k]-prev[k]) for k in prev)
     if t>1e-12:changes+=1
     turn+=t
