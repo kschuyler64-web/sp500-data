@@ -31,6 +31,9 @@ jobs:
       - name: Run canonical-data backtest
         run: |
           python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
+      - name: Run defensive sector alternative comparison
+        run: |
+          python research/xlu_defensive_sector_comparison.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out sector_output
       - name: Run exact IEF/SHY defensive blend comparison
         run: |
           python research/xlu_ief_shy_blend.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out blend_output
@@ -52,4 +55,7 @@ jobs:
             blend_output/summary.csv
             blend_output/daily_equity.csv
             blend_output/methodology.json
+            sector_output/summary.csv
+            sector_output/daily_equity.csv
+            sector_output/methodology.json
           if-no-files-found: error
