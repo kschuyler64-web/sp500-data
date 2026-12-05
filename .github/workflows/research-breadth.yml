@@ -89,6 +89,10 @@ jobs:
           if [ -n "$SOURCE_PRIORITY" ]; then args+=(--source-priority "$SOURCE_PRIORITY"); fi
           python research/breadth_v21/build_sp500_breadth_v21.py "${args[@]}"
 
+      - name: Compile signal event-study script
+        if: steps.inventory.outputs.ready == 'true'
+        run: python -m py_compile research/breadth_v21/run_signal_event_study.py
+
       - name: Run SPY + CBOE VIX signal event study
         if: steps.inventory.outputs.ready == 'true'
         run: |
