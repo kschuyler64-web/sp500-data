@@ -32,7 +32,9 @@ jobs:
         run: |
           python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
       # Environment tags exclude the initial 10-month signal warm-up.
-      - name: Record environment-tag version\n        run: echo "Using explicit 10-month warm-up exclusion"\n      - name: Run monthly environment-tag analysis
+      - name: Record environment-tag version
+        run: echo "Using explicit 10-month warm-up exclusion"
+      - name: Run monthly environment-tag analysis
         run: |
           python research/environment_tag_analysis.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --out environment_output
       - name: Upload reproducible outputs
