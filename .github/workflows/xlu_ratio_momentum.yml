@@ -1,5 +1,7 @@
 name: XLU ratio momentum research (fork only)
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       start_date:
@@ -28,7 +30,7 @@ jobs:
         run: pip install duckdb pandas numpy
       - name: Run canonical-data backtest
         run: |
-          python research/xlu_ratio_momentum.py --start "${{ inputs.start_date }}" --costs "${{ inputs.costs_bps }}" --out research_output
+          python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
       - name: Upload reproducible outputs
         uses: actions/upload-artifact@v4
         with:
