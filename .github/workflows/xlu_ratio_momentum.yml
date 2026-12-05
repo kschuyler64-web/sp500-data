@@ -31,7 +31,7 @@ jobs:
       - name: Run canonical-data backtest
         run: |
           python research/xlu_ratio_momentum.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out research_output
-      - name: Run monthly environment-tag analysis
+      # Environment tags exclude the initial 10-month signal warm-up.\n      - name: Run monthly environment-tag analysis
         run: |
           python research/environment_tag_analysis.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --out environment_output
       - name: Upload reproducible outputs
