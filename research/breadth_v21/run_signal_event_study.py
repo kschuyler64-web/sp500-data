@@ -110,7 +110,7 @@ def event_rows(d, mask, name):
         end=min(entry+126,len(d)-1)
         path=d.spy_close_tr.iloc[entry:end+1].to_numpy(float)
         peaks=np.maximum.accumulate(np.r_[p0,path])
-        dd=path/peaks-1
+        dd=path/peaks[1:]-1
         r['max_drawdown_next_6m_pct']=float(dd.min()*100) if len(dd) else np.nan
         rows.append(r)
     return rows, int(starts.sum()), int(mask.fillna(False).sum())
