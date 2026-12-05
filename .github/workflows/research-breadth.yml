@@ -89,6 +89,14 @@ jobs:
           if [ -n "$SOURCE_PRIORITY" ]; then args+=(--source-priority "$SOURCE_PRIORITY"); fi
           python research/breadth_v21/build_sp500_breadth_v21.py "${args[@]}"
 
+      - name: Run SPY + CBOE VIX signal event study
+        if: steps.inventory.outputs.ready == 'true'
+        run: |
+          python research/breadth_v21/run_signal_event_study.py \
+            --prices-parquet research_input/prices.parquet \
+            --breadth research_output/sp500_breadth_v21.csv \
+            --output-dir research_output
+
       - name: Write run manifest
         if: always()
         env:
