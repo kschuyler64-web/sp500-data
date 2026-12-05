@@ -98,7 +98,7 @@ def main():
     else:
         con.execute("CREATE TEMP VIEW cal AS SELECT date,row_number() OVER(ORDER BY date) session_seq,lag(date) OVER(ORDER BY date) session_prev FROM (SELECT DISTINCT date FROM prices)"); calnote='fallback union calendar; unverified'
     con.execute("""CREATE TEMP VIEW ind AS WITH s AS (SELECT p.*,c.session_prev,c.session_seq,
-      CASE WHEN lower(base_source) IN ('tiingo','wiki','crsp') THEN close*EXP(-COALESCE(SUM(LN(CASE WHEN stock_splits IS NULL OR stock_splits=0 THEN 1.0 ELSE stock_splits END)) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING),0)) ELSE close END px
+      CASE WHEN lower(base_source) IN ('tiingo','wiki','crsp') THEN p.close*EXP(-COALESCE(SUM(LN(CASE WHEN p.stock_splits IS NULL OR p.stock_splits=0 THEN 1.0 ELSE p.stock_splits END)) OVER(PARTITION BY p.ticker ORDER BY p.date ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING),0)) ELSE p.close END px
       FROM selected p JOIN cal c ON p.date=c.date),
       r AS (SELECT *,row_number() OVER(PARTITION BY ticker ORDER BY date) seq,
       avg(px) OVER(PARTITION BY ticker ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW) m20,
