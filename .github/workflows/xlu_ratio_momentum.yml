@@ -37,6 +37,9 @@ jobs:
       - name: Run exact IEF/SHY defensive blend comparison
         run: |
           python research/xlu_ief_shy_blend.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out blend_output
+      - name: Run fixed IEF/XLP defensive blend comparison
+        run: |
+          python research/xlu_ief_xlp_blend.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out ief_xlp_output
       # Rate attribution uses corrected zero-cost IEF series label matching.
       - name: Run IEF versus SHY rate-regime attribution
         run: |
@@ -58,4 +61,7 @@ jobs:
             sector_output/summary.csv
             sector_output/daily_equity.csv
             sector_output/methodology.json
+            ief_xlp_output/summary.csv
+            ief_xlp_output/daily_equity.csv
+            ief_xlp_output/methodology.json
           if-no-files-found: error
