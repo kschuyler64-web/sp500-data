@@ -1,67 +1,228 @@
-import csv, hashlib, io, json, re, sys, urllib.request, zipfile
+import csv, hashlib, io, json, re, sys, time, urllib.request, urllib.error, zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
-INDEX="https://data.gdeltproject.org/gkg/index.html"
-LOOKUP="https://data.gdeltproject.org/api/v2/guides/LOOKUP-GKGTHEMES.TXT"
-DATES=["20261205","20261130","20261013","20250331"]
-TARGET_GCAM=["c4.16","c6.4","c6.5","c6.6","c5.33"]
-TARGET_THEMES=["ECON_STOCKMARKET","ECON_FINANCIALMARKETS","ECON_BANKING","ECON_CURRENCY","ECON_INTEREST_RATES","ECON_INFLATION","ECON_DEBT"]
-entries={
- "20261205":("https://data.gdeltproject.org/gkg/20261205.gkg.csv.zip","2fd01a7c487f3d5c86dc54bc20ebf877"),
- "20261130":("https://data.gdeltproject.org/gkg/20261130.gkg.csv.zip","3b42e547e3895dec3896d4f91bbbc043"),
- "20261013":("https://data.gdeltproject.org/gkg/20261013.gkg.csv.zip","fb53da2e8121a60ad467b484757fdc7a"),
- "20250331":("https://data.gdeltproject.org/gkg/20250331.gkg.csv.zip","2a5c359ca4af59d9bfe64df917cc6c8f")
-}
-lookup_req=urllib.request.Request(LOOKUP,headers={"User-Agent":"public-sentiment-research/0.1"})
-with urllib.request.urlopen(lookup_req,timeout=60) as r: lookup_text=r.read().decode("utf-8","replace")
-lookup_lines=[x for x in lookup_text.splitlines() if x.strip() and not x.lstrip().startswith("#")]
-target_lookup=[x for x in lookup_lines if any(t in x.upper() for t in ["STOCK","FINANC","BANK","CURRENC","INTEREST","INFLATION","DEBT","ECON"])]
-results=[]
-for date in DATES:
-    if date not in entries:
-        results.append({"date":date,"status":"not present in current archive index"})
-        continue
-    url,expected_md5=entries[date]
-    if url.startswith("/"): url="https://data.gdeltproject.org"+url
-    elif url.startswith("http://"): url=url.replace("http://","https://")
-    req=urllib.request.Request(url,headers={"User-Agent":"public-sentiment-research/0.1"})
-    with urllib.request.urlopen(req,timeout=240) as r: blob=r.read()
-    md5=hashlib.md5(blob).hexdigest()
-    if md5.lower()!=expected_md5.lower(): raise RuntimeError("MD5 mismatch for "+date)
-    with zipfile.ZipFile(io.BytesIO(blob)) as z:
-        name=z.namelist()[0]
-        raw=z.read(name).decode("utf-8","replace")
+MASTER = "https://data.gdeltproject.org/gdeltv2/masterfilelist.txt"
+DATES = ["20261205", "20261130", "20261013", "20250331"]
+HOURS_UTC = ["000000", "060000", "120000", "180000"]
+TARGET_GCAM = ["c4.16", "c6.4", "c6.5", "c6.6", "c5.33"]
+TARGET_THEMES = [
+    "ECON_STOCKMARKET", "ECON_FINANCIALMARKETS", "ECON_BANKING",
+    "ECON_CURRENCY", "ECON_INTEREST_RATES", "ECON_INFLATION", "ECON_DEBT"
+]
+GCAM_RE = re.compile(r"((?:c|v)\d+\.\d+|wc):(-?\d+(?:\.\d+)?)")
+
+def get_bytes(url, attempts=5):
+    last = None
+    for attempt in range(attempts):
+        req = urllib.request.Request(url, headers={"User-Agent": "public-sentiment-research/0.2"})
+        try:
+            with urllib.request.urlopen(req, timeout=240) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code not in (429, 500, 502, 503, 504):
+                raise
+        except Exception as exc:
+            last = exc
+        time.sleep(min(60, 3 * (2 ** attempt)))
+    raise RuntimeError(f"Download failed after retries: {url}: {last}")
+
+def normalized_url(raw):
+    if not raw:
+        return ""
+    p = urlsplit(raw.strip())
+    if not p.scheme or not p.netloc:
+        return raw.strip()
+    return urlunsplit((p.scheme.lower(), p.netloc.lower(), p.path.rstrip("/"), "", ""))
+
+def new_stats():
+    return {
+        "records": 0, "web_records": 0, "with_themes": 0,
+        "with_tone": 0, "with_gcam": 0,
+        "tone_sum": 0.0, "tone_n": 0,
+        "themes": Counter(), "domains": Counter(),
+        "publishers": Counter(), "collections": Counter(),
+        "gcam": defaultdict(lambda: {"present": 0, "density_sum": 0.0, "raw_sum": 0.0})
+    }
+
+def add_record(stats, row):
+    if len(row) != 27:
+        raise RuntimeError(f"Expected 27 GKG 2.1 fields, received {len(row)}")
+    stats["records"] += 1
+    collection = row[2]
+    stats["collections"][collection] += 1
+    if collection == "1":
+        stats["web_records"] += 1
+    publisher = row[3].strip()
+    if publisher:
+        stats["publishers"][publisher] += 1
+    doc_url = row[4].strip()
+    host = urlsplit(doc_url).netloc.lower() if doc_url else ""
+    if host:
+        stats["domains"][host] += 1
+    if row[7]:
+        stats["with_themes"] += 1
+        stats["themes"].update(t for t in row[7].split(";") if t)
+    if row[15]:
+        stats["with_tone"] += 1
+        try:
+            stats["tone_sum"] += float(row[15].split(",")[0])
+            stats["tone_n"] += 1
+        except (ValueError, IndexError):
+            pass
+    if row[17]:
+        stats["with_gcam"] += 1
+        vals = dict(GCAM_RE.findall(row[17]))
+        wc = float(vals.get("wc", 0) or 0)
+        for key in TARGET_GCAM:
+            if key in vals:
+                raw = float(vals[key])
+                stats["gcam"][key]["present"] += 1
+                stats["gcam"][key]["raw_sum"] += raw
+                if wc > 0:
+                    stats["gcam"][key]["density_sum"] += raw / wc
+
+def summarize(stats):
+    n = stats["records"]
+    financial_docs = sum(
+        count for theme, count in stats["themes"].items()
+        if theme in TARGET_THEMES
+    )
+    return {
+        "records": n,
+        "web_records": stats["web_records"],
+        "with_themes": stats["with_themes"],
+        "with_tone": stats["with_tone"],
+        "mean_document_tone": stats["tone_sum"] / stats["tone_n"] if stats["tone_n"] else None,
+        "with_gcam": stats["with_gcam"],
+        "unique_publishers": len(stats["publishers"]),
+        "unique_domains": len(stats["domains"]),
+        "financial_theme_document_mentions_nonadditive": financial_docs,
+        "target_theme_document_counts": {k: stats["themes"].get(k, 0) for k in TARGET_THEMES},
+        "gcam": {
+            key: {
+                "documents_with_dimension": val["present"],
+                "mean_density_all_documents_zero_included": val["density_sum"] / n if n else None,
+                "mean_density_among_matches": val["density_sum"] / val["present"] if val["present"] else None,
+                "raw_dictionary_word_matches": val["raw_sum"]
+            }
+            for key, val in stats["gcam"].items()
+        },
+        "top_publishers": stats["publishers"].most_common(15),
+        "top_domains": stats["domains"].most_common(15),
+        "source_collection_counts": dict(stats["collections"])
+    }
+
+# The GDELT 2.1 master list supplies the exact archive URL, byte count and MD5.
+master_blob = get_bytes(MASTER)
+master_text = master_blob.decode("utf-8", "replace")
+archive_by_timestamp = {}
+for line in master_text.splitlines():
+    parts = line.split()
+    url = next((p for p in parts if re.search(r"\d{14}\.gkg\.csv\.zip$", p)), None)
+    md5 = next((p for p in parts if re.fullmatch(r"[0-9a-fA-F]{32}", p)), None)
+    size = next((p for p in parts if p.isdigit()), None)
+    if url and md5 and size:
+        match = re.search(r"(\d{14})\.gkg\.csv\.zip$", url)
+        archive_by_timestamp[match.group(1)] = {
+            "url": url.replace("http://", "https://"),
+            "md5": md5.lower(),
+            "bytes": int(size)
+        }
+
+requested = [date + hour for date in DATES for hour in HOURS_UTC]
+missing = [ts for ts in requested if ts not in archive_by_timestamp]
+if missing:
+    raise RuntimeError(
+        "The GDELT 2.1 master file list does not contain the requested historical "
+        f"intervals: {missing}. Do not substitute GKG 1.0 daily archives."
+    )
+
+interval_results = []
+daily_docs = {date: {} for date in DATES}
+for ts in requested:
+    meta = archive_by_timestamp[ts]
+    blob = get_bytes(meta["url"])
+    actual_md5 = hashlib.md5(blob).hexdigest()
+    if len(blob) != meta["bytes"]:
+        raise RuntimeError(f"Size mismatch for {ts}: {len(blob)} != {meta['bytes']}")
+    if actual_md5 != meta["md5"]:
+        raise RuntimeError(f"MD5 mismatch for {ts}: {actual_md5} != {meta['md5']}")
+    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        names = archive.namelist()
+        if len(names) != 1:
+            raise RuntimeError(f"Expected one ZIP member for {ts}, got {names}")
+        raw = archive.read(names[0]).decode("utf-8", "replace")
     csv.field_size_limit(sys.maxsize)
-    rows=csv.reader(io.StringIO(raw),delimiter="\t")
-    diagnostic=[]
-    n=0; web=0; theme_n=0; tone_n=0; gcam_n=0
-    themes=Counter(); domains=Counter()
-    gcam=defaultdict(lambda:{"present":0,"density_sum":0.0,"raw":0.0})
-    doc_urls=set()
-    for row in rows:
-        if len(diagnostic)<5: diagnostic.append({"fields":len(row),"sample":row[:5]})
-        if len(row)<18: continue
-        n+=1
-        if row[2]=="1": web+=1
-        if row[4]: 
-            host=urlsplit(row[4]).netloc.lower()
-            if host: domains[host]+=1
-            doc_urls.add(row[4].split("?")[0].rstrip("/").lower())
-        if row[7]:
-            theme_n+=1; themes.update(t for t in row[7].split(";") if t)
-        if row[15]: tone_n+=1
-        if row[17]:
-            gcam_n+=1
-            vals=dict(re.findall(r"((?:c|v)\d+\.\d+|wc):(-?\d+(?:\.\d+)?)",row[17]))
-            wc=float(vals.get("wc",0) or 0)
-            for k in TARGET_GCAM:
-                if k in vals:
-                    gcam[k]["present"]+=1
-                    gcam[k]["raw"]+=float(vals[k])
-                    if k.startswith("c") and wc>0: gcam[k]["density_sum"]+=float(vals[k])/wc
-    results.append({"date":date,"status":"verified","bytes":len(blob),"md5":md5,"zip_member":name,"raw_bytes":len(raw),"row_diagnostics":diagnostic,"records":n,"web_records":web,"with_themes":theme_n,"with_tone":tone_n,"with_gcam":gcam_n,"unique_urls":len(doc_urls),"unique_domains":len(domains),"target_theme_counts":{k:themes.get(k,0) for k in TARGET_THEMES},"gcam":{k:{"present":v["present"],"mean_density_all_records":v["density_sum"]/n if n else None,"mean_density_among_matches":v["density_sum"]/v["present"] if v["present"] else None} for k,v in gcam.items()},"top_domains":domains.most_common(10),"top_themes":themes.most_common(15)})
-out={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"dates":DATES,"theme_lookup_lines":len(lookup_lines),"financial_theme_lookup_matches":target_lookup,"daily_results":results,"method":"Daily GKG 2.1 archives; verify MD5; parse tab-delimited records; unique URL count is a simple normalized-URL proxy, not full semantic deduplication."}
-with open("gkg_multiday_coverage.json","w") as f: json.dump(out,f,indent=2)
-print(json.dumps(out,indent=2))
+    interval_stats = new_stats()
+    parsed = 0
+    for row in csv.reader(io.StringIO(raw), delimiter="\t"):
+        if not row:
+            continue
+        if len(row) != 27:
+            raise RuntimeError(f"{ts}: schema mismatch at parsed row {parsed + 1}: {len(row)} columns")
+        if not row[0].startswith(ts):
+            raise RuntimeError(f"{ts}: GKGRECORDID batch timestamp mismatch: {row[0]}")
+        parsed += 1
+        add_record(interval_stats, row)
+        # Each GKG 2.1 record is document-level. Deduplicate repeat appearances
+        # across the four sampled intervals by normalized document URL, keeping
+        # the earliest available batch record for that day.
+        key = normalized_url(row[4]) or row[0]
+        daily_docs[ts[:8]].setdefault(key, row)
+    if parsed == 0:
+        raise RuntimeError(f"{ts}: zero parsed GKG 2.1 documents")
+    interval_results.append({
+        "batch_timestamp_utc": ts,
+        "archive_url": meta["url"],
+        "archive_bytes": len(blob),
+        "archive_md5": actual_md5,
+        "zip_member": names[0],
+        "schema_columns": 27,
+        "parsed_documents": parsed,
+        "metrics": summarize(interval_stats)
+    })
+    print(f"{ts}: {parsed} GKG 2.1 documents; MD5 verified")
+    time.sleep(2)
+
+daily_results = []
+for date in DATES:
+    stats = new_stats()
+    for row in daily_docs[date].values():
+        add_record(stats, row)
+    daily_results.append({
+        "date": date,
+        "sampled_batch_intervals_utc": [date + h for h in HOURS_UTC],
+        "unique_documents_across_sampled_intervals": len(daily_docs[date]),
+        "metrics": summarize(stats)
+    })
+
+out = {
+    "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+    "dataset": "GDELT 2.1 GKG 15-minute document-level archives",
+    "master_file_list": MASTER,
+    "requested_dates": DATES,
+    "sampled_hours_utc": HOURS_UTC,
+    "interval_count": len(interval_results),
+    "interval_results": interval_results,
+    "daily_deduplicated_sample_results": daily_results,
+    "methodology": {
+        "archive_integrity": "Every archive byte count and MD5 must match the GDELT 2.1 master file list.",
+        "schema": "Exactly 27 tab-delimited GKG 2.1 fields; GKGRECORDID batch prefix must match archive timestamp.",
+        "availability_time": "Use the 15-minute batch timestamp as the earliest GDELT availability proxy; preserve V2.1DATE as article publication timestamp separately in raw source.",
+        "deduplication": "Across sampled intervals within a date, normalize document URLs and retain the earliest batch record. This is not a full-day census.",
+        "gcam_density": "For count dimensions, per-document density = dictionary word matches / document wc. Report both conditional mean among documents with the dimension and overall mean across all sampled documents with absent dimensions treated as zero.",
+        "financial_theme_counts": "Theme counts are per document. They are not additive because one document can carry multiple themes.",
+        "limitation": "Four six-hourly snapshots per date are a coverage pilot, not a complete daily sentiment series. No predictive test or trading rule is implied."
+    }
+}
+with open("gkg_multiday_coverage.json", "w", encoding="utf-8") as f:
+    json.dump(out, f, indent=2)
+print(json.dumps({
+    "retrieved_utc": out["retrieved_utc"],
+    "interval_count": out["interval_count"],
+    "daily_results": daily_results,
+    "methodology": out["methodology"]
+}, indent=2))
