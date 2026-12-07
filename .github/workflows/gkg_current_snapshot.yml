@@ -1,0 +1,23 @@
+name: Research — ChatGPT sentiment current snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/public-sentiment-prototype]
+    paths:
+      - research/gkg_current_snapshot.py
+      - .github/workflows/gkg_current_snapshot.yml
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run checksum-pinned current GKG snapshot
+        run: python research/gkg_current_snapshot.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-sentiment-current-snapshot
+          path: gkg_current_snapshot.json
+          retention-days: 90
