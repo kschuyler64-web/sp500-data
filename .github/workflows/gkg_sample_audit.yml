@@ -45,3 +45,5 @@ jobs:
 # Trigger parser field-size correction.
 
 # Trigger fallback-to-verified-archive logic.
+
+# Re-run after sys import correction.
