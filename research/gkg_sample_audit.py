@@ -42,16 +42,16 @@ examples=[]
 for row in csv.reader(lines, delimiter="\t"):
     if not row: continue
     counts["records"]+=1
-    if len(row)>14 and row[14]: counts["with_themes"]+=1
+    if len(row)>7 and row[7]: counts["with_themes"]+=1
     if len(row)>15 and row[15]:
         counts["with_tone"]+=1
         try: tone_values.append(float(row[15].split(",")[0]))
         except Exception: pass
-    if len(row)>16 and row[16]: counts["with_gcam"]+=1
-    if len(row)>14 and terms.search(row[14]) or (len(row)>7 and terms.search(row[7])):
+    if len(row)>17 and row[17]: counts["with_gcam"]+=1
+    if (len(row)>7 and terms.search(row[7])) or (len(row)>4 and terms.search(row[4])):
         counts["market_keyword"]+=1
-        if len(examples)<10: examples.append({"record_id":row[0] if row else "", "published":row[1] if len(row)>1 else "", "source":row[3] if len(row)>3 else "", "url":row[4] if len(row)>4 else "", "themes":(row[14] if len(row)>14 else "")[:1000], "tone":row[15] if len(row)>15 else "", "gcam":(row[16] if len(row)>16 else "")[:1000]})
+        if len(examples)<10: examples.append({"record_id":row[0] if row else "", "published":row[1] if len(row)>1 else "", "source":row[3] if len(row)>3 else "", "source_collection":row[2] if len(row)>2 else "", "url":row[4] if len(row)>4 else "", "themes":(row[7] if len(row)>7 else "")[:1000], "tone":row[15] if len(row)>15 else "", "gcam":(row[17] if len(row)>17 else "")[:1000]})
     if row and "-T" in row[0]: counts["translated_records"]+=1
-result={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"source_url":url,"zip_bytes":len(blob),"md5":actual_md5,"zip_member":names[0],"line_count":len(lines),"first_row_column_count":len(sample),"first_record_fields":sample,"counts":counts,"tone_sample_min":min(tone_values) if tone_values else None,"tone_sample_max":max(tone_values) if tone_values else None,"market_examples":examples,"first_five_records":[row[:27] for row in list(csv.reader(lines[:5], delimiter="\\t"))],"schema_warning":"Column indexes are provisional and must be verified against the official GKG 2.1 codebook before constructing measures."}
+result={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"source_url":url,"zip_bytes":len(blob),"md5":actual_md5,"zip_member":names[0],"line_count":len(lines),"first_row_column_count":len(sample),"first_record_fields":sample,"counts":counts,"tone_sample_min":min(tone_values) if tone_values else None,"tone_sample_max":max(tone_values) if tone_values else None,"market_examples":examples,"first_five_records":[row[:27] for row in list(csv.reader(lines[:5], delimiter="\\t"))],"schema_warning":"Field indexes follow the official GKG 2.1 codebook ordering; validate the observed sample field count and values before constructing measures.", "field_map":{"0":"GKGRECORDID","1":"V2.1DATE","2":"V2SOURCECOLLECTIONIDENTIFIER","3":"V2SOURCECOMMONNAME","4":"V2DOCUMENTIDENTIFIER","7":"V1THEMES","15":"V1.5TONE","17":"V2GCAM"}}
 with open(OUT,"w",encoding="utf-8") as f: json.dump(result,f,indent=2)
 print(json.dumps(result,indent=2))
