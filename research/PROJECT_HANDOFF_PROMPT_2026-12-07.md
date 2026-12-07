@@ -1,14 +1,14 @@
 # Complete Project Handoff — Frozen Leading Candidate A
 
-**As of:** 2026-12-07  
+**As of:** December 7, 2026  
 **Project:** S&P 500 investment research / Leading Candidate A  
 **Purpose:** A new ChatGPT conversation must be able to continue without relying on prior chat history.
 
 ## FIRST: follow this handoff exactly
 
-You are continuing an established project. Do not restart discovery, reopen model selection, or generate a broad collection of new tests. Read `PROJECT_SOURCE_OF_TRUTH.md`, `PROJECT_HANDOFF_PROMPT_2026-12-07.md`, `DATA_WORKAROUND_REGISTER.md`, and `CONTINUITY_LOG.md` in the GitHub fork and the matching Library copies before any work. Search Library and GitHub before asking the user for files or repeating data retrieval.
+You are continuing an established project. Do not restart discovery, reopen model selection, or generate a broad collection of new tests. Read `PROJECT_SOURCE_OF_TRUTH.md`, `DATA_WORKAROUND_REGISTER.md`, and `CONTINUITY_LOG.md` in the GitHub fork and the matching Library copies before any work. Search Library and GitHub before asking the user for files or repeating data retrieval.
 
-The user has explicitly instructed that the GDELT/ChatGPT Sentiment Indicator research arm be disregarded because it is lagging rather than leading. Archive it; do not poll its workflows, extend it, or integrate its data. The user's objective is to continue research by applying user-requested hypotheses to the already settled Leading Candidate A.
+The user has explicitly instructed that the GDELT/ChatGPT Sentiment Indicator research arm be disregarded because it is lagging rather than leading. Archive it; do not continue it, poll its workflows, or integrate its data. The user's objective is to continue research by applying user-requested hypotheses to the already settled Leading Candidate A.
 
 ## 1. Original goal
 
@@ -32,7 +32,7 @@ Several historical systems were also called Candidate A. The active Leading Cand
 
 ## 4. Current state and historical findings
 
-The original fixed-defensive-asset screen reported 75% IEF / 25% XLP as the strongest tested fixed mix. At 10 bps per side it reported $860,663 ending value, 11.41% CAGR, and -17.31% maximum drawdown versus SPY buy-and-hold $749,938, 10.65%, and -55.20%. This is an exploratory **reported** result using adjusted-close ratio data and adjusted-open approximation, not a fully reconciled explicit-cashflow backtest. Do not relabel it as a 5-bps result. The settled comparable-test cost convention is 5 bps per traded side.
+The original fixed-defensive-asset artifact has been inspected directly: `xlu-ratio-momentum-results_2026-12-06.zip`, SHA-256 `c17ba0ba537facd9bd73d2e6c98dd9fddaf7ffa2669252b10df1ee1e270eba37`, run `47709090615`, artifact `16012188418`. Its `ief_xlp_output/summary.csv` reports the active 75% IEF / 25% XLP row over 5,012 observations from 2007-01-03 through 2026-12-03: at 5 bps, $886,913.76 ending value, 11.5825% CAGR, -17.3093% max drawdown; at 10 bps, $860,662.70 ending, 11.4143% CAGR, -17.3093% max drawdown. The SPY buy-and-hold row is 0-bps: $749,938.50, 10.6465% CAGR, -55.2014% max drawdown, so disclose the benchmark cost mismatch. This is a **reported exploratory** result using adjusted-close ratio signals and adjusted-open approximation, not a fully reconciled explicit-cashflow backtest. The package methodology says it reconstructs the hypothesis rather than authenticating a prior 17.3% claim. Do not overstate it or treat it as a fully validated current result. The settled comparable-test convention is 5 bps per traded side.
 
 CNN diagnostic (Feb 1, 2021–Dec 3, 2026; 1,468 sessions; 5 bps): baseline ending $187,894.42, CAGR 11.4162%, max DD -15.3812%; CNN A identical; CNN B ending $182,344.53, CAGR 10.8451%; CNN C ending $181,720.98, CAGR 10.7801%. B/C delayed reentry without improving max drawdown. No CNN rule adopted. The separate buy-and-hold benchmark had a compounding bug and was withdrawn; correct formula is `(1 + overnight_return) * (1 + intraday_return) - 1`. A corrected benchmark artifact was not confirmed. This test is archived, not an active research branch.
 
@@ -102,7 +102,7 @@ The Library inventory is not necessarily exhaustive. Search by topic and exact f
 ## 9. Permanent repository and session update rule
 
 Use a two-part permanent system:
-1. GitHub fork is the version-controlled project source for model spec, data dictionary, workaround register, code, manifests, workflow identifiers, and artifact hashes.
+1. GitHub fork is the version-controlled project source for model spec, data dictionary, workaround register, code, manifests, workflow definitions, run IDs, and artifact hashes.
 2. ChatGPT Library stores the same canonical handoff/register/log plus original user-shared files and output ZIPs/CSVs.
 
 At each working session:
