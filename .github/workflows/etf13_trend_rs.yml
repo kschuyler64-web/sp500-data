@@ -1,0 +1,143 @@
+name: 13 ETF trend relative strength side test
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/etf13_trend_rs.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install duckdb pandas numpy
+      - name: Run 13 ETF trend and relative-strength backtest
+        run: |
+          mkdir -p etf13_output
+          python - <<'PY'
+          import duckdb, pandas as pd, numpy as np, json, hashlib, pathlib
+          url = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
+          tickers = ["XLB","XLC","XLE","XLF","XLI","XLK","XLP","XLRE","XLU","XLV","XLY","IEF","QQQ"]
+          sql = f"""
+          SELECT CAST(date AS DATE) date, ticker, open, close, adj_close, dividends, stock_splits
+          FROM read_parquet('{url}')
+          WHERE ticker IN ({",".join(repr(x) for x in tickers + ["SPY"])})
+          ORDER BY date, ticker
+          """
+          con = duckdb.connect()
+          df = con.execute(sql).df()
+          if df.empty: raise RuntimeError("No canonical ETF data returned")
+          df["date"] = pd.to_datetime(df.date)
+          if df.duplicated(["date","ticker"]).any(): raise RuntimeError("Duplicate date/ticker")
+          # Use the common calendar across all 13 candidates and SPY; do not forward-fill.
+          wide = {}
+          for col in ["open","close","adj_close"]:
+              p = df.pivot(index="date",columns="ticker",values=col)
+              wide[col] = p.dropna(subset=tickers+["SPY"]).sort_index()
+          dates = wide["close"].index
+          op, cl, adj = (wide[k].loc[dates] for k in ["open","close","adj_close"])
+          # Total-return adjusted-open proxy, consistent with prior exploratory workflow.
+          adj_open = op * (adj / cl)
+          # Trend and relative-strength inputs are known as of the prior close.
+          ma20 = adj[tickers].rolling(20, min_periods=20).mean()
+          slope_up = ma20 > ma20.shift(5)
+          slope_down = ma20 < ma20.shift(5)
+          rs126 = adj[tickers] / adj[tickers].shift(126) - 1
+          eligible = (adj[tickers] > ma20) & slope_up & rs126.notna()
+          # Monthly selection is first trading session; use previous session's completed data.
+          month_key = pd.Series(dates.to_period("M"), index=dates)
+          first_days = set(month_key[month_key.ne(month_key.shift(1))].index)
+          # Portfolio state; target holdings equal-weighted, residual held as cash.
+          cash = 100000.0
+          shares = {t:0.0 for t in tickers}
+          held = []
+          daily=[]; trades=[]; prior_nav=cash
+          cost_rate=0.0005
+          for i, d in enumerate(dates):
+              if i == 0: 
+                  daily.append((d,cash,0.0,0,0.0,"")); continue
+              prev=dates[i-1]
+              # Use previous close signals; exits are evaluated daily at prior close.
+              prev_hold=list(held)
+              survivors=[t for t in held if not (adj.at[prev,t] < ma20.at[prev,t] and slope_down.at[prev,t])]
+              removed=[t for t in held if t not in survivors]
+              # Monthly selection supersedes ranking on first session of month.
+              if d in first_days:
+                  pool=[t for t in tickers if bool(eligible.at[prev,t])]
+                  pool=sorted(pool,key=lambda t: rs126.at[prev,t],reverse=True)
+                  new_hold=pool[:5]
+              else:
+                  new_hold=survivors
+                  # Replace failed holdings with best currently eligible non-held candidate.
+                  pool=[t for t in tickers if t not in new_hold and bool(eligible.at[prev,t])]
+                  pool=sorted(pool,key=lambda t: rs126.at[prev,t],reverse=True)
+                  for t in pool:
+                      if len(new_hold)>=5: break
+                      new_hold.append(t)
+              new_hold=list(dict.fromkeys(new_hold))[:5]
+              # Value at today's adjusted open, then rebalance to equal weights.
+              open_values={t:shares[t]*float(adj_open.at[d,t]) for t in tickers}
+              nav_open=cash+sum(open_values.values())
+              # Sell all names leaving target; allocate target equal-weight from total NAV.
+              target={t:(1/len(new_hold) if t in new_hold and new_hold else 0.0) for t in tickers}
+              traded=0.0
+              for t in tickers:
+                  target_value=nav_open*target[t]
+                  delta=target_value-open_values[t]
+                  traded += abs(delta)
+              fees=traded*cost_rate
+              nav_after=nav_open-fees
+              cash=nav_after
+              for t in tickers: shares[t]=0.0
+              for t in new_hold:
+                  weight=1/len(new_hold)
+                  shares[t]=(nav_after*weight)/float(adj_open.at[d,t])
+                  cash-=nav_after*weight
+              held=new_hold
+              # Mark at adjusted close, total-return proxy incorporates distributions.
+              nav_close=cash+sum(shares[t]*float(adj.at[d,t]) for t in tickers)
+              ret=nav_close/prior_nav-1 if prior_nav else 0
+              daily.append((d,nav_close,ret,len(held),fees,",".join(held)))
+              if removed or set(prev_hold)!=set(held) or fees>0:
+                  trades.append((d,",".join(prev_hold),",".join(held),",".join(removed),traded,fees))
+              prior_nav=nav_close
+          out=pd.DataFrame(daily,columns=["date","nav","daily_return","holdings_count","cost","holdings"])
+          out.to_csv("etf13_output/daily_nav.csv",index=False)
+          pd.DataFrame(trades,columns=["date","prior_holdings","new_holdings","trend_exits","gross_traded_notional","cost"]).to_csv("etf13_output/trades.csv",index=False)
+          # Aligned passive SPY total-return benchmark.
+          spy=adj["SPY"]/adj["SPY"].iloc[0]*100000
+          spy.to_frame("spy_nav").to_csv("etf13_output/spy_benchmark.csv")
+          years=(dates[-1]-dates[0]).days/365.25
+          nav=out.nav
+          peak=nav.cummax()
+          dd=nav/peak-1
+          spy_dd=spy/spy.cummax()-1
+          def stats(series,drawdown):
+              rets=series.pct_change().dropna()
+              return {"ending_value":float(series.iloc[-1]),"CAGR":float((series.iloc[-1]/series.iloc[0])**(365.25/(dates[-1]-dates[0]).days)-1),"max_drawdown":float(drawdown.min()),"annualized_volatility":float(rets.std()*np.sqrt(252)),"sharpe_rf0":float(rets.mean()/rets.std()*np.sqrt(252)) if rets.std() else None}
+          summary={
+            "universe":tickers,"benchmark":"SPY buy-and-hold","start":str(dates[0].date()),"end":str(dates[-1].date()),
+            "common_sessions":len(dates),"initial_capital":100000,"transaction_cost_bps":5,
+            "strategy":stats(nav,dd),"SPY":stats(spy,spy_dd),
+            "average_holdings":float(out.holdings_count.mean()),"days_with_zero_holdings":int((out.holdings_count==0).sum()),
+            "total_gross_traded_notional":float(sum(x[4] for x in trades)),"total_costs":float(out.cost.sum()),
+            "methodology":"Adjusted-close total-return proxy; adjusted open = raw open * adj_close / close. Monthly selection on first session uses prior close; 20-day SMA; upward slope current SMA > SMA five sessions prior; downward slope current SMA < SMA five sessions prior; six-month relative strength adj_close / adj_close 126 sessions earlier; daily exits and replacement evaluated at prior close and executed next open; equal weights; residual cash if fewer than five; 5 bps on gross traded notional."
+          }
+          pathlib.Path("etf13_output/summary.json").write_text(json.dumps(summary,indent=2))
+          pathlib.Path("etf13_output/methodology.txt").write_text(summary["methodology"])
+          print(json.dumps(summary,indent=2))
+          PY
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: etf13-trend-relative-strength-side-test
+          path: etf13_output/*
+          if-no-files-found: error
