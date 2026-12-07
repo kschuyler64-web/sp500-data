@@ -1,0 +1,1 @@
+Isolated CNN overlay experiment for Leading Candidate One. The workflow and script are intentionally separated from the existing strategy baseline.
