@@ -1,5 +1,7 @@
 from pathlib import Path
 import json
+from io import BytesIO
+import requests
 import duckdb
 import pandas as pd
 import pandas_market_calendars as mcal
@@ -75,12 +77,43 @@ for ticker, g in df.groupby("ticker", sort=True):
 
 out = pd.concat(normalized, ignore_index=True)
 out.to_csv(OUT / "spy_xlu_bil_source_audit.csv", index=False)
+# Attempt to retrieve the official State Street historical distribution workbook.
+# This is an input-provenance check only; it does not generate strategy returns.
+ssga_status = {"url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx"}
+try:
+    resp = requests.get(ssga_status["url"], headers={"User-Agent": "Mozilla/5.0 research data audit"}, timeout=45)
+    ssga_status["http_status"] = int(resp.status_code)
+    ssga_status["content_type"] = resp.headers.get("Content-Type", "")
+    ssga_status["bytes"] = len(resp.content)
+    if resp.status_code == 200 and resp.content[:2] == b"PK":
+        xls = pd.ExcelFile(BytesIO(resp.content), engine="openpyxl")
+        ssga_status["sheets"] = xls.sheet_names
+        bil_rows = []
+        for sheet in xls.sheet_names:
+            frame = pd.read_excel(xls, sheet_name=sheet, dtype=str)
+            mask = frame.astype(str).apply(lambda col: col.str.contains(r"\\bBIL\\b", case=False, regex=True, na=False)).any(axis=1)
+            if mask.any():
+                part = frame.loc[mask].copy()
+                part.insert(0, "source_sheet", sheet)
+                bil_rows.append(part)
+        if bil_rows:
+            pd.concat(bil_rows, ignore_index=True).to_csv(OUT / "ssga_bil_distribution_rows.csv", index=False)
+            ssga_status["bil_rows_found"] = int(sum(len(x) for x in bil_rows))
+        else:
+            ssga_status["bil_rows_found"] = 0
+        (OUT / "ssga_historical_distributions.xlsx").write_bytes(resp.content)
+    else:
+        ssga_status["error"] = "Workbook was not returned as an XLSX file."
+except Exception as exc:
+    ssga_status["error"] = f"{type(exc).__name__}: {exc}"
+
 report = {
     "source_url": URL,
     "extracted_at_utc": pd.Timestamp.utcnow().isoformat(),
     "rows": int(len(df)),
     "tickers_found": sorted(df.ticker.unique().tolist()),
     "summary": summaries,
+    "ssga_official_workbook_attempt": ssga_status,
     "important_limit": "This is a source/calendar inventory only. It does not validate distributions, calculate strategy returns, or authorize performance claims."
 }
 (OUT / "input_audit.json").write_text(json.dumps(report, indent=2, default=str))
