@@ -116,3 +116,13 @@ At each working session:
 ## 10. Immediate instruction
 
 Do not start a new test until the user supplies the next specific query. Do not resume GDELT. Do not reopen broad market timing or add indicators. Keep all future analysis anchored to frozen Leading Candidate A. Be direct, careful, and candid about mistakes and unresolved issues. Never claim that files, tests, or repository commits exist unless actually verified.
+
+## 11. Latest completed user-requested challenger — QQQ RSI Restore Point
+
+User-authorized hypothesis: when the frozen Leading Candidate A is risk-on, hold QQQ while QQQ's 14-month monthly Wilder RSI is greater than SPY's; at month-end when QQQ no longer leads, revert to SPY. This is a risk-on instrument Restore Point, not a defensive exit. The original Candidate A SPY/XLU signal and 75% IEF / 25% XLP defensive state remain unchanged.
+
+Corrected run details: workflow 47927686642, artifact 16108861549, SHA-256 74f8b4149e0fd8d219b4404f19042b481cf94e478f82268aa492e81633844ee5. It uses 5,012 identical sessions (2007-01-03–2026-12-03), $100,000, and 5 bps per traded side. The paired Candidate A baseline reproduces $886,913.76 ending value, 11.5825% CAGR, and -17.3093% max drawdown. The QQQ overlay ends at $1,024,723.30, 12.3947% CAGR, -19.0680% max drawdown, 14.1864% volatility, and 0.8960 Sharpe versus A's 0.9552. Thus QQQ adds $137,809.54 (+15.54%) ending wealth and 0.8122 pp CAGR, but worsens max drawdown by 1.7587 pp and lowers Sharpe. It is a growth-enhancing but higher-risk challenger, not an established risk-adjusted improvement.
+
+Important correction: an initial run was discarded because it incorrectly used pre-start ratio history to initialize Candidate A's 10-month signal. The corrected run uses pre-start data only for RSI warm-up and preserves Candidate A's original in-sample signal warm-up; first valid base signal is 2007-11-30, executed 2007-12-03. The corrected baseline exactly matches the prior Candidate A 5-bps result. Do not quote the discarded first run.
+
+See research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md for the ten correction episodes and Great Recession breakdown, Restore Point execution dates, and caveats. Keep the active model frozen.

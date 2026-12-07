@@ -148,3 +148,11 @@ The Dec 7 Library inventory also surfaced the following research files and user-
 - Older project documentation: `HISTORICAL_DATA_PIPELINE_AUDIT_2026-12-04.md`, `INDICATOR_ROLE_AND_VALIDATION_CHECKPOINT.md`, `MOMENTUM_FAMILY_DEFINITION_AUDIT.md`, `EXPLORATORY_SPY_XLU_SHY_SCREEN.md`, `ENGINE_AUDIT_2026-12-07.md`.
 
 The Library may contain duplicate files in the root, `/Research/`, `/Research/Artifacts/`, and `/Research_Artifacts_2026-12-07/`. Preserve distinct snapshots. When using one, record its exact Library path, file ID, version, byte size, and hash where practical. This is a known inventory from the inspected Library view, not a claim that no other prior uploads exist; search the Library for the subject or exact filename before asking the user to upload anything again.
+
+## 6. QQQ monthly RSI Restore Point (2026-12-07)
+
+- Canonical Parquet contains all required symbols SPY, XLU, QQQ, IEF, and XLP over the test window. No separate Yahoo download was required.
+- Corrected workflow run 47927686642, artifact 16108861549, SHA-256 74f8b4149e0fd8d219b4404f19042b481cf94e478f82268aa492e81633844ee5. QQQ series and RSI calculation executed successfully.
+- The two-year pre-start data window is used only to initialize the 14-month Wilder RSI. Do not use that pre-start window to initialize the frozen Candidate A SPY/XLU 10-month signal; its in-sample warm-up begins at portfolio start, with first valid signal month-end 2007-11-30.
+- The challenger shares the Candidate A adjusted-open proxy limitation: adjusted_open = raw_open * adjusted_close / raw_close. It is not a fully reconciled explicit distribution cashflow ledger. Keep this caveat attached to reported results.
+- Corrected paired outputs are included in artifact 16108861549; QQQ RSI Restore Point report in research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md.

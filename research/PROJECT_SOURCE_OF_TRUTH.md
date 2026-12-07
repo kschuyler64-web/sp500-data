@@ -88,3 +88,20 @@ The GitHub fork is the durable version-controlled project record; the Library is
 - CNN filter: completed diagnostic, **no adoption**. CNN A matched baseline; B/C delayed reentry and reduced ending wealth without improving max drawdown. Do not resume unless asked.
 - Historical breadth/timing work: archive; retain data-quality workarounds, not the indicator research agenda.
 - Current active work: only user-directed research applied to the frozen Leading Candidate A.
+
+## 9. Completed challenger — QQQ monthly RSI leadership / SPY Restore Point (2026-12-07)
+
+**Status: CALCULATED exploratory challenger; not adopted.** The frozen Leading Candidate A is unchanged.
+
+- Rule: only during Candidate A risk-on months, hold QQQ when its 14-month Wilder RSI is strictly above SPY's monthly RSI; otherwise restore 100% SPY. Candidate A's 75% IEF / 25% XLP defensive state always overrides the overlay.
+- Completed-month signals execute at the next common-session open. The RSI has a two-year pre-start warm-up; Candidate A's 10-month SPY/XLU signal history starts at the portfolio start, preserving its original warm-up and first valid signal on 2007-11-30 (executed 2007-12-03).
+- Corrected paired run: workflow 47927686642, artifact 16108861549, artifact SHA-256 74f8b4149e0fd8d219b4404f19042b481cf94e478f82268aa492e81633844ee5, 5,012 identical sessions, 2007-01-03–2026-12-03, 5 bps per traded side.
+- Frozen Candidate A paired baseline reproduced exactly: $886,913.76 ending, 11.5825% CAGR, -17.3093% max drawdown, 12.2825% volatility, Sharpe 0.9552.
+- QQQ overlay: $1,024,723.30 ending, 12.3947% CAGR, -19.0680% max drawdown, 14.1864% volatility, Sharpe 0.8960. Ending wealth +$137,809.54 (+15.54%) versus A; CAGR +0.8122 pp, but max drawdown 1.7587 pp deeper, volatility +1.9039 pp, Sharpe lower by 0.0592.
+- One-way turnover 86 versus 60; allocation changes 43 versus 30. Defensive time and weights are identical to A. QQQ held 41.18% of all sessions, SPY 21.31%, and defensive 37.51%.
+- Of 140 valid risk-on month-end observations, QQQ RSI led SPY in 98 months (70%). Seven QQQ-to-SPY Restore Point executions: 2012-11-01, 2014-04-01, 2017-07-03, 2022-02-01, 2023-05-01, 2024-08-01, 2026-08-03.
+- Great Recession performance was identical to A (-4.31% portfolio return, -9.92% worst drawdown within the interval) because the base model was defensive from 2007-12-03 through the March 2009 trough.
+- In the ten previously used 9%+ S&P declines, QQQ variant peak-to-trough return was better in two, worse in three, and unchanged in five. It was notably worse in 2018 Q4 (-8.05% vs -7.35%) and 2022 (-17.29% vs -13.91%).
+- Conclusion: higher growth in this sample, but not improved risk-adjusted performance or drawdown protection. Keep as a challenger; do not alter Candidate A without explicit user authorization.
+
+Full report: research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md. Specification: research/QQQ_RSI_RESTORE_POINT_TEST_SPEC_2026-12-07.md. The engine uses the existing adjusted-open approximation, not a fully reconciled explicit distribution cashflow ledger.

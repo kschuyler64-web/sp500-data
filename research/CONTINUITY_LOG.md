@@ -23,3 +23,17 @@
 - Candidate A materially reduced losses in five of the frozen ten episodes (2015–16, 2018 Q4, COVID, 2022, 2025), but remained 100% SPY in the other five. Its maximum drawdown (-17.3093%) occurred in 2011, not during the GFC.
 - Method caveat preserved: the active Candidate A artifact uses adjusted-open approximation, not the separate explicit-cashflow engine built for the historical SPY 10-month-SMA/BIL A/E study. This is a diagnostic event review, not a new validated active-model cashflow backtest. No signal, allocation, or execution rule changed.
 - Repository report committed at `370c4daa6e3726191fadb6e78c9c90f4f195400a`.
+
+
+## 2026-12-07 — QQQ monthly RSI leadership / SPY Restore Point challenger
+
+- User authorized a simple month-end Restore Point: when the frozen Candidate A model is risk-on, hold QQQ only while QQQ's 14-month monthly Wilder RSI is strictly greater than SPY's; when QQQ RSI is equal to or below SPY, revert to SPY. The baseline's defensive 75% IEF / 25% XLP allocation overrides the overlay. Execute at next common-session open.
+- Created isolated script research/qqq_monthly_rsi_restore_point.py, specification research/QQQ_RSI_RESTORE_POINT_TEST_SPEC_2026-12-07.md, and report research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md.
+- First run (47927170222 / artifact 16106773201) was discarded before reporting because it used pre-2007 SPY/XLU ratio history to initialize the baseline signal, unlike the frozen Candidate A in-sample warm-up. Corrected script uses pre-start history only for RSI initialization; Candidate A's 10-month signal lookback begins 2007-01-01, so first valid signal is 2007-11-30 and is executed 2007-12-03.
+- Corrected workflow run 47927686642; artifact 16108861549; SHA-256 74f8b4149e0fd8d219b4404f19042b481cf94e478f82268aa492e81633844ee5; 5,012 common sessions from 2007-01-03 through 2026-12-03; 5 bps per traded side; $100,000 initial capital. Paired baseline exactly reproduces Candidate A.
+- Candidate A: $886,913.76 ending, 11.5825% CAGR, -17.3093% max DD, 12.2825% volatility, Sharpe 0.9552, turnover 60, 30 allocation changes.
+- QQQ Restore Point challenger: $1,024,723.30 ending, 12.3947% CAGR, -19.0680% max DD, 14.1864% volatility, Sharpe 0.8960, turnover 86, 43 allocation changes. Ending wealth +$137,809.54 (+15.54%), CAGR +0.8122 pp, max DD worsened by 1.7587 pp, volatility +1.9039 pp, Sharpe down 0.0592.
+- Defensive exposure unchanged (37.51% of sessions). QQQ held 41.18%, SPY 21.31%. QQQ RSI led in 98 of 140 valid risk-on month-end observations. Seven QQQ-to-SPY Restore Point executions: 2012-11-01, 2014-04-01, 2017-07-03, 2022-02-01, 2023-05-01, 2024-08-01, 2026-08-03.
+- Great Recession result identical to Candidate A: -4.31% portfolio return, -9.92% worst interval DD; base model was defensive from 2007-12-03 through trough.
+- Ten 9%+ declines: QQQ return better in two, worse in three, same in five; notably worse in 2018 Q4 and 2022. The simple Restore Point raised growth but did not improve risk-adjusted performance or drawdown protection. Do not promote automatically; active Leading Candidate A remains frozen.
+- Engine caveat: adjusted-open approximation, not explicit distribution cashflow ledger. Full report records event-level returns, DD, allocations, and source limitations.
