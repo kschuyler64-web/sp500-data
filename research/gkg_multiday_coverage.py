@@ -11,12 +11,18 @@ TARGET_THEMES=["ECON_STOCKMARKET","ECON_FINANCIALMARKETS","ECON_BANKING","ECON_C
 req=urllib.request.Request(INDEX,headers={"User-Agent":"public-sentiment-research/0.1"})
 with urllib.request.urlopen(req,timeout=90) as r: html=r.read().decode("utf-8","replace")
 entries={}
-pattern=r'href="([^"]+)"[^>]*>(\\d{8})\\.gkg\\.csv\\.zip</a>\\s*\\(([\\d.]+)(MB|KB)\\)\\s*\\(MD5:\\s*([0-9a-fA-F]{32})\\)'
-for m in re.finditer(pattern,html):
-    href,date,size,unit,md5=m.groups()
+for line in html.splitlines():
+    if ".gkg.csv.zip" not in line or "MD5:" not in line: continue
+    dm=re.search(r'(\\d{8})\\.gkg\\.csv\\.zip',line)
+    mm=re.search(r'MD5:\\s*([0-9a-fA-F]{32})',line)
+    sm=re.search(r'\\(([0-9.]+)(MB|KB)\\)',line)
+    hm=re.search(r'href="([^"]+)"',line)
+    if not (dm and mm and sm and hm): continue
+    date,md5=dm.group(1),mm.group(1)
+    size,unit=sm.group(1),sm.group(2)
+    href=hm.group(1)
     url=href if href.startswith("http") else "https://data.gdeltproject.org/gkg/"+href.lstrip("/")
-    multiplier=1024*1024 if unit=="MB" else 1024
-    entries[date]=(url,md5,int(float(size)*multiplier))
+    entries[date]=(url,md5,int(float(size)*(1024*1024 if unit=="MB" else 1024)))
 if not entries:
     raise RuntimeError("Could not parse daily GKG archive index")
 lookup_req=urllib.request.Request(LOOKUP,headers={"User-Agent":"public-sentiment-research/0.1"})
