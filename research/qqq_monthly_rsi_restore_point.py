@@ -66,8 +66,10 @@ def performance(returns, equity, turnover, changes, weights, label, bps):
     }
 
 def run_portfolio(close, opn, base_signal, qqq_leads, start, bps):
-    dates = close[["SPY","IEF","XLP"]].dropna().index.intersection(
-        opn[["SPY","IEF","XLP"]].dropna().index)
+    # Match Candidate A's four-instrument common-session calendar, then add QQQ
+    # to ensure the challenger and its paired baseline use identical dates.
+    dates = close[["SPY","XLU","IEF","XLP"]].dropna().index.intersection(
+        opn[["SPY","XLU","IEF","XLP"]].dropna().index)
     dates = dates[dates >= pd.Timestamp(start)]
     dates = dates.intersection(close[["QQQ"]].dropna().index).intersection(opn[["QQQ"]].dropna().index)
     if len(dates) < 300:
@@ -136,22 +138,33 @@ def main():
     if missing: raise RuntimeError(f"Canonical parquet missing required tickers {sorted(missing)}; found {available}")
     monthly=close[TICKERS].resample("ME").last().dropna(subset=["SPY","XLU","QQQ"])
     ratio=monthly["SPY"]/monthly["XLU"]
-    base_signal=(ratio/ratio.shift(10)-1).gt(0).where((ratio/ratio.shift(10)-1).notna())
+    # Frozen Candidate A starts its 10-month signal lookback at the portfolio
+    # start, not in the pre-start RSI warm-up history. Preserve that convention.
+    in_sample_ratio=ratio[ratio.index >= pd.Timestamp(args.start)]
+    momentum=in_sample_ratio/in_sample_ratio.shift(10)-1
+    base_signal=momentum.gt(0).where(momentum.notna())
     rsi_spy=wilder_rsi(monthly["SPY"],14)
     rsi_qqq=wilder_rsi(monthly["QQQ"],14)
     qqq_leads=(rsi_qqq>rsi_spy).fillna(False)
-    base_map=dict(zip(monthly.index.to_period("M"),base_signal))
+    base_map=dict(zip(base_signal.index.to_period("M"),base_signal))
     lead_map=dict(zip(monthly.index.to_period("M"),qqq_leads))
+    baseline_leads={p:False for p in lead_map}
     summaries=[]; daily=[]
     for bps in [float(x) for x in args.costs.split(",") if x.strip()]:
-        r,e,w,turnover,changes=run_portfolio(close,opn,base_map,lead_map,args.start,bps)
-        summaries.append(performance(r,e,turnover,changes,w,"Candidate A + QQQ monthly RSI leadership / SPY Restore Point",bps))
-        for d,ret,val,wt in zip(r.index,r.values,e.values,w):
-            daily.append({"date":d,"daily_return":ret,"equity":val,**{f"{k}_weight":wt[k] for k in wt}})
+        for leads,label in [
+            (baseline_leads,"Frozen Leading Candidate A (SPY risk-on)"),
+            (lead_map,"Candidate A + QQQ monthly RSI leadership / SPY Restore Point")
+        ]:
+            r,e,w,turnover,changes=run_portfolio(close,opn,base_map,leads,args.start,bps)
+            summaries.append(performance(r,e,turnover,changes,w,label,bps))
+            for d,ret,val,wt in zip(r.index,r.values,e.values,w):
+                daily.append({"date":d,"strategy":label,"daily_return":ret,"equity":val,
+                              **{f"{k}_weight":wt[k] for k in wt}})
     pd.DataFrame(summaries).to_csv(os.path.join(args.out,"summary.csv"),index=False)
     pd.DataFrame(daily).to_csv(os.path.join(args.out,"daily_equity.csv"),index=False)
     signals=pd.DataFrame({"month":monthly.index,"SPY_XLU_ratio":ratio.values,
-        "base_risk_on":base_signal.values,"SPY_monthly_RSI14":rsi_spy.values,
+        "base_risk_on":base_signal.reindex(monthly.index).values,
+        "SPY_monthly_RSI14":rsi_spy.values,
         "QQQ_monthly_RSI14":rsi_qqq.values,"QQQ_leads_SPY_RSI":qqq_leads.values})
     signals.to_csv(os.path.join(args.out,"monthly_signals.csv"),index=False)
     meta={
@@ -162,6 +175,7 @@ def main():
       "execution":"Signals use completed month-end data and execute at next common trading-session open. Adjusted open proxy = raw open * adj_close / raw close.",
       "costs_bps_per_side":[float(x) for x in args.costs.split(",") if x.strip()],
       "data_available_tickers":available,
+      "paired_baseline":"The same run computes frozen Candidate A (always SPY during base risk-on) and the QQQ Restore Point challenger on the exact same common-session dates and costs.",
       "caveats":["This is an isolated challenger; it does not modify the frozen Candidate A baseline.",
                  "The engine uses the same adjusted-open approximation as the current research pipeline, not an explicit distribution cashflow ledger.",
                  "Initial portfolio position is 100% SPY; first subsequent monthly rebalance follows the first completed in-sample month-end signal."]
