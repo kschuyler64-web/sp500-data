@@ -52,6 +52,7 @@ domain_counts=Counter()
 gcam_stats=defaultdict(lambda: {"present":0,"raw_count":0,"density_sum":0.0})
 target_gcam=["c4.16","c6.4","c6.5","c6.6","c5.33"]
 target_themes=["ECON_STOCKMARKET","ECON_FINANCIALMARKETS","ECON_BANKING","ECON_CURRENCY","ECON_INTEREST_RATES","ECON_INFLATION","ECON_DEBT"]
+csv.field_size_limit(sys.maxsize)
 for row in csv.reader(lines, delimiter="\t"):
     if not row: continue
     counts["records"]+=1
