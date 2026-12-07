@@ -61,6 +61,10 @@ jobs:
           api_url = "https://www.ssga.com/bin/v1/ssmp/fund/dividend-distribution?country=us&language=en&role=intermediary&product=etfs&ticker=XLP"
           response = requests.get(api_url, headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"}, timeout=60)
           Path("output/xlp_ssga_api_response.txt").write_text(response.text)
+          workbook_url = "https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx"
+          wb_response = requests.get(workbook_url, headers={"User-Agent":"Mozilla/5.0"}, timeout=60)
+          Path("output/ssga_historical_distributions.xlsx").write_bytes(wb_response.content)
+          meta["ssga_xlp_workbook"] = {"url":workbook_url,"http_status":wb_response.status_code,"content_type":wb_response.headers.get("content-type"),"bytes":len(wb_response.content),"sha256":hashlib.sha256(wb_response.content).hexdigest()}
           meta["ssga_xlp_api"] = {"url":api_url,"http_status":response.status_code,"content_type":response.headers.get("content-type"),"bytes":len(response.content),"response_sha256":hashlib.sha256(response.content).hexdigest(),"body_prefix":response.text[:500]}
           Path("output/input_manifest.json").write_text(json.dumps(meta, indent=2, default=str))
           print(json.dumps(meta, indent=2, default=str))
