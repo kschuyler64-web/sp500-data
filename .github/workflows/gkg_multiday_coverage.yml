@@ -29,3 +29,5 @@ jobs:
 # Use pinned archive checksums.
 
 # Diagnose archive row parsing.
+
+# Verify tab-delimited parsing diagnostics.
