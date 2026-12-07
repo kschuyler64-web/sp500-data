@@ -23,7 +23,7 @@ jobs:
       - name: Collect GDELT historical tone and coverage timelines
         run: |
           python - <<'PY'
-          import csv, hashlib, json, pathlib, time, urllib.parse, urllib.request
+          import csv, hashlib, json, pathlib, time, urllib.parse, urllib.request, urllib.error
           from datetime import datetime, timezone
 
           OUT = pathlib.Path("sentiment_gdelt_probe")
@@ -63,13 +63,30 @@ jobs:
                   }
                   url = BASE + "?" + urllib.parse.urlencode(params)
                   req = urllib.request.Request(url, headers={"User-Agent": "PublicSentimentResearch/0.1"})
-                  time.sleep(6)
-                  try:
-                      with urllib.request.urlopen(req, timeout=180) as response:
-                          payload = response.read()
-                          status = response.status
-                  except Exception as e:
-                      raise RuntimeError(f"GDELT request failed for {qname}/{mode}: {e}") from e
+                  # GDELT can rate-limit bursts. Use a slow request cadence and bounded backoff.
+                  if rows:
+                      time.sleep(30)
+                  payload = None
+                  last_error = None
+                  for attempt, delay in enumerate((0, 60, 120, 240), start=1):
+                      if delay:
+                          print(f"Retrying {qname}/{mode} after {delay}s (attempt {attempt}/4)")
+                          time.sleep(delay)
+                      try:
+                          with urllib.request.urlopen(req, timeout=180) as response:
+                              payload = response.read()
+                              status = response.status
+                          break
+                      except urllib.error.HTTPError as e:
+                          body = e.read(1000).decode("utf-8", "replace")
+                          retry_after = e.headers.get("Retry-After")
+                          last_error = f"HTTP {e.code}; Retry-After={retry_after}; body={body}"
+                          if e.code not in (429, 500, 502, 503, 504):
+                              raise RuntimeError(f"GDELT request failed for {qname}/{mode}: {last_error}") from e
+                      except Exception as e:
+                          last_error = repr(e)
+                  if payload is None:
+                      raise RuntimeError(f"GDELT request exhausted retries for {qname}/{mode}: {last_error}")
 
                   raw_path = OUT / f"{qname}_{mode}.json"
                   raw_path.write_bytes(payload)
