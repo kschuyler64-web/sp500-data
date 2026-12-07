@@ -1,4 +1,4 @@
-name: Side Test B inputs (SPY IEF XLP BIL)
+name: Side Test B inputs (SPY IEF XLP)
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       - name: Extract canonical ETF inputs
         run: |
           python - <<'PY'
-          import duckdb, json, hashlib, os
+          import duckdb, json, hashlib
           from pathlib import Path
           url = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
           con = duckdb.connect()
@@ -36,10 +36,11 @@ jobs:
           df = con.execute(f"""
               SELECT date, ticker, open, high, low, close, volume, adj_close, dividends, stock_splits
               FROM read_parquet('{url}')
-              WHERE ticker IN ('SPY','IEF','XLP','BIL')
+              WHERE ticker IN ('SPY','IEF','XLP')
               ORDER BY ticker, date
           """).df()
-          if df.empty or set(df.ticker.unique()) != {"SPY","IEF","XLP","BIL"}:
+          expected = {"SPY","IEF","XLP"}
+          if df.empty or set(df.ticker.unique()) != expected:
               raise RuntimeError(f"Missing required tickers; found {sorted(df.ticker.unique())}")
           Path("output").mkdir(exist_ok=True)
           df.to_csv("output/side_test_b_inputs.csv", index=False)
@@ -53,7 +54,8 @@ jobs:
               "dividend_nonzero_rows_by_ticker": df.assign(nonzero=df.dividends.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
               "split_nonzero_rows_by_ticker": df.assign(nonzero=df.stock_splits.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
               "parquet_schema": [{"name":r[0],"type":r[1]} for r in desc],
-              "csv_sha256": hashlib.sha256(Path("output/side_test_b_inputs.csv").read_bytes()).hexdigest()
+              "csv_sha256": hashlib.sha256(Path("output/side_test_b_inputs.csv").read_bytes()).hexdigest(),
+              "bil_note": "BIL is not present in this canonical Parquet release; retain separately audited BIL input."
           }
           Path("output/input_manifest.json").write_text(json.dumps(meta, indent=2, default=str))
           print(json.dumps(meta, indent=2, default=str))
