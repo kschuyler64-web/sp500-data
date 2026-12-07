@@ -8,6 +8,8 @@ on:
       - "research/gkg_sample_audit.py"
       - ".github/workflows/gkg_sample_audit.yml"
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
