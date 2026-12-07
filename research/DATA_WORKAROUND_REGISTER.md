@@ -130,3 +130,21 @@ Search the Library by exact filename before requesting a re-upload. Known items 
 - `membership_intervals.parquet` and `membership_intervals(1).parquet` were named in prior handoff; verify actual Library presence before relying on them.
 
 The list is a known inventory, not a claim that every artifact is present in every current Library view. Use Library search/list to verify exact file ID, version, and path before materializing. Preserve duplicates if they are distinct source snapshots; identify canonical copies in the project index.
+
+## 6. Additional Library files and user-shared materials to preserve
+
+The Dec 7 Library inventory also surfaced the following research files and user-shared materials. They are historical records, not a new active test queue:
+
+- User-provided handoff/source notes: `Pasted text (1).txt` through `Pasted text (7).txt` (the Dec 7 `Pasted text(7).txt` is the user-provided master handoff that establishes the exact current Leading Candidate A and resolves the model-name collision).
+- User-shared sentiment workbook: `sentiment.xls`; archive with the retired GDELT sentiment work, not an active Leading Candidate A input.
+- User-shared screenshots/images: `image(1).png` through `image(10).png`, `image(20261207-174137).png`, `image(20261207-183624).png`, `image(20261207-190522).png`, and `download.png`. Retain for historical context; inspect only if a future request specifically depends on their contents.
+- `AUDITED_HYBRID_AUTOMATIC_REDEPLOYMENT_2026-12-07.zip` and `REPORT.md` (historical hybrid-exit/deployment study; not active A).
+- `SIDE_TEST_B_PRELIMINARY_PACKAGE_2026-12-07.zip`, `SIDE_TEST_B_PRELIMINARY_REPORT_2026-12-07.md`, `SIDE_TEST_B_XLP_RESEARCH_PACKAGE_2026-12-07.zip`, `SIDE_TEST_B_XLP_RESULTS_2026-12-07_REPORT.md`.
+- `REGIME_CHANGE_ONLY_EXECUTION_PACKAGE_2026-12-07.zip`, `REGIME_CHANGE_ONLY_EXECUTION_REPORT_2026-12-07.md`.
+- `IEF_vs_BIL_rotation_research_package_2026-12-07.zip`, `IEF_vs_BIL_rotation_report_2026-12-07.md`, `IEF_vs_BIL_rotation_manifest_2026-12-07.json`.
+- `FLAWED_PROTOCOL_FULL_XLU_CANDIDATE_MATRIX_2026-12-07.csv`, `FLAWED_PROTOCOL_FULL_XLU_CANDIDATE_MATRIX_SUMMARY_2026-12-07.csv`, `FLAWED_PROTOCOL_FULL_XLU_CANDIDATE_MATRIX_REPORT_2026-12-07.md`, `FLAWED_PROTOCOL_RESEARCH_ADDENDUM_2026-12-07.md`, `FLAWED_PROTOCOL_DEFENSIVE_EPISODE_RETURNS_2026-12-07.csv`, `FLAWED_PROTOCOL_DEFENSIVE_EPISODE_FOLLOWUP_2026-12-07.md`.
+- Breadth and signal audit data: `sp500_breadth_v21.csv`, `sp500-breadth-research-run2.zip`, `sp500-breadth-research-run8.zip`, `breadth_weekly_jump_quality_audit.csv`, `breadth_jump_crosscheck.csv`, `asymmetric_turning_point_events.csv`, `asymmetric_continuous_quintiles.csv`, `asymmetric_episode_turning_point_audit.csv`, `asymmetric_signal_event_summary.csv`.
+- Older execution packages and scripts: `SPY_BIL_backtest_run8_results.zip`, `sp500_backtest_stage_v22.zip`, `three_asset_xlu_engine.zip`, `prepare_spy_bil_data(2).py`, `build_sp500_breadth(2).py`, `generate_provisional_signals.py`, `test_spy_bil_backtest_harness(1).py`, `run_benchmark_controls(1).py`, `spy_bil_backtest_harness(1).py`, `README_spy_bil_backtest_harness(1).md`.
+- Older project documentation: `HISTORICAL_DATA_PIPELINE_AUDIT_2026-12-04.md`, `INDICATOR_ROLE_AND_VALIDATION_CHECKPOINT.md`, `MOMENTUM_FAMILY_DEFINITION_AUDIT.md`, `EXPLORATORY_SPY_XLU_SHY_SCREEN.md`, `ENGINE_AUDIT_2026-12-07.md`.
+
+The Library may contain duplicate files in the root, `/Research/`, `/Research/Artifacts/`, and `/Research_Artifacts_2026-12-07/`. Preserve distinct snapshots. When using one, record its exact Library path, file ID, version, byte size, and hash where practical. This is a known inventory from the inspected Library view, not a claim that no other prior uploads exist; search the Library for the subject or exact filename before asking the user to upload anything again.
