@@ -43,3 +43,5 @@ jobs:
 # Re-run after adding all-record normalized GCAM averages.
 
 # Trigger parser field-size correction.
+
+# Trigger fallback-to-verified-archive logic.
