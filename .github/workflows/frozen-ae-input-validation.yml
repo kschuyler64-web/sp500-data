@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install audit dependencies
-        run: python -m pip install --upgrade duckdb pandas pandas-market-calendars requests openpyxl
+        run: python -m pip install --upgrade duckdb pandas pandas-market-calendars requests openpyxl yfinance
       - name: Audit canonical SPY, XLU and BIL inputs
         run: python scripts/audit_spy_xlu_bil_inputs.py
       - name: Upload input audit
