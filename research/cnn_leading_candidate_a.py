@@ -115,7 +115,7 @@ def main():
     spy_nav=100000.0; spy_n=[spy_nav]; spy_r=[0.0]
     for i in range(1,len(dates)):
       prev,dt=dates[i-1],dates[i]
-      ret=(opn.loc[dt,"SPY"]/close.loc[prev,"SPY"]-1)*(close.loc[dt,"SPY"]/opn.loc[dt,"SPY"]-1)
+      gap=(opn.loc[dt,"SPY"]/close.loc[prev,"SPY"]-1); intraday=(close.loc[dt,"SPY"]/opn.loc[dt,"SPY"]-1); ret=(1+gap)*(1+intraday)-1
       spy_nav*=1+ret; spy_n.append(spy_nav); spy_r.append(ret)
     out.append(metrics("SPY_buy_and_hold",dates,spy_n,spy_r,0,0))
     pd.DataFrame(out).to_csv(os.path.join(a.out,"summary.csv"),index=False)
