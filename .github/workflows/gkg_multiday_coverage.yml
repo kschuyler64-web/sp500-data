@@ -1,6 +1,8 @@
 name: Research — GDELT multi-day coverage audit
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 21 * * *"
   push:
     branches: [research/public-sentiment-prototype]
     paths:
