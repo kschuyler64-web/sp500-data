@@ -23,3 +23,5 @@ jobs:
           name: gdelt-gkg-multiday-coverage
           path: gkg_multiday_coverage.json
           retention-days: 90
+
+# Parser correction verification run.
