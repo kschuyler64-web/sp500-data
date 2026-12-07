@@ -1,0 +1,56 @@
+import csv, hashlib, io, json, re, urllib.request, zipfile
+from datetime import datetime, timezone
+
+MASTER = "https://data.gdeltproject.org/gdeltv2/masterfilelist.txt"
+OUT = "gkg_sample_audit.json"
+terms = re.compile(r"\b(stock market|S&P 500|equities|Wall Street|Federal Reserve|recession|credit market|bond market|financial market|market volatility)\b", re.I)
+
+req=urllib.request.Request(MASTER, headers={"User-Agent":"public-sentiment-research/0.1"})
+with urllib.request.urlopen(req, timeout=60) as r:
+    master=r.read().decode("utf-8","replace")
+files=[]
+for line in master.splitlines():
+    parts=line.split()
+    if len(parts)>=3 and ".gkg.csv.zip" in parts[-1] and "translation" not in parts[-1]:
+        files.append((parts[-1], parts[0], parts[1]))
+if not files:
+    raise RuntimeError("No GKG files found in master file list")
+url, expected_md5, expected_bytes = files[-1]
+print("Selected latest GKG file:", url, "expected bytes:", expected_bytes, "md5:", expected_md5)
+
+req=urllib.request.Request(url.replace("http://","https://"), headers={"User-Agent":"public-sentiment-research/0.1"})
+with urllib.request.urlopen(req, timeout=180) as r:
+    blob=r.read()
+actual_md5=hashlib.md5(blob).hexdigest()
+if actual_md5.lower()!=expected_md5.lower():
+    raise RuntimeError(f"MD5 mismatch: {actual_md5} != {expected_md5}")
+with zipfile.ZipFile(io.BytesIO(blob)) as z:
+    names=z.namelist()
+    if len(names)!=1:
+        print("ZIP members:", names)
+    raw=z.read(names[0]).decode("utf-8","replace")
+lines=raw.splitlines()
+if not lines:
+    raise RuntimeError("Empty GKG file")
+sample=next(csv.reader([lines[0]], delimiter="\t"))
+print("Columns:",len(sample))
+print("First record fields (truncated):",json.dumps([x[:180] for x in sample],ensure_ascii=False))
+counts={"records":0,"with_tone":0,"with_gcam":0,"with_themes":0,"market_keyword":0,"translated_records":0}
+tone_values=[]
+examples=[]
+for row in csv.reader(lines, delimiter="\t"):
+    if not row: continue
+    counts["records"]+=1
+    if len(row)>14 and row[14]: counts["with_themes"]+=1
+    if len(row)>15 and row[15]:
+        counts["with_tone"]+=1
+        try: tone_values.append(float(row[15].split(",")[0]))
+        except Exception: pass
+    if len(row)>16 and row[16]: counts["with_gcam"]+=1
+    if len(row)>14 and terms.search(row[14]) or (len(row)>7 and terms.search(row[7])):
+        counts["market_keyword"]+=1
+        if len(examples)<10: examples.append({"record_id":row[0] if row else "", "published":row[1] if len(row)>1 else "", "source":row[3] if len(row)>3 else "", "url":row[4] if len(row)>4 else "", "themes":(row[14] if len(row)>14 else "")[:1000], "tone":row[15] if len(row)>15 else "", "gcam":(row[16] if len(row)>16 else "")[:1000]})
+    if row and "-T" in row[0]: counts["translated_records"]+=1
+result={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"source_url":url,"zip_bytes":len(blob),"md5":actual_md5,"zip_member":names[0],"line_count":len(lines),"first_row_column_count":len(sample),"counts":counts,"tone_sample_min":min(tone_values) if tone_values else None,"tone_sample_max":max(tone_values) if tone_values else None,"market_examples":examples,"schema_warning":"Column indexes are provisional and must be verified against the official GKG 2.1 codebook before constructing measures."}
+with open(OUT,"w",encoding="utf-8") as f: json.dump(result,f,indent=2)
+print(json.dumps(result,indent=2))
