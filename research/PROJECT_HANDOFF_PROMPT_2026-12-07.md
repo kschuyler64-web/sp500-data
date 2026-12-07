@@ -1,0 +1,118 @@
+# Complete Project Handoff — Frozen Leading Candidate A
+
+**As of:** 2026-12-07  
+**Project:** S&P 500 investment research / Leading Candidate A  
+**Purpose:** A new ChatGPT conversation must be able to continue without relying on prior chat history.
+
+## FIRST: follow this handoff exactly
+
+You are continuing an established project. Do not restart discovery, reopen model selection, or generate a broad collection of new tests. Read `PROJECT_SOURCE_OF_TRUTH.md`, `PROJECT_HANDOFF_PROMPT_2026-12-07.md`, `DATA_WORKAROUND_REGISTER.md`, and `CONTINUITY_LOG.md` in the GitHub fork and the matching Library copies before any work. Search Library and GitHub before asking the user for files or repeating data retrieval.
+
+The user has explicitly instructed that the GDELT/ChatGPT Sentiment Indicator research arm be disregarded because it is lagging rather than leading. Archive it; do not poll its workflows, extend it, or integrate its data. The user's objective is to continue research by applying user-requested hypotheses to the already settled Leading Candidate A.
+
+## 1. Original goal
+
+Build a model that intelligently reduces investment risks in a measured and reasonable way, restores investment risk when warranted, considers trading costs, and potentially beats buy-and-hold. Risk reduction alone is not sufficient if it sacrifices too much long-term compounding. The settled Leading Candidate A is the control for all future research.
+
+## 2. Frozen Leading Candidate A
+
+- Signal: completed month-end SPY adjusted close / XLU adjusted close ratio.
+- Compare current ratio with the ratio 10 completed months earlier.
+- If current ratio is higher: 100% SPY.
+- If current ratio is equal or lower: 75% IEF / 25% XLP.
+- Execute at next common trading-session open.
+- Standard cost convention: 5 bps per traded side.
+- Standard initial capital: $100,000.
+
+Do not alter signal, lookback, monthly frequency, asset weights, or execution. Do not add CNN, GDELT, breadth, VIX, rates, regime labels, or other indicators. A new idea must be an isolated challenger, not a baseline edit. Compare to unchanged A and label it exploratory until the user approves a change.
+
+## 3. Model-name conflict
+
+Several historical systems were also called Candidate A. The active Leading Candidate A is only the SPY/XLU 10-month relative-ratio momentum model with 75% IEF / 25% XLP in the non-positive state. Older SPY/BIL, SPY/IEF, SPY 10-month SMA, staged weekly exit/reentry, SPY/XLU/BIL A-E, and CNN variants are historical experiments, not the active baseline.
+
+## 4. Current state and historical findings
+
+The original fixed-defensive-asset screen reported 75% IEF / 25% XLP as the strongest tested fixed mix. At 10 bps per side it reported $860,663 ending value, 11.41% CAGR, and -17.31% maximum drawdown versus SPY buy-and-hold $749,938, 10.65%, and -55.20%. This is an exploratory **reported** result using adjusted-close ratio data and adjusted-open approximation, not a fully reconciled explicit-cashflow backtest. Do not relabel it as a 5-bps result. The settled comparable-test cost convention is 5 bps per traded side.
+
+CNN diagnostic (Feb 1, 2021–Dec 3, 2026; 1,468 sessions; 5 bps): baseline ending $187,894.42, CAGR 11.4162%, max DD -15.3812%; CNN A identical; CNN B ending $182,344.53, CAGR 10.8451%; CNN C ending $181,720.98, CAGR 10.7801%. B/C delayed reentry without improving max drawdown. No CNN rule adopted. The separate buy-and-hold benchmark had a compounding bug and was withdrawn; correct formula is `(1 + overnight_return) * (1 + intraday_return) - 1`. A corrected benchmark artifact was not confirmed. This test is archived, not an active research branch.
+
+The separate GDELT sentiment arm is rejected/archived. It was news/media sentiment, not a validated leading investor sentiment indicator. Its archive format bug and corrected GDELT 2.1 path are preserved in the data register only.
+
+## 5. Data sources and workarounds
+
+The upstream data repository is `Johnbrick123/sp500-data`; the user's fork is `kschuyler64-web/sp500-data`. The canonical Parquet release is public and is queried from GitHub Actions. Local Parquet-reader installation failed due to DNS; GitHub Actions hosted runner is the proven workaround. Use it instead of repeating local installs or asking the user to install Python.
+
+Leading model asset inputs:
+- SPY and XLU: canonical Parquet/Yahoo-source OHLC; source and split basis were audited in the Dec 7 input artifact.
+- IEF: canonical Parquet prices plus official iShares/BlackRock distribution records. Yahoo omitted the 2026-12-01 $0.305785 distribution.
+- XLP: canonical Parquet prices plus State Street API/workbook. Issuer API and workbook matched all 111 dates; Yahoo dates matched. One amount conflict: 2009-12-18 issuer $0.171410 versus Yahoo $0.249; official issuer amount used and anomaly retained.
+- Marilux SPY/XLU/BIL pages are known cross-check sources, not automatic primary cashflow sources.
+- Official State Street workbook/API and BlackRock/iShares records are preferred for distributions.
+
+Use `DATA_WORKAROUND_REGISTER.md` for all known source details, hashes, exceptions, engine defects, and artifact IDs. Do not repeat data discoveries already recorded.
+
+## 6. Data / engine caveats to preserve
+
+- Yahoo Close can already be split-adjusted; never apply splits twice.
+- Yahoo Adj Close can be restated after dividends; preserve immutable raw input snapshots and hashes.
+- Upstream Parquet has source-dependent close basis; use `source` metadata and explicit corporate-action logic.
+- Point-in-time membership has documented era-specific caveats; do not treat 2019+ membership reconstruction as equally verified with earlier years.
+- Do not use same-day close to size a trade executed at that day's open.
+- Align strategy and benchmark entry/valuation dates.
+- Adjusted-open scaling is approximate and differs on ex-dividend dates because existing holders own receivables.
+- Use explicit issuer distribution ledgers where possible; preserve known BIL, IEF, and XLP exceptions.
+- Do not confuse a price-only signal with dividend-adjusted total-return momentum.
+- The explicit-cashflow engine developed for the separate SPY/XLU/BIL A/E study is not automatically the validated engine for active Leading Candidate A's IEF/XLP defensive allocation. Do not claim it is.
+
+## 7. GitHub repository / branches
+
+User fork: https://github.com/kschuyler64-web/sp500-data  
+Upstream parent: https://github.com/Johnbrick123/sp500-data
+
+Branches observed on Dec 7, 2026:
+- `main` — `d65d40c12e26f49c8266f9a92ba5b0ce97c8394d`
+- `cnn-leading-candidate-one` — `9bc67446815430e494a352f0688f8f5a46e619f8`
+- `research/frozen-ae-input-validation` — `0d5419837b90d5885a44622db86b2feee9e89392`
+- `research/isolated-breadth-v21` — `ea378447455e28725ddd01d9e9b831dec245713d`
+- `research/public-sentiment-prototype` — `2f8059701e9fdc317cf91b274375695a9b3beff9` (**ARCHIVED; do not continue**)
+- `xlu-research-test` — `983bde716fe9fd858c380119dc8b7c70f36cf23d`
+
+The account's connected repository inventory showed one user-owned fork, `kschuyler64-web/sp500-data`, forked from `Johnbrick123/sp500-data`. These are branches within that fork, not separate forks. Preserve all branches and commit history; do not force-push/delete or merge unrelated experiments into main without need.
+
+Important workflow history:
+- Canonical SPY/XLU input audit: run `47834218285`, artifact `16064529445`.
+- IEF input audit: run `47865237543`, artifact `16079068690`.
+- XLP input retrieval: run `47878229880`, artifact `16084574572`.
+- Main SPY/XLU ratio momentum run: `47709090615`, artifact `16012188418`.
+- CNN diagnostic: run `47899479198`, artifact `16096117064`.
+- GDELT historical/current runs: `47919700656`, `47920137502`, `47920813521`, `47920955770` — archived; no more work.
+
+## 8. Files already downloaded/shared — search before requesting
+
+Library has project documents, raw inputs, scripts, and outputs including:
+- Core docs: `RESEARCH_DEPOSITORY.md`, `CONTINUITY_LOG.md`, `BACKTEST_PROTOCOL.md`, `MODEL_REGISTRY_AND_PRESERVATION_RULE.md`, Dec 6/7 addenda, Dec 6/7 handoffs.
+- Leading model / related: `xlu-ratio-momentum-results.zip`, `xlu-ratio-momentum-results_2026-12-06.zip`, `sentiment.xls` (archive only), CNN-related images and run artifacts.
+- BIL/IEF/XLP/three-asset inputs: `BIL_day_adj_2007-05-30_2026-12-04.csv`, official and reconciled BIL ledgers, SPY/XLU/BIL explicit-cashflow input CSV and manifest, IEF-vs-BIL package/report/manifest, Side Test B XLP package/report, regime-change-only package/report.
+- Historical tests: `SPY_BIL_backtest_run8_results.zip`, breadth research run2/run8 ZIPs, `sp500_breadth_v21.csv`, breadth jump audits, asymmetric event/quintile/turning-point CSVs, `three_asset_xlu_engine.zip`, `sp500_backtest_stage_v22.zip`, `FLAWED_PROTOCOL_*` files.
+- Scripts: `prepare_spy_bil_data*.py`, `spy_bil_backtest_harness*.py`, `generate_provisional_signals*.py`, `run_benchmark_controls*.py`, `build_sp500_breadth*.py`, `inspect_uploaded_parquet.py`, `three_asset_monthly_explicit.py`, tests, manifests, audit scripts.
+- Point-in-time membership files were previously named `membership_intervals.parquet` and `membership_intervals(1).parquet`; verify Library presence before using.
+
+The Library inventory is not necessarily exhaustive. Search by topic and exact filenames. Preserve duplicate names if they are distinct snapshots; record exact file IDs, versions, hashes, and canonical path.
+
+## 9. Permanent repository and session update rule
+
+Use a two-part permanent system:
+1. GitHub fork is the version-controlled project source for model spec, data dictionary, workaround register, code, manifests, workflow identifiers, and artifact hashes.
+2. ChatGPT Library stores the same canonical handoff/register/log plus original user-shared files and output ZIPs/CSVs.
+
+At each working session:
+- Start by reading the project source of truth, handoff, and workaround register.
+- Inspect current GitHub branch heads and artifacts; inspect Library files.
+- Work only on the user-requested question.
+- Save inputs and outputs with immutable run IDs and SHA-256 hashes.
+- Append a dated continuity entry and update the repository docs and Library copies.
+- Preserve old evidence; mark abandoned work ARCHIVED instead of deleting it.
+
+## 10. Immediate instruction
+
+Do not start a new test until the user supplies the next specific query. Do not resume GDELT. Do not reopen broad market timing or add indicators. Keep all future analysis anchored to frozen Leading Candidate A. Be direct, careful, and candid about mistakes and unresolved issues. Never claim that files, tests, or repository commits exist unless actually verified.
