@@ -35,6 +35,7 @@ for date in DATES:
         raw=z.read(name).decode("utf-8","replace")
     csv.field_size_limit(sys.maxsize)
     rows=csv.reader(io.StringIO(raw),delimiter="\t")
+    diagnostic=[]
     n=0; web=0; theme_n=0; tone_n=0; gcam_n=0
     themes=Counter(); domains=Counter()
     gcam=defaultdict(lambda:{"present":0,"density_sum":0.0,"raw":0.0})
