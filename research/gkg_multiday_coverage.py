@@ -13,9 +13,9 @@ with urllib.request.urlopen(req,timeout=90) as r: html=r.read().decode("utf-8","
 entries={}
 for line in html.splitlines():
     if ".gkg.csv.zip" not in line or "MD5:" not in line: continue
-    dm=re.search(r'(\\d{8})\\.gkg\\.csv\\.zip',line)
+    dm=re.search(r'(\d{8})\.gkg\.csv\.zip',line)
     mm=re.search(r'MD5:\\s*([0-9a-fA-F]{32})',line)
-    sm=re.search(r'\\(([0-9.]+)(MB|KB)\\)',line)
+    sm=re.search(r'\(([0-9.]+)(MB|KB)\)',line)
     hm=re.search(r'href="([^"]+)"',line)
     if not (dm and mm and sm and hm): continue
     date,md5=dm.group(1),mm.group(1)
