@@ -40,6 +40,9 @@ jobs:
       - name: Run fixed IEF/XLP defensive blend comparison
         run: |
           python research/xlu_ief_xlp_blend.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '0,5,10,20' }}" --out ief_xlp_output
+      - name: Run final CNN Fear & Greed overlay test on Leading Candidate A
+        run: |
+          python research/cnn_leading_candidate_a.py --start "2021-02-01" --cost-bps 5 --out cnn_output
       # Rate attribution uses corrected zero-cost IEF series label matching.
       - name: Run IEF versus SHY rate-regime attribution
         run: |
@@ -64,4 +67,7 @@ jobs:
             ief_xlp_output/summary.csv
             ief_xlp_output/daily_equity.csv
             ief_xlp_output/methodology.json
+            cnn_output/summary.csv
+            cnn_output/daily_equity.csv
+            cnn_output/methodology.json
           if-no-files-found: error
