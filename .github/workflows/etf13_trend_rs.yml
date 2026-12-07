@@ -83,24 +83,25 @@ jobs:
                       if len(new_hold)>=5: break
                       new_hold.append(t)
               new_hold=list(dict.fromkeys(new_hold))[:5]
-              # Value at today's adjusted open, then rebalance to equal weights.
-              open_values={t:shares[t]*float(adj_open.at[d,t]) for t in tickers}
-              nav_open=cash+sum(open_values.values())
-              # Sell all names leaving target; allocate target equal-weight from total NAV.
-              target={t:(1/len(new_hold) if t in new_hold and new_hold else 0.0) for t in tickers}
-              traded=0.0
-              for t in tickers:
-                  target_value=nav_open*target[t]
-                  delta=target_value-open_values[t]
-                  traded += abs(delta)
-              fees=traded*cost_rate
-              nav_after=nav_open-fees
-              cash=nav_after
-              for t in tickers: shares[t]=0.0
-              for t in new_hold:
-                  weight=1/len(new_hold)
-                  shares[t]=(nav_after*weight)/float(adj_open.at[d,t])
-                  cash-=nav_after*weight
+              # Rebalance only on the monthly selection date or when holdings change.
+              # Otherwise let equal-weight positions drift naturally.
+              fees=0.0
+              if d in first_days or set(new_hold)!=set(prev_hold):
+                  open_values={t:shares[t]*float(adj_open.at[d,t]) for t in tickers}
+                  nav_open=cash+sum(open_values.values())
+                  target={t:(1/len(new_hold) if t in new_hold and new_hold else 0.0) for t in tickers}
+                  traded=0.0
+                  for t in tickers:
+                      target_value=nav_open*target[t]
+                      traded += abs(target_value-open_values[t])
+                  fees=traded*cost_rate
+                  nav_after=nav_open-fees
+                  cash=nav_after
+                  for t in tickers: shares[t]=0.0
+                  for t in new_hold:
+                      weight=1/len(new_hold)
+                      shares[t]=(nav_after*weight)/float(adj_open.at[d,t])
+                      cash-=nav_after*weight
               held=new_hold
               # Mark at adjusted close, total-return proxy incorporates distributions.
               nav_close=cash+sum(shares[t]*float(adj.at[d,t]) for t in tickers)
