@@ -29,3 +29,5 @@ jobs:
           name: gdelt-gkg-sample-audit
           path: gkg_sample_audit.json
           if-no-files-found: error
+
+# Trigger a fresh audit after correcting the GKG parser and manifest validation.
