@@ -29,12 +29,12 @@ jobs:
           con.execute("INSTALL httpfs; LOAD httpfs;")
           desc = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{url}')").fetchall()
           cols = {r[0] for r in desc}
-          required = {"date","ticker","open","high","low","close","volume","adj_close","dividends","stock_splits"}
+          required = {"date","ticker","open","high","low","close","volume","adj_close","dividends","stock_splits","source"}
           missing = sorted(required-cols)
           if missing:
               raise RuntimeError(f"Canonical Parquet missing required columns: {missing}; available={sorted(cols)}")
           df = con.execute(f"""
-              SELECT date, ticker, open, high, low, close, volume, adj_close, dividends, stock_splits
+              SELECT date, ticker, open, high, low, close, volume, adj_close, dividends, stock_splits, source
               FROM read_parquet('{url}')
               WHERE ticker IN ('SPY','IEF','XLP')
               ORDER BY ticker, date
@@ -51,6 +51,7 @@ jobs:
               "first_date_by_ticker": df.groupby("ticker").date.min().astype(str).to_dict(),
               "last_date_by_ticker": df.groupby("ticker").date.max().astype(str).to_dict(),
               "columns": list(df.columns),
+              "source_counts_by_ticker": {t: df[df.ticker==t].source.value_counts(dropna=False).to_dict() for t in sorted(df.ticker.unique())},
               "dividend_nonzero_rows_by_ticker": df.assign(nonzero=df.dividends.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
               "split_nonzero_rows_by_ticker": df.assign(nonzero=df.stock_splits.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
               "parquet_schema": [{"name":r[0],"type":r[1]} for r in desc],
