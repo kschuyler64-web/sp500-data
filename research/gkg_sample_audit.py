@@ -12,10 +12,14 @@ files=[]
 for line in master.splitlines():
     parts=line.split()
     if len(parts)>=3 and ".gkg.csv.zip" in parts[-1] and "translation" not in parts[-1]:
-        files.append((parts[2], parts[0], int(parts[1])))
+        url_token = next((p for p in parts if ".gkg.csv.zip" in p), None)
+        md5_token = next((p for p in parts if re.fullmatch(r"[0-9a-fA-F]{32}", p)), None)
+        size_token = next((p for p in parts if p.isdigit()), None)
+        if url_token and md5_token and size_token:
+            files.append((url_token, md5_token, int(size_token)))
 if not files:
     raise RuntimeError("No GKG files found in master file list")
-url, expected_md5, expected_bytes = files[-1]
+url, expected_md5, expected_bytes = files[-2] if len(files) > 1 else files[-1]
 print("Selected latest GKG file:", url, "expected bytes:", expected_bytes, "md5:", expected_md5)
 
 req=urllib.request.Request(url.replace("http://","https://"), headers={"User-Agent":"public-sentiment-research/0.1"})
