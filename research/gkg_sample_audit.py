@@ -68,7 +68,7 @@ for row in csv.reader(lines, delimiter="\t"):
         except Exception: pass
     if len(row)>17 and row[17]:
         counts["with_gcam"]+=1
-        vals=dict(re.findall(r"((?:c|v)\\d+\\.\\d+|wc):(-?\\d+(?:\\.\\d+)?)",row[17]))
+        vals=dict(re.findall(r"((?:c|v)\d+\.\d+|wc):(-?\d+(?:\.\d+)?)",row[17]))
         wc=float(vals.get("wc",0) or 0)
         for key in target_gcam:
             if key in vals:
