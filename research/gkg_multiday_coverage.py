@@ -11,12 +11,12 @@ TARGET_THEMES=["ECON_STOCKMARKET","ECON_FINANCIALMARKETS","ECON_BANKING","ECON_C
 req=urllib.request.Request(INDEX,headers={"User-Agent":"public-sentiment-research/0.1"})
 with urllib.request.urlopen(req,timeout=90) as r: html=r.read().decode("utf-8","replace")
 entries={}
-for date,name,size,md5 in re.findall(r'(\d{8})\.gkg\.csv\.zip</a>\s*\(([^)]+)\)\s*\(MD5:\s*([0-9a-f]{32})\)',html):
-    pass
-# Parse anchors robustly: date is in filename; checksum follows the size text.
-for m in re.finditer(r'href="([^"]*?(\d{8})\.gkg\.csv\.zip)"[^>]*>\s*\2\.gkg\.csv\.zip</a>\s*\(([^)]+)\)\s*\(MD5:\s*([0-9a-fA-F]{32})\)',html):
-    url,date,size,md5=m.group(1),m.group(2),m.group(3),m.group(4)
-    entries[date]=(url,md5,int(float(size.replace("MB","").replace("KB",""))*(1024*1024 if "MB" in size else 1024)))
+pattern=r'href="([^"]+)"[^>]*>(\\d{8})\\.gkg\\.csv\\.zip</a>\\s*\\(([\\d.]+)(MB|KB)\\)\\s*\\(MD5:\\s*([0-9a-fA-F]{32})\\)'
+for m in re.finditer(pattern,html):
+    href,date,size,unit,md5=m.groups()
+    url=href if href.startswith("http") else "https://data.gdeltproject.org/gkg/"+href.lstrip("/")
+    multiplier=1024*1024 if unit=="MB" else 1024
+    entries[date]=(url,md5,int(float(size)*multiplier))
 if not entries:
     raise RuntimeError("Could not parse daily GKG archive index")
 lookup_req=urllib.request.Request(LOOKUP,headers={"User-Agent":"public-sentiment-research/0.1"})
