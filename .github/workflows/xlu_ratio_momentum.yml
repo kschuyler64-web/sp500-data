@@ -43,7 +43,7 @@ jobs:
       - name: Run final CNN Fear & Greed overlay test on Leading Candidate A
         run: |
           python research/cnn_leading_candidate_a.py --start "2021-02-01" --cost-bps 5 --out cnn_output
-      # Rate attribution uses corrected zero-cost IEF series label matching. CNN benchmark compounded-return fix included.
+      # Retry after a runner startup failure; frozen Candidate A inputs and rules remain unchanged.
       - name: Run IEF versus SHY rate-regime attribution
         run: |
           python research/ief_shy_rate_regime.py --equity research_output/daily_equity.csv --out rate_output
