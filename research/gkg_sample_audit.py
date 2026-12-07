@@ -21,17 +21,31 @@ for line in master.splitlines():
             files.append((url_token, md5_token, int(size_token)))
 if not files:
     raise RuntimeError("No GKG files found in master file list")
-url, expected_md5, expected_bytes = files[-2] if len(files) > 1 else files[-1]
-print("Selected latest GKG file:", url, "expected bytes:", expected_bytes, "md5:", expected_md5)
-
-req=urllib.request.Request(url.replace("http://","https://"), headers={"User-Agent":"public-sentiment-research/0.1"})
-with urllib.request.urlopen(req, timeout=180) as r:
-    blob=r.read()
+blob=None
+url=expected_md5=None
+expected_bytes=None
+last_error=None
+# Newest master-list entries can briefly precede publication of their ZIP.
+for candidate in reversed(files):
+    candidate_url, candidate_md5, candidate_bytes = candidate
+    try:
+        print("Trying GKG file:", candidate_url)
+        req=urllib.request.Request(candidate_url.replace("http://","https://"), headers={"User-Agent":"public-sentiment-research/0.1"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            candidate_blob=r.read()
+        actual=hashlib.md5(candidate_blob).hexdigest()
+        if len(candidate_blob)!=candidate_bytes or actual.lower()!=candidate_md5.lower():
+            raise RuntimeError("Integrity mismatch")
+        url,expected_md5,expected_bytes=candidate_url,candidate_md5,candidate_bytes
+        blob=candidate_blob
+        break
+    except Exception as exc:
+        last_error=exc
+        print("Candidate unavailable or invalid; falling back:",repr(exc))
+if blob is None:
+    raise RuntimeError("No downloadable verified GKG file: "+str(last_error))
+print("Selected verified GKG file:",url,"bytes:",expected_bytes,"md5:",expected_md5)
 actual_md5=hashlib.md5(blob).hexdigest()
-if len(blob) != expected_bytes:
-    raise RuntimeError(f"Size mismatch: {len(blob)} != {expected_bytes}")
-if actual_md5.lower()!=expected_md5.lower():
-    raise RuntimeError(f"MD5 mismatch: {actual_md5} != {expected_md5}")
 with zipfile.ZipFile(io.BytesIO(blob)) as z:
     names=z.namelist()
     if len(names)!=1:
