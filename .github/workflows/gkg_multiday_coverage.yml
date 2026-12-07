@@ -27,3 +27,5 @@ jobs:
 # Parser correction verification run.
 
 # Use pinned archive checksums.
+
+# Diagnose archive row parsing.
