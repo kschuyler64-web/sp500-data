@@ -1,0 +1,66 @@
+name: Side Test B inputs (SPY IEF XLP BIL)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/side_test_b_inputs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB
+        run: python -m pip install duckdb pandas
+      - name: Extract canonical ETF inputs
+        run: |
+          python - <<'PY'
+          import duckdb, json, hashlib, os
+          from pathlib import Path
+          url = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
+          con = duckdb.connect()
+          con.execute("INSTALL httpfs; LOAD httpfs;")
+          desc = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{url}')").fetchall()
+          cols = {r[0] for r in desc}
+          required = {"date","ticker","open","high","low","close","volume","adj_close","dividends","stock_splits"}
+          missing = sorted(required-cols)
+          if missing:
+              raise RuntimeError(f"Canonical Parquet missing required columns: {missing}; available={sorted(cols)}")
+          df = con.execute(f"""
+              SELECT date, ticker, open, high, low, close, volume, adj_close, dividends, stock_splits
+              FROM read_parquet('{url}')
+              WHERE ticker IN ('SPY','IEF','XLP','BIL')
+              ORDER BY ticker, date
+          """).df()
+          if df.empty or set(df.ticker.unique()) != {"SPY","IEF","XLP","BIL"}:
+              raise RuntimeError(f"Missing required tickers; found {sorted(df.ticker.unique())}")
+          Path("output").mkdir(exist_ok=True)
+          df.to_csv("output/side_test_b_inputs.csv", index=False)
+          meta = {
+              "source": url,
+              "tickers": sorted(df.ticker.unique().tolist()),
+              "rows_by_ticker": df.groupby("ticker").size().to_dict(),
+              "first_date_by_ticker": df.groupby("ticker").date.min().astype(str).to_dict(),
+              "last_date_by_ticker": df.groupby("ticker").date.max().astype(str).to_dict(),
+              "columns": list(df.columns),
+              "dividend_nonzero_rows_by_ticker": df.assign(nonzero=df.dividends.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
+              "split_nonzero_rows_by_ticker": df.assign(nonzero=df.stock_splits.fillna(0)!=0).groupby("ticker").nonzero.sum().to_dict(),
+              "parquet_schema": [{"name":r[0],"type":r[1]} for r in desc],
+              "csv_sha256": hashlib.sha256(Path("output/side_test_b_inputs.csv").read_bytes()).hexdigest()
+          }
+          Path("output/input_manifest.json").write_text(json.dumps(meta, indent=2, default=str))
+          print(json.dumps(meta, indent=2, default=str))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: side-test-b-inputs
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
