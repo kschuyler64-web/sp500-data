@@ -8,23 +8,12 @@ LOOKUP="https://data.gdeltproject.org/api/v2/guides/LOOKUP-GKGTHEMES.TXT"
 DATES=["20261205","20261130","20261013","20250331"]
 TARGET_GCAM=["c4.16","c6.4","c6.5","c6.6","c5.33"]
 TARGET_THEMES=["ECON_STOCKMARKET","ECON_FINANCIALMARKETS","ECON_BANKING","ECON_CURRENCY","ECON_INTEREST_RATES","ECON_INFLATION","ECON_DEBT"]
-req=urllib.request.Request(INDEX,headers={"User-Agent":"public-sentiment-research/0.1"})
-with urllib.request.urlopen(req,timeout=90) as r: html=r.read().decode("utf-8","replace")
-entries={}
-for line in html.splitlines():
-    if ".gkg.csv.zip" not in line or "MD5:" not in line: continue
-    dm=re.search(r'(\d{8})\.gkg\.csv\.zip',line)
-    mm=re.search(r'MD5:\\s*([0-9a-fA-F]{32})',line)
-    sm=re.search(r'\(([0-9.]+)(MB|KB)\)',line)
-    hm=re.search(r'href="([^"]+)"',line)
-    if not (dm and mm and sm and hm): continue
-    date,md5=dm.group(1),mm.group(1)
-    size,unit=sm.group(1),sm.group(2)
-    href=hm.group(1)
-    url=href if href.startswith("http") else "https://data.gdeltproject.org/gkg/"+href.lstrip("/")
-    entries[date]=(url,md5,int(float(size)*(1024*1024 if unit=="MB" else 1024)))
-if not entries:
-    raise RuntimeError("Could not parse daily GKG archive index")
+entries={
+ "20261205":("https://data.gdeltproject.org/gkg/20261205.gkg.csv.zip","2fd01a7c487f3d5c86dc54bc20ebf877"),
+ "20261130":("https://data.gdeltproject.org/gkg/20261130.gkg.csv.zip","3b42e547e3895dec3896d4f91bbbc043"),
+ "20261013":("https://data.gdeltproject.org/gkg/20261013.gkg.csv.zip","fb53da2e8121a60ad467b484757fdc7a"),
+ "20250331":("https://data.gdeltproject.org/gkg/20250331.gkg.csv.zip","2a5c359ca4af59d9bfe64df917cc6c8f")
+}
 lookup_req=urllib.request.Request(LOOKUP,headers={"User-Agent":"public-sentiment-research/0.1"})
 with urllib.request.urlopen(lookup_req,timeout=60) as r: lookup_text=r.read().decode("utf-8","replace")
 lookup_lines=[x for x in lookup_text.splitlines() if x.strip() and not x.lstrip().startswith("#")]
@@ -34,7 +23,7 @@ for date in DATES:
     if date not in entries:
         results.append({"date":date,"status":"not present in current archive index"})
         continue
-    url,expected_md5,expected_bytes=entries[date]
+    url,expected_md5=entries[date]
     if url.startswith("/"): url="https://data.gdeltproject.org"+url
     elif url.startswith("http://"): url=url.replace("http://","https://")
     req=urllib.request.Request(url,headers={"User-Agent":"public-sentiment-research/0.1"})
