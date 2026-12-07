@@ -72,7 +72,7 @@ def main():
     # Baseline signal on the last completed month-end; execute next common session.
     configs={
       "BASELINE_no_CNN": lambda i, s: True,
-      "CNN_A_extreme_fear_recovery": lambda i,s: (cal.fg.iloc[i-1] >= 25) if i>0 else False,
+      "CNN_A_extreme_fear_recovery": lambda i,s: (True if cal.fg.iloc[max(0,i-41):i].min() >= 25 else cal.fg.iloc[i-1] >= 25) if i>0 else False,
       "CNN_B_rise_10pts_5sessions": lambda i,s: (cal.chg5.iloc[i-1] >= 10) if i>0 else False,
       "CNN_C_rise_15pts_10sessions": lambda i,s: (cal.chg10.iloc[i-1] >= 15) if i>0 else False,
     }
