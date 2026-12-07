@@ -55,44 +55,78 @@ The local runtime previously lacked a working Parquet reader and package install
 ## 4. Resolved and unresolved data / engine problems
 
 ### A. Source-dependent close and double split adjustment
-Problem: Yahoo `Close` is already split-adjusted; applying split factors again caused severe false returns (an upstream example showed AAPL off by 56x and phantom basket alpha). Workaround: use `source` and corporate-action metadata. Preserve Yahoo's already split-adjusted basis; restate as-traded sources only once. Keep price-only signals distinct from total-return series.
+- Problem: Yahoo `Close` is already split-adjusted; applying split factors again caused severe false returns (an upstream example showed AAPL off by 56x and phantom basket alpha).
+- Workaround: use `source` and corporate-action metadata. Preserve Yahoo's already split-adjusted basis; restate as-traded sources only once. Keep price-only signals distinct from total-return series.
 
 ### B. Yahoo adjusted-close restatements
-Problem: Yahoo Adj Close can be silently restated after new dividends, making old results irreproducible. Workaround: preserve raw OHLC plus dated corporate-action ledger and immutable input snapshot/hash. The upstream dataset derives its own adjusted series; record the exact data snapshot for every experiment.
+- Problem: Yahoo Adj Close can be silently restated after new dividends, making old results irreproducible.
+- Workaround: preserve raw OHLC plus dated corporate-action ledger and immutable input snapshot/hash. The upstream dataset derives its own adjusted series; record the exact data snapshot for every experiment.
 
 ### C. Ticker recycling / survivorship bias
-Problem: symbols can be reused after delisting/acquisition; current constituents carried backward create survivorship bias. Workaround: use point-in-time membership intervals, recycled-ticker checks, delisted history, and no-trade/exit-gap files. Upstream docs flag 17 recycled tickers and publish `no_trade_days.csv` and `exit_gaps.csv`. Never assume the membership history is equally reliable across all eras; 2019 onward Wikipedia bridge is documented as a caveat.
+- Problem: symbols can be reused after delisting/acquisition; current constituents carried backward create survivorship bias.
+- Workaround: use point-in-time membership intervals, recycled-ticker checks, delisted history, and no-trade/exit-gap files. Upstream docs flag 17 recycled tickers and publish `no_trade_days.csv` and `exit_gaps.csv`. Never assume the membership history is equally reliable across all eras; 2019 onward Wikipedia bridge is documented as a caveat.
 
 ### D. Look-ahead sizing and benchmark alignment
-Problem: legacy `qbt/engine.py` used same-day close NAV to size orders then filled at same-day open; benchmark could initialize at adjusted close while strategy entered next open. Workaround: use next-session open execution with sizing based only on information and opening value available then; align benchmark first entry and valuation dates exactly. Do not quote legacy open-fill results without a corrected engine.
+- Problem: legacy `qbt/engine.py` used same-day close NAV to size orders then filled at same-day open; benchmark could initialize at adjusted close while strategy entered next open.
+- Workaround: use next-session open execution with sizing based only on information and opening value available then; align benchmark first entry and valuation dates exactly. Do not quote legacy open-fill results without a corrected engine.
 
 ### E. Adjusted-open approximation and ex-dividend entitlement
-Problem: `adjusted_open = raw_open * adjusted_close / raw_close` is an approximation. On ex-date, prior-close holders own the distribution receivable while a new buyer at open does not. Audited max existing-holder opening-value proxy error: SPY 3.46 bps, XLU 5.00 bps, BIL 0.16 bps. Workaround: use split-adjusted dividend-excluded raw OHLC for execution/marking, credit official cash distributions to prior-close holders before opening NAV, then reinvest distributions at close on non-rebalance days. Do not silently mix proxy-engine and explicit-cashflow results.
+- Problem: `adjusted_open = raw_open * adjusted_close / raw_close` is an approximation. On ex-date, prior-close holders own the distribution receivable while a new buyer at open does not. Audited max existing-holder opening-value proxy error: SPY 3.46 bps, XLU 5.00 bps, BIL 0.16 bps.
+- Workaround: use split-adjusted dividend-excluded raw OHLC for execution/marking, credit official cash distributions to prior-close holders before opening NAV, then reinvest distributions at close on non-rebalance days. Do not silently mix proxy-engine and explicit-cashflow results.
 
 ### F. Old monthly engine warm-up and cutoff defects
-Problem: `three_asset_monthly.py` trimmed SPY/XLU history to first common BIL date, losing ten valid 10-month signals; conflated signal cutoff with valuation end; could reset non-positive NAV to starting capital; did not independently prove SPY calendar completeness. Workaround: corrected `three_asset_monthly_explicit.py` preserves SPY/XLU pre-BIL warm-up, separates `signal_cutoff_month` and `valuation_end_date`, requires independently supplied expected common-session calendar, fails on missing prices, and raises on non-positive NAV. First valid signal 2007-04-30, executed 2007-05-30; 236 monthly signals through 2026-11-30. Ten synthetic tests passed; synthetic tests validate mechanics only. **This explicit-cashflow engine was built for the separate SPY/XLU/BIL Candidate A/E experiment. It has not been proven to be the canonical engine for active Leading Candidate A's SPY/XLU ratio + IEF/XLP defensive allocation. Do not claim otherwise.**
+- Problem: `three_asset_monthly.py` trimmed SPY/XLU history to first common BIL date, losing ten valid 10-month signals; conflated signal cutoff with valuation end; could reset non-positive NAV to starting capital; did not independently prove SPY calendar completeness.
+- Workaround: corrected `three_asset_monthly_explicit.py` preserves SPY/XLU pre-BIL warm-up, separates `signal_cutoff_month` and `valuation_end_date`, requires independently supplied expected common-session calendar, fails on missing prices, and raises on non-positive NAV. First valid signal 2007-04-30, executed 2007-05-30; 236 monthly signals through 2026-11-30. Ten synthetic tests passed; synthetic tests validate mechanics only.
+- Important scope note: this explicit-cashflow engine was built for the separate SPY/XLU/BIL Candidate A/E experiment. It has not been proven to be the canonical engine for active Leading Candidate A's SPY/XLU ratio + IEF/XLP defensive allocation. Do not claim otherwise or silently substitute it.
 
 ### G. Distribution reconciliation exceptions
 - BIL: reverse-split rescaling; 2022-03-01 $0.022 override; 2026-12-01 SSGA $0.29709 omitted by Yahoo.
 - IEF: 2026-12-01 $0.305785 issuer distribution omitted by Yahoo.
 - XLP: 2009-12-18 SSGA $0.171410 vs Yahoo $0.249; official issuer value used, conflict preserved.
-Do not use rounded third-party distribution amounts when issuer records exist. Do not silently overwrite conflicts.
+- Do not use rounded third-party distribution amounts when issuer records exist. Do not silently overwrite conflicts.
 
 ### H. CNN benchmark compounding error
-Problem: a separate buy-and-hold benchmark multiplied two simple returns. Correct formula: `(1 + overnight_return) * (1 + intraday_return) - 1`. Strategy rows in that CNN diagnostic were reported unaffected; the benchmark row was withdrawn. A corrected completed benchmark artifact was not confirmed in the last record. Do not quote the invalid benchmark or claim a rerun without inspecting a completed workflow artifact.
+- Problem: a separate buy-and-hold benchmark multiplied two simple returns.
+- Correct formula: `(1 + overnight_return) * (1 + intraday_return) - 1`.
+- Strategy rows in that CNN diagnostic were reported unaffected; the benchmark row was withdrawn. A corrected completed benchmark artifact was not confirmed in the last record. Do not quote the invalid benchmark or claim a rerun without inspecting a completed workflow artifact.
 
 ### I. GDELT archive-format error (archived research only)
-Problem: a prior parser expected 27 fields but read GDELT 1.0 daily compatibility archives with 11 columns, reporting zero records. Those zeros were parser failures, not no data. Workaround: corrected to GDELT 2.1 15-minute GKG/document archives, verified against official master-file list MD5, byte size, 27-column schema, and timestamp prefix. Historical audit runs `47919700656` and `47920137502`; current snapshot run `47920813521`; matched-time comparison run `47920955770` was last observed in progress. This entire GDELT arm is now ARCHIVED at user's instruction; preserve the correction but do not poll, extend, or use it for Leading Candidate A.
+- Problem: a prior parser expected 27 fields but read GDELT 1.0 daily compatibility archives with 11 columns, reporting zero records. Those zeros were parser failures, not no data.
+- Workaround: corrected to GDELT 2.1 15-minute GKG/document archives, verified against official master-file list MD5, byte size, 27-column schema, and timestamp prefix. Historical audit runs `47919700656` and `47920137502`; current snapshot run `47920813521`; matched-time comparison run `47920955770` was last observed in progress. This entire GDELT arm is now ARCHIVED at user's instruction; preserve the correction but do not poll, extend, or use it for Leading Candidate A.
 
-## 5. Known Library input / artifact inventory
+## 5. Known input / artifact inventory (Library)
 
 Search the Library by exact filename before requesting a re-upload. Known items include:
 
-- Core docs: `RESEARCH_DEPOSITORY.md`, `CONTINUITY_LOG.md`, `BACKTEST_PROTOCOL.md`, `MODEL_REGISTRY_AND_PRESERVATION_RULE.md`, Dec 6/7 addenda, Dec 6/7 handoffs.
-- Leading model / related: `xlu-ratio-momentum-results.zip`, `xlu-ratio-momentum-results_2026-12-06.zip`, `sentiment.xls` (archive only), CNN-related images and run artifacts.
-- ETF data and cashflow packages: `BIL_day_adj_2007-05-30_2026-12-04.csv`, official and reconciled BIL ledgers, SPY/XLU/BIL explicit-cashflow input CSV and manifest, IEF-vs-BIL package/report/manifest, Side Test B XLP package/report, regime-change-only package/report.
-- Historical tests: `SPY_BIL_backtest_run8_results.zip`, breadth research run2/run8 ZIPs, `sp500_breadth_v21.csv`, breadth jump audits, asymmetric event/quintile/turning-point CSVs, `three_asset_xlu_engine.zip`, `sp500_backtest_stage_v22.zip`, `FLAWED_PROTOCOL_*` files.
-- Scripts: `prepare_spy_bil_data*.py`, `spy_bil_backtest_harness*.py`, `generate_provisional_signals*.py`, `run_benchmark_controls*.py`, `build_sp500_breadth*.py`, `inspect_uploaded_parquet.py`, `three_asset_monthly_explicit.py`, tests, manifests, audit scripts.
-- Point-in-time membership files were previously named `membership_intervals.parquet` and `membership_intervals(1).parquet`; verify actual Library presence before using.
+### Active model / CNN diagnostic
+- `RESEARCH_HANDOFF_PROMPT_2026-12-07.md` (current canonical handoff) and `RESEARCH_HANDOFF_PROMPT_2026-12-07_LEGACY.md` (preserved old version).
+- `xlu-ratio-momentum-results_2026-12-06.zip` in `/Research/Artifacts/` (7,612,267 bytes; SHA-256 `c17ba0ba537facd9bd73d2e6c98dd9fddaf7ffa2669252b10df1ee1e270eba37`; run `47709090615`; artifact `16012188418`). Direct inspection confirms the active `IEF75_XLP25` row: 5-bps ending $886,913.76 / CAGR 11.5825% / maxDD -17.3093%; 10-bps ending $860,662.70 / CAGR 11.4143% / maxDD -17.3093%. Methodology uses adjusted-close ratio and adjusted-open approximation.
+- `FROZEN_A_E_EXPLICIT_PACKAGE_2026-12-07.zip` and `FROZEN_A_E_EXPLICIT_BACKTEST_REPORT_2026-12-07.md` (historical different model; not active A).
+- CNN workflow run `47899479198`, artifact `16096117064`; prior local path `/mnt/data/leading-candidate-a-cnn-results.zip` was reported, but Library persistence was not confirmed in the prior record.
+- User-shared `sentiment.xls` and related images (archive only; not active A inputs).
+
+### ETF data and cashflow packages
+- `BIL_day_adj_2007-05-30_2026-12-04.csv`
+- `BIL_official_SSGA_distribution_ledger_2007-2026.csv`
+- `BIL_distribution_ledger_reconciled_2026-12-07.csv`
+- `BIL_reconstructed_price_and_explicit_TR_validation_2026-12-07.csv`
+- `BIL_reconstruction_validation_manifest_2026-12-07.json`
+- `SPY_XLU_BIL_explicit_cashflow_inputs_2007-05-30_2026-12-03.csv`
+- `SPY_XLU_BIL_explicit_cashflow_manifest_2026-12-07.json`
+- `SPY_XLU_BIL_explicit_cashflow_inputs_2007-05-30_2026-12-03.csv`
+- `xlu-ratio-momentum-results.zip`
+- `IEF_vs_BIL_rotation_research_package_2026-12-07.zip`, `IEF_vs_BIL_rotation_report_2026-12-07.md`, `IEF_vs_BIL_rotation_manifest_2026-12-07.json`
+- `SIDE_TEST_B_XLP_RESEARCH_PACKAGE_2026-12-07.zip`, `SIDE_TEST_B_XLP_RESULTS_2026-12-07_REPORT.md`
+- `REGIME_CHANGE_ONLY_EXECUTION_PACKAGE_2026-12-07.zip`, `REGIME_CHANGE_ONLY_EXECUTION_REPORT_2026-12-07.md`
+- `FLAWED_PROTOCOL_FULL_XLU_CANDIDATE_MATRIX_2026-12-07.csv` and associated report/addendum; historical only.
+
+### Earlier breadth / timing and research files
+- `SPY_BIL_backtest_run8_results.zip`
+- `sp500-breadth-research-run2.zip`, `sp500-breadth-research-run8.zip`, `sp500_breadth_v21.csv`
+- `breadth_weekly_jump_quality_audit.csv`, `breadth_jump_crosscheck.csv`
+- `asymmetric_turning_point_events.csv`, `asymmetric_continuous_quintiles.csv`, `asymmetric_episode_turning_point_audit.csv`, `asymmetric_signal_event_summary.csv`
+- `three_asset_xlu_engine.zip`, `BACKTEST_PROTOCOL.md`, `EXPLORATORY_SPY_XLU_SHY_SCREEN.md`
+- `prepare_spy_bil_data*.py`, `spy_bil_backtest_harness*.py`, `generate_provisional_signals*.py`, `run_benchmark_controls*.py`, `inspect_uploaded_parquet.py`
+- `membership_intervals.parquet` and `membership_intervals(1).parquet` were named in prior handoff; verify actual Library presence before relying on them.
 
 The list is a known inventory, not a claim that every artifact is present in every current Library view. Use Library search/list to verify exact file ID, version, and path before materializing. Preserve duplicates if they are distinct source snapshots; identify canonical copies in the project index.
