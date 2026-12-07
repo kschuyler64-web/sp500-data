@@ -1,4 +1,4 @@
-import csv, hashlib, io, json, re, urllib.request, zipfile
+import csv, hashlib, io, json, re, sys, urllib.request, zipfile
 from datetime import datetime, timezone
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
