@@ -18,11 +18,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install DuckDB
-        run: python -m pip install duckdb pandas
+        run: python -m pip install duckdb pandas requests
       - name: Extract canonical ETF inputs
         run: |
           python - <<'PY'
-          import duckdb, json, hashlib
+          import duckdb, json, hashlib, requests
           from pathlib import Path
           url = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
           con = duckdb.connect()
@@ -58,6 +58,10 @@ jobs:
               "csv_sha256": hashlib.sha256(Path("output/side_test_b_inputs.csv").read_bytes()).hexdigest(),
               "bil_note": "BIL is not present in this canonical Parquet release; retain separately audited BIL input."
           }
+          api_url = "https://www.ssga.com/bin/v1/ssmp/fund/dividend-distribution?country=us&language=en&role=intermediary&product=etfs&ticker=XLP"
+          response = requests.get(api_url, headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"}, timeout=60)
+          Path("output/xlp_ssga_api_response.txt").write_text(response.text)
+          meta["ssga_xlp_api"] = {"url":api_url,"http_status":response.status_code,"content_type":response.headers.get("content-type"),"bytes":len(response.content),"response_sha256":hashlib.sha256(response.content).hexdigest(),"body_prefix":response.text[:500]}
           Path("output/input_manifest.json").write_text(json.dumps(meta, indent=2, default=str))
           print(json.dumps(meta, indent=2, default=str))
           PY
