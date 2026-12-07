@@ -1,0 +1,98 @@
+# Data Sources, Workarounds, and Resolved Inconsistencies
+
+**Status date:** 2026-12-07. This is a preservation register. Check existing Library files and GitHub artifacts before any new retrieval.
+
+## 1. Primary data path and durable workaround
+
+### Canonical S&P 500 / ETF Parquet
+- Upstream: https://github.com/Johnbrick123/sp500-data
+- User fork: https://github.com/kschuyler64-web/sp500-data
+- Release asset: https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet
+- Table: `data/prices.parquet`; documented fields include `date,ticker,open,high,low,close,volume,adj_close,dividends,stock_splits,source`.
+- `adj_close` is split- and dividend-adjusted. `close` is source-dependent: Yahoo is already split-adjusted; Tiingo/WIKI/CRSP may be as-traded. Never double-adjust Yahoo splits.
+- Dataset claims 12,285,625 records, 1,895 tickers, 1,742 historical S&P 500 members; 3,019 suspended/missing constituent-days are explicitly identified. CRSP comparison reports 99.990% of roughly 6.94m member-days within 0.5 percentage points. Membership provenance has different confidence by era; 2019 onward was reconstructed from Wikipedia change logs in the upstream documentation. Treat point-in-time provenance by date, not as uniformly proven.
+
+### Proven local Parquet workaround
+The local runtime previously lacked a working Parquet reader and package installation failed due to DNS/network restrictions. **Do not retry local pip installation or ask the user to install Python.** Use GitHub Actions on the connected fork to read the public Parquet release, run the script, write CSV/JSON outputs, and upload a workflow artifact. Download and inspect the artifact; preserve it in the Library. This workaround was successfully used for multiple ETF and input audits.
+
+## 2. Sources used for Leading Candidate A assets
+
+### SPY and XLU
+- Canonical source: upstream Parquet release, extracted by hosted GitHub Actions.
+- Dec 7 input audit: SPY 8,034 rows (1995-01-03–2026-12-03); XLU 7,030 rows (1998-12-22–2026-12-03); both Yahoo source; zero missing expected NYSE sessions, unexpected dates, null/nonpositive prices in audited range.
+- Yahoo `close` is already split-adjusted for these extracted series; do not apply splits twice. The source audit reported SPY 128 dividend event rows, no split event; XLU 112 dividend event rows and one 2-for-1 split dated 2025-12-05. `adj_close` internal return arithmetic matched `(close + dividends) / prior_close - 1` to floating-point tolerance in the audited rows. This confirms internal consistency, not independent truth of every dividend event.
+- Canonical source extract audit artifact: workflow run `47834218285`, artifact `16064529445`, SHA-256 `cd243048c006c1945358e428fa2f03408169ea08b1fb1d58827952d1c8c98efe`; script commit `d3a47171623873739ad4a497e1951f4a05d4efc5`, workflow commit `6301f2ef08c83e467c8a14ec44e55fbb31c2ab48`.
+
+### IEF
+- Price input extracted from canonical upstream Parquet via GitHub Actions.
+- Official iShares/BlackRock distribution history was reconciled to Yahoo. In 2007-05-30–2026-12-03, 235 official events existed; Yahoo had 234 and omitted 2026-12-01 distribution $0.305785. Use official issuer value, not rounded Yahoo event value.
+- Input audit commit `a734e020cb2e3187b362147eabb27941743dd1a4`; workflow run `47865237543`; artifact `16079068690`.
+
+### XLP
+- Price data from canonical Parquet/Yahoo: 7,030 rows, 1998-12-22–2026-12-03; 4,911 expected XNYS sessions in the aligned portfolio window; no missing bars in audited window.
+- State Street official API response and official historical distribution workbook each contain 111 rows; dates and total amounts match across all 111; all ex-dates match Yahoo event dates.
+- One amount conflict remains: 2009-12-18 official SSGA $0.171410 versus Yahoo $0.249. Use official issuer amount in the cashflow ledger and retain the anomaly; do not silently overwrite. None of the tested rotation portfolios held XLP on that date.
+- Commit `fc436261a79c22d6ef757ef68b6e0a167013f0d2`; run `47878229880`; artifact `16084574572`; SHA-256 `294696975b075e8678c6ed40884a548e4963a7d1fefc07dcf16287394053a743`.
+
+### BIL (historical/side research; not active Model A allocation)
+- Yahoo split-adjusted, dividend-excluded daily OHLC: 2007-05-30–2026-12-04, 4,912 rows. Portfolio common calendar through 2026-12-03 (4,911 sessions).
+- Official SSGA workbook has 234 BIL ex-date rows. BIL reverse split 1-for-2 effective 2017-11-30; double pre-split distribution amounts to align with current-share Yahoo price basis.
+- Explicit exception: SSGA workbook lists zero on 2022-03-01, while Yahoo and DivTrkr list $0.022. Reconciled ledger adds $0.022 and flags override; corrected 2022 total $1.235786 across nine payments, consistent with DivTrkr rounded $1.24 / nine payments.
+- SSGA records $0.29709 on 2026-12-01, absent from Yahoo dividend action field. Use issuer ledger.
+- Marilux BIL adjusted OHLC was a cross-check, not primary execution input. Reconstructed close is within 1.13 bps max absolute error of Yahoo Close; reconstructed open within 6.53 bps. Marilux adjustment convention is not equivalent by definition to explicit cashflow total return.
+- Library files: `BIL_day_adj_2007-05-30_2026-12-04.csv`, `BIL_official_SSGA_distribution_ledger_2007-2026.csv`, `BIL_distribution_ledger_reconciled_2026-12-07.csv`, `BIL_reconstructed_price_and_explicit_TR_validation_2026-12-07.csv`, `BIL_reconstruction_validation_manifest_2026-12-07.json`.
+
+## 3. Additional known sources
+
+- Marilux daily ETF pages (already discovered Dec 2; do not rediscover): https://marilux.dev/en/data/SPY/ ; https://marilux.dev/en/data/XLU/ ; https://marilux.dev/en/data/BIL/ . Provider offers adjusted/unadjusted history and distributions. Use as cross-check unless the precise adjustment convention is reconciled.
+- State Street historical ETF distributions page: https://www.ssga.com/us/en/individual/resources/documents/etf-dividend-distributions ; workbook: https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx . Direct API and workbook successfully used for XLP and SSGA workbook for BIL.
+- BlackRock/iShares official IEF distribution records: use issuer values for IEF cashflows.
+- FRED: DGS10 and DGS2 used in descriptive historical rate attribution only; not an active Model A signal.
+- CNN Fear & Greed CSV: https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/datasets/cnn_fear_greed.csv . Historical diagnostic only; no filter adopted.
+- GDELT 2.1 document/GKG archives: https://data.gdeltproject.org/gdeltv2/ and masterfile list https://data.gdeltproject.org/gdeltv2/masterfilelist.txt . Archived sentiment research only; do not resume.
+- Point-in-time constituent/breadth inputs: user fork and upstream Parquet/membership files; use exact membership era/provenance and never substitute broad-universe breadth for S&P 500 breadth without labeling it a proxy. Not part of current Model A.
+
+## 4. Resolved and unresolved data / engine problems
+
+### A. Source-dependent close and double split adjustment
+Problem: Yahoo `Close` is already split-adjusted; applying split factors again caused severe false returns (an upstream example showed AAPL off by 56x and phantom basket alpha). Workaround: use `source` and corporate-action metadata. Preserve Yahoo's already split-adjusted basis; restate as-traded sources only once. Keep price-only signals distinct from total-return series.
+
+### B. Yahoo adjusted-close restatements
+Problem: Yahoo Adj Close can be silently restated after new dividends, making old results irreproducible. Workaround: preserve raw OHLC plus dated corporate-action ledger and immutable input snapshot/hash. The upstream dataset derives its own adjusted series; record the exact data snapshot for every experiment.
+
+### C. Ticker recycling / survivorship bias
+Problem: symbols can be reused after delisting/acquisition; current constituents carried backward create survivorship bias. Workaround: use point-in-time membership intervals, recycled-ticker checks, delisted history, and no-trade/exit-gap files. Upstream docs flag 17 recycled tickers and publish `no_trade_days.csv` and `exit_gaps.csv`. Never assume the membership history is equally reliable across all eras; 2019 onward Wikipedia bridge is documented as a caveat.
+
+### D. Look-ahead sizing and benchmark alignment
+Problem: legacy `qbt/engine.py` used same-day close NAV to size orders then filled at same-day open; benchmark could initialize at adjusted close while strategy entered next open. Workaround: use next-session open execution with sizing based only on information and opening value available then; align benchmark first entry and valuation dates exactly. Do not quote legacy open-fill results without a corrected engine.
+
+### E. Adjusted-open approximation and ex-dividend entitlement
+Problem: `adjusted_open = raw_open * adjusted_close / raw_close` is an approximation. On ex-date, prior-close holders own the distribution receivable while a new buyer at open does not. Audited max existing-holder opening-value proxy error: SPY 3.46 bps, XLU 5.00 bps, BIL 0.16 bps. Workaround: use split-adjusted dividend-excluded raw OHLC for execution/marking, credit official cash distributions to prior-close holders before opening NAV, then reinvest distributions at close on non-rebalance days. Do not silently mix proxy-engine and explicit-cashflow results.
+
+### F. Old monthly engine warm-up and cutoff defects
+Problem: `three_asset_monthly.py` trimmed SPY/XLU history to first common BIL date, losing ten valid 10-month signals; conflated signal cutoff with valuation end; could reset non-positive NAV to starting capital; did not independently prove SPY calendar completeness. Workaround: corrected `three_asset_monthly_explicit.py` preserves SPY/XLU pre-BIL warm-up, separates `signal_cutoff_month` and `valuation_end_date`, requires independently supplied expected common-session calendar, fails on missing prices, and raises on non-positive NAV. First valid signal 2007-04-30, executed 2007-05-30; 236 monthly signals through 2026-11-30. Ten synthetic tests passed; synthetic tests validate mechanics only. **This explicit-cashflow engine was built for the separate SPY/XLU/BIL Candidate A/E experiment. It has not been proven to be the canonical engine for active Leading Candidate A's SPY/XLU ratio + IEF/XLP defensive allocation. Do not claim otherwise.**
+
+### G. Distribution reconciliation exceptions
+- BIL: reverse-split rescaling; 2022-03-01 $0.022 override; 2026-12-01 SSGA $0.29709 omitted by Yahoo.
+- IEF: 2026-12-01 $0.305785 issuer distribution omitted by Yahoo.
+- XLP: 2009-12-18 SSGA $0.171410 vs Yahoo $0.249; official issuer value used, conflict preserved.
+Do not use rounded third-party distribution amounts when issuer records exist. Do not silently overwrite conflicts.
+
+### H. CNN benchmark compounding error
+Problem: a separate buy-and-hold benchmark multiplied two simple returns. Correct formula: `(1 + overnight_return) * (1 + intraday_return) - 1`. Strategy rows in that CNN diagnostic were reported unaffected; the benchmark row was withdrawn. A corrected completed benchmark artifact was not confirmed in the last record. Do not quote the invalid benchmark or claim a rerun without inspecting a completed workflow artifact.
+
+### I. GDELT archive-format error (archived research only)
+Problem: a prior parser expected 27 fields but read GDELT 1.0 daily compatibility archives with 11 columns, reporting zero records. Those zeros were parser failures, not no data. Workaround: corrected to GDELT 2.1 15-minute GKG/document archives, verified against official master-file list MD5, byte size, 27-column schema, and timestamp prefix. Historical audit runs `47919700656` and `47920137502`; current snapshot run `47920813521`; matched-time comparison run `47920955770` was last observed in progress. This entire GDELT arm is now ARCHIVED at user's instruction; preserve the correction but do not poll, extend, or use it for Leading Candidate A.
+
+## 5. Known Library input / artifact inventory
+
+Search the Library by exact filename before requesting a re-upload. Known items include:
+
+- Core docs: `RESEARCH_DEPOSITORY.md`, `CONTINUITY_LOG.md`, `BACKTEST_PROTOCOL.md`, `MODEL_REGISTRY_AND_PRESERVATION_RULE.md`, Dec 6/7 addenda, Dec 6/7 handoffs.
+- Leading model / related: `xlu-ratio-momentum-results.zip`, `xlu-ratio-momentum-results_2026-12-06.zip`, `sentiment.xls` (archive only), CNN-related images and run artifacts.
+- ETF data and cashflow packages: `BIL_day_adj_2007-05-30_2026-12-04.csv`, official and reconciled BIL ledgers, SPY/XLU/BIL explicit-cashflow input CSV and manifest, IEF-vs-BIL package/report/manifest, Side Test B XLP package/report, regime-change-only package/report.
+- Historical tests: `SPY_BIL_backtest_run8_results.zip`, breadth research run2/run8 ZIPs, `sp500_breadth_v21.csv`, breadth jump audits, asymmetric event/quintile/turning-point CSVs, `three_asset_xlu_engine.zip`, `sp500_backtest_stage_v22.zip`, `FLAWED_PROTOCOL_*` files.
+- Scripts: `prepare_spy_bil_data*.py`, `spy_bil_backtest_harness*.py`, `generate_provisional_signals*.py`, `run_benchmark_controls*.py`, `build_sp500_breadth*.py`, `inspect_uploaded_parquet.py`, `three_asset_monthly_explicit.py`, tests, manifests, audit scripts.
+- Point-in-time membership files were previously named `membership_intervals.parquet` and `membership_intervals(1).parquet`; verify actual Library presence before using.
+
+The list is a known inventory, not a claim that every artifact is present in every current Library view. Use Library search/list to verify exact file ID, version, and path before materializing. Preserve duplicates if they are distinct source snapshots; identify canonical copies in the project index.
