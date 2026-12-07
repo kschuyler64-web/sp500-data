@@ -70,7 +70,7 @@ User fork: https://github.com/kschuyler64-web/sp500-data
 Upstream parent: https://github.com/Johnbrick123/sp500-data
 
 Branches observed on Dec 7, 2026:
-- `main` — `d65d40c12e26f49c8266f9a92ba5b0ce97c8394d`
+- `main` — `08ed0384e660346533bc0ac456fb75730f3d4251` (current continuity-record commit at final verification)
 - `cnn-leading-candidate-one` — `9bc67446815430e494a352f0688f8f5a46e619f8` (**ARCHIVED; CNN diagnostic completed, no rule adopted**)
 - `research/frozen-ae-input-validation` — `0d5419837b90d5885a44622db86b2feee9e89392` (**ARCHIVED; retain source-audit evidence**)
 - `research/isolated-breadth-v21` — `ea378447455e28725ddd01d9e9b831dec245713d` (**ARCHIVED; breadth research not in current scope**)
