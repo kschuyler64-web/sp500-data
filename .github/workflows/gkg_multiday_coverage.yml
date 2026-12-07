@@ -35,3 +35,5 @@ jobs:
 # Trigger the GKG 2.1 historical interval probe; daily GKG 1.0 files are intentionally excluded.
 
 # Re-run after separating market-core, macro-context, and broader financial sentiment cohorts.
+
+# Rerun historical samples with the added 21:00 UTC batch for time-matched CSI comparison.
