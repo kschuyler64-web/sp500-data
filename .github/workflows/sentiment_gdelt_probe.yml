@@ -128,3 +128,5 @@ jobs:
           name: public-sentiment-gdelt-probe
           path: sentiment_gdelt_probe/*
           if-no-files-found: error
+
+# Recovery retrigger: harmless workflow-file update after a zero-job queued run.
