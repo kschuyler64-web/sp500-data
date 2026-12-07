@@ -12,7 +12,7 @@ files=[]
 for line in master.splitlines():
     parts=line.split()
     if len(parts)>=3 and ".gkg.csv.zip" in parts[-1] and "translation" not in parts[-1]:
-        files.append((parts[-1], parts[0], parts[1]))
+        files.append((parts[2], parts[0], int(parts[1])))
 if not files:
     raise RuntimeError("No GKG files found in master file list")
 url, expected_md5, expected_bytes = files[-1]
@@ -22,7 +22,7 @@ req=urllib.request.Request(url.replace("http://","https://"), headers={"User-Age
 with urllib.request.urlopen(req, timeout=180) as r:
     blob=r.read()
 actual_md5=hashlib.md5(blob).hexdigest()
-if actual_md5.lower()!=expected_md5.lower():
+if len(blob) != expected_bytes:\n    raise RuntimeError(f"Size mismatch: {len(blob)} != {expected_bytes}")\nif actual_md5.lower()!=expected_md5.lower():
     raise RuntimeError(f"MD5 mismatch: {actual_md5} != {expected_md5}")
 with zipfile.ZipFile(io.BytesIO(blob)) as z:
     names=z.namelist()
