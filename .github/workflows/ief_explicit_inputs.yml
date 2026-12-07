@@ -19,11 +19,11 @@ jobs:
           python-version: "3.12"
       - name: Install extraction dependencies
         run: pip install duckdb pandas
-      - name: Extract canonical IEF, SPY and XLU raw price/action fields
+      - name: Extract canonical prices and official iShares distributions
         run: |
           mkdir -p ief_explicit_inputs
           python - <<'PY'
-          import duckdb, pandas as pd, json, hashlib, pathlib
+          import duckdb, pandas as pd, json, hashlib, pathlib, urllib.request
           url = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
           con = duckdb.connect()
           con.execute("INSTALL httpfs; LOAD httpfs;")
@@ -39,35 +39,73 @@ jobs:
           df['date'] = pd.to_datetime(df['date'])
           if df.duplicated(['date','ticker']).any():
             raise RuntimeError("Duplicate date/ticker records")
-          out = pathlib.Path("ief_explicit_inputs/canonical_prices_actions.csv")
-          df.to_csv(out, index=False, float_format="%.12g")
-          meta = {}
-          for t,g in df.groupby('ticker'):
-            meta[t] = {
-              "rows": int(len(g)),
-              "first_date": str(g.date.min().date()),
-              "last_date": str(g.date.max().date()),
-              "null_open": int(g.open.isna().sum()),
-              "null_close": int(g.close.isna().sum()),
-              "null_dividends": int(g.dividends.isna().sum()),
+          price_path = pathlib.Path("ief_explicit_inputs/canonical_prices_actions.csv")
+          df.to_csv(price_path, index=False, float_format="%.12g")
+
+          # The mirror's distribution rows are parsed from the iShares/BlackRock
+          # official fundDownload workbook; preserve source metadata and exact values.
+          meta_url = "https://raw.githubusercontent.com/daggerok/iShares/main/api/ishares/funds/IEF/meta.json"
+          with urllib.request.urlopen(meta_url, timeout=60) as response:
+            fund = json.loads(response.read().decode("utf-8"))
+          if fund.get("providerIds", {}).get("portfolioId") != "239456":
+            raise RuntimeError("Unexpected iShares fund identity")
+          headers = fund["distributions"]["headers"]
+          dist = pd.DataFrame(fund["distributions"]["rows"], columns=headers)
+          dist = dist.rename(columns={
+            "Record Date":"record_date", "Ex-Date":"ex_date",
+            "Payable Date":"payable_date", "Total Distribution":"total_distribution",
+            "Income":"income", "ST Cap Gains":"short_term_capital_gain",
+            "LT Cap Gains":"long_term_capital_gain", "Return of Capital":"return_of_capital"
+          })
+          for c in ("record_date","ex_date","payable_date"):
+            dist[c] = pd.to_datetime(dist[c], format="%b %d, %Y")
+          for c in ("total_distribution","income","short_term_capital_gain","long_term_capital_gain","return_of_capital"):
+            dist[c] = pd.to_numeric(dist[c], errors="raise")
+          if dist.ex_date.duplicated().any():
+            raise RuntimeError("Duplicate official IEF ex-dates")
+          ledger_path = pathlib.Path("ief_explicit_inputs/IEF_official_iShares_distributions.csv")
+          dist.sort_values("ex_date").to_csv(ledger_path, index=False, float_format="%.9f")
+
+          sample_start = pd.Timestamp("2007-05-30")
+          sample_end = pd.Timestamp(df.date.max())
+          official = dist[(dist.ex_date >= sample_start) & (dist.ex_date <= sample_end)].copy()
+          yahoo = df[(df.ticker == "IEF") & (df.date >= sample_start) & (df.date <= sample_end)].copy()
+          yahoo = yahoo[yahoo.dividends.fillna(0) != 0][["date","dividends"]].rename(columns={"date":"ex_date","dividends":"yahoo_dividend"})
+          comp = official[["ex_date","total_distribution"]].merge(yahoo, on="ex_date", how="outer", indicator=True)
+          comp["yahoo_minus_official"] = comp.yahoo_dividend - comp.total_distribution
+          comp_path = pathlib.Path("ief_explicit_inputs/IEF_distribution_reconciliation.csv")
+          comp.sort_values("ex_date").to_csv(comp_path, index=False, float_format="%.9f")
+          report = {
+            "price_source": url,
+            "distribution_source": meta_url,
+            "distribution_provenance": fund.get("source", {}).get("provider"),
+            "fund": fund.get("providerIds"),
+            "canonical_rows": {},
+            "official_distribution_rows_total": int(len(dist)),
+            "official_distribution_first_ex_date": str(dist.ex_date.min().date()),
+            "official_distribution_last_ex_date": str(dist.ex_date.max().date()),
+            "official_sample_distribution_rows": int(len(official)),
+            "yahoo_sample_distribution_rows": int(len(yahoo)),
+            "date_match_counts": comp["_merge"].value_counts().to_dict(),
+            "yahoo_amount_abs_diff_max": float(comp.yahoo_minus_official.abs().max()),
+            "yahoo_amount_abs_diff_mean": float(comp.yahoo_minus_official.abs().mean()),
+            "price_file_sha256": hashlib.sha256(price_path.read_bytes()).hexdigest(),
+            "official_ledger_sha256": hashlib.sha256(ledger_path.read_bytes()).hexdigest()
+          }
+          for t,g in df.groupby("ticker"):
+            report["canonical_rows"][t] = {
+              "rows": int(len(g)), "first_date": str(g.date.min().date()),
+              "last_date": str(g.date.max().date()), "null_open": int(g.open.isna().sum()),
+              "null_close": int(g.close.isna().sum()), "null_dividends": int(g.dividends.isna().sum()),
               "nonzero_dividend_rows": int((g.dividends.fillna(0) != 0).sum()),
               "nonzero_split_rows": int((g.stock_splits.fillna(0) != 0).sum()),
               "sources": sorted(map(str,g.source.dropna().unique())),
               "duplicate_dates": int(g.date.duplicated().sum())
             }
-          raw = out.read_bytes()
-          report = {
-            "source_url": url,
-            "query": "canonical prices.parquet; daily open/high/low/close/adj_close/dividends/stock_splits/source",
-            "records": meta,
-            "file": str(out),
-            "bytes": len(raw),
-            "sha256": hashlib.sha256(raw).hexdigest()
-          }
-          pathlib.Path("ief_explicit_inputs/extraction_manifest.json").write_text(json.dumps(report,indent=2))
-          print(json.dumps(report,indent=2))
+          pathlib.Path("ief_explicit_inputs/extraction_manifest.json").write_text(json.dumps(report,indent=2,default=str))
+          print(json.dumps(report,indent=2,default=str))
           PY
-      - name: Upload source extract and manifest
+      - name: Upload source extract, ledger, reconciliation and manifest
         uses: actions/upload-artifact@v4
         with:
           name: ief-explicit-input-audit
