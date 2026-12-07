@@ -1,0 +1,30 @@
+# Research Depository — Active Leading Candidate A
+
+**Current canonical status:** 2026-12-07. This file supersedes the older SPY/XLU/BIL rotation depository as the active project index. The older depository is preserved in the ChatGPT Library as `RESEARCH_DEPOSITORY_ARCHIVE_2026-12-06.md`.
+
+## Read these first
+
+1. `PROJECT_SOURCE_OF_TRUTH.md` — active objective, exact frozen Leading Candidate A, exclusions, process rules.
+2. `PROJECT_HANDOFF_PROMPT_2026-12-07.md` — self-contained new-chat handoff.
+3. `DATA_WORKAROUND_REGISTER.md` — known data sources, successful workarounds, solved inconsistencies, and artifact identifiers.
+4. `CONTINUITY_LOG.md` — dated changes and next-step pointer.
+5. `BACKTEST_PROTOCOL.md` — current comparison and execution requirements.
+6. `MODEL_REGISTRY_AND_PRESERVATION_RULE.md` — active model and archived naming distinctions.
+
+## Active model
+
+At completed month-end, calculate SPY adjusted close / XLU adjusted close and compare with the ratio 10 completed months earlier. If higher, allocate 100% SPY. If equal or lower, allocate 75% IEF / 25% XLP. Execute at the next common trading-session open. Use 5 bps per traded side and $100,000 standard starting capital for comparable tests.
+
+The original objective remains measured risk reduction, restoration of risk when warranted, trading-cost awareness, and potential outperformance versus buy-and-hold. All user-directed research must be applied to unchanged Leading Candidate A. No unrequested indicators or broad side-test matrices.
+
+## Archived work
+
+GDELT/ChatGPT Sentiment Indicator is ARCHIVED at the user's instruction because it was lagging rather than leading. Do not continue it or poll its workflows. CNN Fear & Greed is a completed diagnostic with no adoption. Older staged timing, SPY/BIL, SPY/IEF, SPY/XLU/BIL A-E, breadth, Tides/Cabot, VIX, and rate-regime work are preserved as historical research, not current baselines.
+
+## Permanent repository structure
+
+The GitHub fork `https://github.com/kschuyler64-web/sp500-data` stores versioned model specifications, scripts, manifests, workflows, and artifact identifiers. The ChatGPT Library stores canonical project docs and raw/shared inputs/output packages. Update both at every substantive session. Do not rely on chat history or model memory as the sole record.
+
+## Core evidence rule
+
+Separate reported results from reproduced calculations and verified input data. Do not claim a workflow run is a completed backtest unless the artifact proves it. Preserve raw data, hashes, corporate-action exceptions, code commit, execution schedule, costs, and benchmark alignment. Preserve old work; mark it ARCHIVED or SUPERSEDED rather than deleting it.
