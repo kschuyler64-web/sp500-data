@@ -82,6 +82,7 @@ def main():
       weights={"SPY":1.0,"XLU":0.0,"IEF":0.0,"XLP":0.0}
       nav=100000.0; navs=[nav]; rets=[0.0]; wlog=[weights.copy()]
       turnover=0.0; changes=0
+      base_state=True
       for i in range(1,len(dates)):
         prev,dt=dates[i-1],dates[i]
         target=weights.copy()
@@ -89,18 +90,12 @@ def main():
         if dt.to_period("M") != prev.to_period("M"):
           sig=signals.get(prev.to_period("M"),np.nan)
           if pd.notna(sig):
-            if bool(sig):
-              # Base wants SPY. CNN variants defer re-entry only if currently defensive.
-              if weights["SPY"] < 0.999 and gate(i, sig):
-                target={"SPY":1.0,"XLU":0.0,"IEF":0.0,"XLP":0.0}
-            else:
+            base_state=bool(sig)
+            if not base_state:
               target={"SPY":0.0,"XLU":0.0,"IEF":0.75,"XLP":0.25}
-        # On non-month-end sessions, a pending re-entry can trigger when the
-        # daily CNN confirmation becomes true, but only if the latest base
-        # month-end ratio signal is positive.
-        latest_period=prev.to_period("M")
-        eligible=signals.get(latest_period,np.nan)
-        if weights["SPY"] < 0.999 and pd.notna(eligible) and bool(eligible) and gate(i,eligible):
+        # A pending re-entry remains eligible on every later session until
+        # the next month-end signal turns defensive.
+        if base_state and weights["SPY"] < 0.999 and gate(i,True):
           target={"SPY":1.0,"XLU":0.0,"IEF":0.0,"XLP":0.0}
         traded=sum(abs(target[k]-weights[k]) for k in tickers)
         if traded>1e-12: changes+=1
