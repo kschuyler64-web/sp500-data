@@ -1,0 +1,130 @@
+name: Public sentiment prototype — GDELT historical timeline probe
+
+on:
+  push:
+    branches:
+      - research/public-sentiment-prototype
+    paths:
+      - ".github/workflows/sentiment_gdelt_probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect GDELT historical tone and coverage timelines
+        run: |
+          python - <<'PY'
+          import csv, hashlib, json, pathlib, time, urllib.parse, urllib.request
+          from datetime import datetime, timezone
+
+          OUT = pathlib.Path("sentiment_gdelt_probe")
+          OUT.mkdir(exist_ok=True)
+          BASE = "https://api.gdeltproject.org/api/v2/doc/doc"
+          START = "20170101000000"
+          END = "20261207235959"
+          QUERIES = {
+              "sp500": '"S&P 500"',
+              "stock_market": '"stock market"',
+              "recession": "recession",
+              "credit_markets": '"credit markets"',
+          }
+          MODES = ("timelinevol", "timelinetone")
+          rows = []
+          manifest = {
+              "provider": "GDELT DOC 2.0 API",
+              "endpoint": BASE,
+              "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+              "startdatetime": START,
+              "enddatetime": END,
+              "queries": QUERIES,
+              "modes": list(MODES),
+              "note": "GDELT tone is news-article tone, not direct investor sentiment. Volume is normalized share of monitored coverage, not raw matching article count.",
+              "responses": []
+          }
+
+          for qname, query in QUERIES.items():
+              for mode in MODES:
+                  params = {
+                      "query": query,
+                      "mode": mode,
+                      "format": "json",
+                      "startdatetime": START,
+                      "enddatetime": END,
+                      "TIMELINESMOOTH": "0",
+                  }
+                  url = BASE + "?" + urllib.parse.urlencode(params)
+                  req = urllib.request.Request(url, headers={"User-Agent": "PublicSentimentResearch/0.1"})
+                  time.sleep(6)
+                  try:
+                      with urllib.request.urlopen(req, timeout=180) as response:
+                          payload = response.read()
+                          status = response.status
+                  except Exception as e:
+                      raise RuntimeError(f"GDELT request failed for {qname}/{mode}: {e}") from e
+
+                  raw_path = OUT / f"{qname}_{mode}.json"
+                  raw_path.write_bytes(payload)
+                  try:
+                      obj = json.loads(payload)
+                  except Exception as e:
+                      raise RuntimeError(f"Non-JSON response for {qname}/{mode}: {payload[:500]!r}") from e
+                  timeline = obj.get("timeline", [])
+                  if not timeline:
+                      raise RuntimeError(f"No timeline returned for {qname}/{mode}: {obj}")
+                  points = 0
+                  for series in timeline:
+                      series_name = series.get("series", qname)
+                      for point in series.get("data", []):
+                          dt = point.get("date") or point.get("datetime")
+                          val = point.get("value")
+                          if dt is None or val is None:
+                              continue
+                          rows.append({
+                              "query_key": qname,
+                              "query": query,
+                              "metric": mode,
+                              "series": series_name,
+                              "datetime": dt,
+                              "value": val,
+                              "norm": point.get("norm"),
+                          })
+                          points += 1
+                  if points == 0:
+                      raise RuntimeError(f"Zero parsed data points for {qname}/{mode}")
+                  manifest["responses"].append({
+                      "query_key": qname,
+                      "mode": mode,
+                      "http_status": status,
+                      "bytes": len(payload),
+                      "sha256": hashlib.sha256(payload).hexdigest(),
+                      "series_count": len(timeline),
+                      "data_points": points,
+                      "first_date": min(r["datetime"] for r in rows if r["query_key"] == qname and r["metric"] == mode),
+                      "last_date": max(r["datetime"] for r in rows if r["query_key"] == qname and r["metric"] == mode),
+                      "raw_file": raw_path.name
+                  })
+                  print(f"{qname}/{mode}: {points} points, {len(payload)} bytes")
+
+          csv_path = OUT / "gdelt_timeline_long.csv"
+          with csv_path.open("w", newline="", encoding="utf-8") as f:
+              w = csv.DictWriter(f, fieldnames=["query_key","query","metric","series","datetime","value","norm"])
+              w.writeheader()
+              w.writerows(rows)
+          (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          print(json.dumps(manifest, indent=2))
+          PY
+      - name: Upload raw responses, parsed timeline and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-sentiment-gdelt-probe
+          path: sentiment_gdelt_probe/*
+          if-no-files-found: error
