@@ -1,0 +1,23 @@
+name: Research — GDELT multi-day coverage audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/public-sentiment-prototype]
+    paths:
+      - research/gkg_multiday_coverage.py
+      - .github/workflows/gkg_multiday_coverage.yml
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run verified multi-day audit
+        run: python research/gkg_multiday_coverage.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gdelt-gkg-multiday-coverage
+          path: gkg_multiday_coverage.json
+          retention-days: 90
