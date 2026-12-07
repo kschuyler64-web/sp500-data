@@ -1,0 +1,31 @@
+name: Research — GDELT GKG sample audit
+
+on:
+  push:
+    branches:
+      - research/public-sentiment-prototype
+    paths:
+      - "research/gkg_sample_audit.py"
+      - ".github/workflows/gkg_sample_audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and inspect one GKG 2.1 interval
+        run: python research/gkg_sample_audit.py
+      - name: Upload sample audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdelt-gkg-sample-audit
+          path: gkg_sample_audit.json
+          if-no-files-found: error
