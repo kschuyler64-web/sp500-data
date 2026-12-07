@@ -40,6 +40,7 @@ for date in DATES:
     gcam=defaultdict(lambda:{"present":0,"density_sum":0.0,"raw":0.0})
     doc_urls=set()
     for row in rows:
+        if len(diagnostic)<5: diagnostic.append({"fields":len(row),"sample":row[:5]})
         if len(row)<18: continue
         n+=1
         if row[2]=="1": web+=1
@@ -59,7 +60,7 @@ for date in DATES:
                     gcam[k]["present"]+=1
                     gcam[k]["raw"]+=float(vals[k])
                     if k.startswith("c") and wc>0: gcam[k]["density_sum"]+=float(vals[k])/wc
-    results.append({"date":date,"status":"verified","bytes":len(blob),"md5":md5,"records":n,"web_records":web,"with_themes":theme_n,"with_tone":tone_n,"with_gcam":gcam_n,"unique_urls":len(doc_urls),"unique_domains":len(domains),"target_theme_counts":{k:themes.get(k,0) for k in TARGET_THEMES},"gcam":{k:{"present":v["present"],"mean_density_all_records":v["density_sum"]/n if n else None,"mean_density_among_matches":v["density_sum"]/v["present"] if v["present"] else None} for k,v in gcam.items()},"top_domains":domains.most_common(10),"top_themes":themes.most_common(15)})
+    results.append({"date":date,"status":"verified","bytes":len(blob),"md5":md5,"zip_member":name,"raw_bytes":len(raw),"row_diagnostics":diagnostic,"records":n,"web_records":web,"with_themes":theme_n,"with_tone":tone_n,"with_gcam":gcam_n,"unique_urls":len(doc_urls),"unique_domains":len(domains),"target_theme_counts":{k:themes.get(k,0) for k in TARGET_THEMES},"gcam":{k:{"present":v["present"],"mean_density_all_records":v["density_sum"]/n if n else None,"mean_density_among_matches":v["density_sum"]/v["present"] if v["present"] else None} for k,v in gcam.items()},"top_domains":domains.most_common(10),"top_themes":themes.most_common(15)})
 out={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"dates":DATES,"theme_lookup_lines":len(lookup_lines),"financial_theme_lookup_matches":target_lookup,"daily_results":results,"method":"Daily GKG 2.1 archives; verify MD5; parse tab-delimited records; unique URL count is a simple normalized-URL proxy, not full semantic deduplication."}
 with open("gkg_multiday_coverage.json","w") as f: json.dump(out,f,indent=2)
 print(json.dumps(out,indent=2))
