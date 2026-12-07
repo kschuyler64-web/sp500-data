@@ -35,3 +35,5 @@ jobs:
 # Trigger a fresh audit after correcting the GKG parser and manifest validation.
 
 # Trigger a fresh audit after tightening provisional financial URL classification.
+
+# Re-run audit after adding GCAM and publisher coverage summaries.
