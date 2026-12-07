@@ -2,6 +2,7 @@ from pathlib import Path
 import json
 from io import BytesIO
 import requests
+import yfinance as yf
 import duckdb
 import pandas as pd
 import pandas_market_calendars as mcal
@@ -91,14 +92,16 @@ try:
         bil_rows = []
         for sheet in xls.sheet_names:
             frame = pd.read_excel(xls, sheet_name=sheet, dtype=str)
-            mask = frame.astype(str).apply(lambda col: col.str.contains(r"\\bBIL\\b", case=False, regex=True, na=False)).any(axis=1)
-            if mask.any():
-                part = frame.loc[mask].copy()
-                part.insert(0, "source_sheet", sheet)
-                bil_rows.append(part)
+            if "TICKER" in frame.columns:
+                part = frame.loc[frame["TICKER"].astype(str).str.upper().eq("BIL")].copy()
+                if not part.empty:
+                    part.insert(0, "source_sheet", sheet)
+                    bil_rows.append(part)
         if bil_rows:
-            pd.concat(bil_rows, ignore_index=True).to_csv(OUT / "ssga_bil_distribution_rows.csv", index=False)
-            ssga_status["bil_rows_found"] = int(sum(len(x) for x in bil_rows))
+            bil = pd.concat(bil_rows, ignore_index=True)
+            bil.to_csv(OUT / "ssga_bil_distribution_rows.csv", index=False)
+            ssga_status["bil_rows_found"] = int(len(bil))
+            ssga_status["bil_unique_exdates"] = int(bil["EX-DATE"].nunique())
         else:
             ssga_status["bil_rows_found"] = 0
         (OUT / "ssga_historical_distributions.xlsx").write_bytes(resp.content)
@@ -107,6 +110,27 @@ try:
 except Exception as exc:
     ssga_status["error"] = f"{type(exc).__name__}: {exc}"
 
+# Independent BIL price/action cross-check from Yahoo Finance.
+yahoo_status = {"ticker": "BIL", "start": "2007-05-30", "end_exclusive": "2026-12-05"}
+try:
+    hist = yf.Ticker("BIL").history(start="2007-05-30", end="2026-12-05", auto_adjust=False, actions=True)
+    if hist.empty:
+        yahoo_status["error"] = "Yahoo returned no BIL history."
+    else:
+        hist.index = pd.to_datetime(hist.index).tz_localize(None)
+        hist.index.name = "date"
+        hist.to_csv(OUT / "yahoo_bil_history.csv")
+        yahoo_status.update({
+            "rows": int(len(hist)),
+            "first_date": str(hist.index.min().date()),
+            "last_date": str(hist.index.max().date()),
+            "columns": list(hist.columns),
+            "dividend_rows": int(hist["Dividends"].fillna(0).ne(0).sum()) if "Dividends" in hist else None,
+            "split_rows": int(hist["Stock Splits"].fillna(0).ne(0).sum()) if "Stock Splits" in hist else None
+        })
+except Exception as exc:
+    yahoo_status["error"] = f"{type(exc).__name__}: {exc}"
+
 report = {
     "source_url": URL,
     "extracted_at_utc": pd.Timestamp.utcnow().isoformat(),
@@ -114,6 +138,7 @@ report = {
     "tickers_found": sorted(df.ticker.unique().tolist()),
     "summary": summaries,
     "ssga_official_workbook_attempt": ssga_status,
+    "yahoo_bil_price_crosscheck": yahoo_status,
     "important_limit": "This is a source/calendar inventory only. It does not validate distributions, calculate strategy returns, or authorize performance claims."
 }
 (OUT / "input_audit.json").write_text(json.dumps(report, indent=2, default=str))
