@@ -107,3 +107,5 @@ out = {
 with open("gkg_current_snapshot.json", "w", encoding="utf-8") as f:
     json.dump(out, f, indent=2)
 print(json.dumps(out, indent=2))
+
+# Re-run the latest available GKG 2.1 snapshot for the CSI pilot.
