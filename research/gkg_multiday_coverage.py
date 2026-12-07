@@ -5,7 +5,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 MASTER = "https://data.gdeltproject.org/gdeltv2/masterfilelist.txt"
 DATES = ["20261205", "20261130", "20261013", "20250331"]
-HOURS_UTC = ["000000", "060000", "120000", "180000"]
+HOURS_UTC = ["000000", "060000", "120000", "180000", "210000"]
 
 # Codes checked against the GDELT GCAM codebook.
 GCAM_LABELS = {
@@ -273,3 +273,5 @@ print(json.dumps({
     "daily_results": daily_results,
     "methodology": out["methodology"]
 }, indent=2))
+
+# Add 21:00 UTC snapshots to align historical samples with the current after-close CSI reading.
