@@ -71,11 +71,11 @@ Upstream parent: https://github.com/Johnbrick123/sp500-data
 
 Branches observed on Dec 7, 2026:
 - `main` — `d65d40c12e26f49c8266f9a92ba5b0ce97c8394d`
-- `cnn-leading-candidate-one` — `9bc67446815430e494a352f0688f8f5a46e619f8`
-- `research/frozen-ae-input-validation` — `0d5419837b90d5885a44622db86b2feee9e89392`
-- `research/isolated-breadth-v21` — `ea378447455e28725ddd01d9e9b831dec245713d`
-- `research/public-sentiment-prototype` — `2f8059701e9fdc317cf91b274375695a9b3beff9` (**ARCHIVED; do not continue**)
-- `xlu-research-test` — `983bde716fe9fd858c380119dc8b7c70f36cf23d`
+- `cnn-leading-candidate-one` — `9bc67446815430e494a352f0688f8f5a46e619f8` (**ARCHIVED; CNN diagnostic completed, no rule adopted**)
+- `research/frozen-ae-input-validation` — `0d5419837b90d5885a44622db86b2feee9e89392` (**ARCHIVED; retain source-audit evidence**)
+- `research/isolated-breadth-v21` — `ea378447455e28725ddd01d9e9b831dec245713d` (**ARCHIVED; breadth research not in current scope**)
+- `research/public-sentiment-prototype` — `2f8059701e9fdc317cf91b274375695a9b3beff9` (**ARCHIVED; GDELT/CSI rejected, do not continue**)
+- `xlu-research-test` — `983bde716fe9fd858c380119dc8b7c70f36cf23d` (**ARCHIVED historical code for prior SPY/XLU tests; preserve**)
 
 The account's connected repository inventory showed one user-owned fork, `kschuyler64-web/sp500-data`, forked from `Johnbrick123/sp500-data`. These are branches within that fork, not separate forks. Preserve all branches and commit history; do not force-push/delete or merge unrelated experiments into main without need.
 
