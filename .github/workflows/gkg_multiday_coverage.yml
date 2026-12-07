@@ -25,3 +25,5 @@ jobs:
           retention-days: 90
 
 # Parser correction verification run.
+
+# Use pinned archive checksums.
