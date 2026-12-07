@@ -43,6 +43,9 @@ jobs:
       - name: Run final CNN Fear & Greed overlay test on Leading Candidate A
         run: |
           python research/cnn_leading_candidate_a.py --start "2021-02-01" --cost-bps 5 --out cnn_output
+      - name: Run isolated QQQ monthly RSI leadership / SPY Restore Point challenger
+        run: |
+          python research/qqq_monthly_rsi_restore_point.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --costs "${{ github.event.inputs.costs_bps || '5' }}" --out qqq_restore_output
       # Retry after a runner startup failure; frozen Candidate A inputs and rules remain unchanged.
       - name: Run IEF versus SHY rate-regime attribution
         run: |
@@ -70,4 +73,8 @@ jobs:
             cnn_output/summary.csv
             cnn_output/daily_equity.csv
             cnn_output/methodology.json
+            qqq_restore_output/summary.csv
+            qqq_restore_output/daily_equity.csv
+            qqq_restore_output/monthly_signals.csv
+            qqq_restore_output/methodology.json
           if-no-files-found: error
