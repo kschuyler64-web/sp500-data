@@ -35,6 +35,7 @@ if not lines:
 sample=next(csv.reader([lines[0]], delimiter="\t"))
 print("Columns:",len(sample))
 print("First record fields (truncated):",json.dumps([x[:180] for x in sample],ensure_ascii=False))
+print("First record full field lengths:", json.dumps([len(x) for x in sample]))
 counts={"records":0,"with_tone":0,"with_gcam":0,"with_themes":0,"market_keyword":0,"translated_records":0}
 tone_values=[]
 examples=[]
@@ -51,6 +52,6 @@ for row in csv.reader(lines, delimiter="\t"):
         counts["market_keyword"]+=1
         if len(examples)<10: examples.append({"record_id":row[0] if row else "", "published":row[1] if len(row)>1 else "", "source":row[3] if len(row)>3 else "", "url":row[4] if len(row)>4 else "", "themes":(row[14] if len(row)>14 else "")[:1000], "tone":row[15] if len(row)>15 else "", "gcam":(row[16] if len(row)>16 else "")[:1000]})
     if row and "-T" in row[0]: counts["translated_records"]+=1
-result={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"source_url":url,"zip_bytes":len(blob),"md5":actual_md5,"zip_member":names[0],"line_count":len(lines),"first_row_column_count":len(sample),"counts":counts,"tone_sample_min":min(tone_values) if tone_values else None,"tone_sample_max":max(tone_values) if tone_values else None,"market_examples":examples,"schema_warning":"Column indexes are provisional and must be verified against the official GKG 2.1 codebook before constructing measures."}
+result={"retrieved_utc":datetime.now(timezone.utc).isoformat(),"source_url":url,"zip_bytes":len(blob),"md5":actual_md5,"zip_member":names[0],"line_count":len(lines),"first_row_column_count":len(sample),"first_record_fields":sample,"counts":counts,"tone_sample_min":min(tone_values) if tone_values else None,"tone_sample_max":max(tone_values) if tone_values else None,"market_examples":examples,"first_five_records":[row[:27] for row in list(csv.reader(lines[:5], delimiter="\\t"))],"schema_warning":"Column indexes are provisional and must be verified against the official GKG 2.1 codebook before constructing measures."}
 with open(OUT,"w",encoding="utf-8") as f: json.dump(result,f,indent=2)
 print(json.dumps(result,indent=2))
