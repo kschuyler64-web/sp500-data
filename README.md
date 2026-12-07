@@ -236,6 +236,8 @@ before any user-directed investment research:
 2. [Complete project handoff](research/PROJECT_HANDOFF_PROMPT_2026-12-07.md)
 3. [Data sources and workaround register](research/DATA_WORKAROUND_REGISTER.md)
 4. [Continuity log](research/CONTINUITY_LOG.md)
+5. [Backtest protocol](research/BACKTEST_PROTOCOL.md)
+6. [Model registry and preservation rule](research/MODEL_REGISTRY_AND_PRESERVATION_RULE.md)
 
 The frozen Leading Candidate A is monthly SPY/XLU adjusted-close ratio momentum
 with a 10-completed-month lookback: 100% SPY when the ratio rises; 75% IEF /
