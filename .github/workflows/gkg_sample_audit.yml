@@ -39,3 +39,5 @@ jobs:
 # Re-run audit after adding GCAM and publisher coverage summaries.
 
 # Re-run after GCAM key parser correction.
+
+# Re-run after adding all-record normalized GCAM averages.
