@@ -1,0 +1,27 @@
+name: CNN overlay test - Leading Candidate One
+on:
+  push:
+    branches: [cnn-leading-candidate-one]
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cnn-leading-candidate-one
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install duckdb pandas numpy
+      - name: Run baseline and CNN overlays on identical sample
+        run: python research/cnn_leading_candidate_one.py --start 2021-02-01 --costs 5 --out cnn_output
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnn-leading-candidate-one-results
+          path: cnn_output/
+          if-no-files-found: error
