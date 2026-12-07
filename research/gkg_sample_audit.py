@@ -22,7 +22,9 @@ req=urllib.request.Request(url.replace("http://","https://"), headers={"User-Age
 with urllib.request.urlopen(req, timeout=180) as r:
     blob=r.read()
 actual_md5=hashlib.md5(blob).hexdigest()
-if len(blob) != expected_bytes:\n    raise RuntimeError(f"Size mismatch: {len(blob)} != {expected_bytes}")\nif actual_md5.lower()!=expected_md5.lower():
+if len(blob) != expected_bytes:
+    raise RuntimeError(f"Size mismatch: {len(blob)} != {expected_bytes}")
+if actual_md5.lower()!=expected_md5.lower():
     raise RuntimeError(f"MD5 mismatch: {actual_md5} != {expected_md5}")
 with zipfile.ZipFile(io.BytesIO(blob)) as z:
     names=z.namelist()
