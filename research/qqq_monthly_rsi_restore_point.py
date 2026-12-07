@@ -136,18 +136,21 @@ def main():
     available=sorted(raw.ticker.unique())
     missing=set(TICKERS)-set(available)
     if missing: raise RuntimeError(f"Canonical parquet missing required tickers {sorted(missing)}; found {available}")
-    monthly=close[TICKERS].resample("ME").last().dropna(subset=["SPY","XLU","QQQ"])
-    ratio=monthly["SPY"]/monthly["XLU"]
+    # Keep the frozen SPY/XLU signal's data calendar independent of QQQ.
+    monthly_ratio=close[["SPY","XLU"]].resample("ME").last().dropna()
+    ratio=monthly_ratio["SPY"]/monthly_ratio["XLU"]
     # Frozen Candidate A starts its 10-month signal lookback at the portfolio
     # start, not in the pre-start RSI warm-up history. Preserve that convention.
     in_sample_ratio=ratio[ratio.index >= pd.Timestamp(args.start)]
     momentum=in_sample_ratio/in_sample_ratio.shift(10)-1
     base_signal=momentum.gt(0).where(momentum.notna())
-    rsi_spy=wilder_rsi(monthly["SPY"],14)
-    rsi_qqq=wilder_rsi(monthly["QQQ"],14)
+    # RSI alone uses pre-start history to establish its 14-month Wilder state.
+    monthly_rsi=close[["SPY","QQQ"]].resample("ME").last().dropna()
+    rsi_spy=wilder_rsi(monthly_rsi["SPY"],14)
+    rsi_qqq=wilder_rsi(monthly_rsi["QQQ"],14)
     qqq_leads=(rsi_qqq>rsi_spy).fillna(False)
     base_map=dict(zip(base_signal.index.to_period("M"),base_signal))
-    lead_map=dict(zip(monthly.index.to_period("M"),qqq_leads))
+    lead_map=dict(zip(monthly_rsi.index.to_period("M"),qqq_leads))
     baseline_leads={p:False for p in lead_map}
     summaries=[]; daily=[]
     for bps in [float(x) for x in args.costs.split(",") if x.strip()]:
@@ -162,10 +165,11 @@ def main():
                               **{f"{k}_weight":wt[k] for k in wt}})
     pd.DataFrame(summaries).to_csv(os.path.join(args.out,"summary.csv"),index=False)
     pd.DataFrame(daily).to_csv(os.path.join(args.out,"daily_equity.csv"),index=False)
-    signals=pd.DataFrame({"month":monthly.index,"SPY_XLU_ratio":ratio.values,
-        "base_risk_on":base_signal.reindex(monthly.index).values,
-        "SPY_monthly_RSI14":rsi_spy.values,
-        "QQQ_monthly_RSI14":rsi_qqq.values,"QQQ_leads_SPY_RSI":qqq_leads.values})
+    signals=pd.DataFrame({"month":monthly_ratio.index,"SPY_XLU_ratio":ratio.values,
+        "base_risk_on":base_signal.reindex(monthly_ratio.index).values,
+        "SPY_monthly_RSI14":rsi_spy.reindex(monthly_ratio.index).values,
+        "QQQ_monthly_RSI14":rsi_qqq.reindex(monthly_ratio.index).values,
+        "QQQ_leads_SPY_RSI":qqq_leads.reindex(monthly_ratio.index).values})
     signals.to_csv(os.path.join(args.out,"monthly_signals.csv"),index=False)
     meta={
       "source_url":args.url,"portfolio_start":args.start,"indicator_warmup_start":str(warm_start),
