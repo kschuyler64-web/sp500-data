@@ -312,12 +312,12 @@ This replaces any earlier implication that the defensive sleeve should be rebala
 
 ### Successful workflow and artifacts
 
-- GitHub Actions run: `48135891025`; conclusion: success.
-- Rule A integration test: passed.
-- Audit artifact: `16202026866`; ZIP SHA-256: `d402276dbffb5623bf041b0064655d25be545a0b6db184f5b186f8b81d1ce72e`.
+- GitHub Actions run: `48136823980`; conclusion: success.
+- Rule A integration tests: 2 passed, including payable-date/state-transition timing.
+- Final validated audit artifact: `16201103769`; ZIP SHA-256: `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`.
 - The artifact contains the pinned five-ETF input snapshot, daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, monthly signal ledger, signal-reproduction check, summary, and run manifest.
 - Permanent Library archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
-- The audit engine and Rule A integration test are in `research/audit/audit_backtest_explicit_cashflow_portable.py` and `research/audit/test_rule_a_state_transition.py`.
+- The audit engine and Rule A integration tests are in `research/audit/audit_backtest_explicit_cashflow_portable.py` and `research/audit/test_rule_a_state_transition.py`. The final validated distribution-entitlement ledger includes the strategy identifier for every event.
 
 ### Signal reproduction
 
