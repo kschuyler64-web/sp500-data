@@ -329,3 +329,8 @@ Using official distributions, maximum daily total-return differences versus Yaho
 ### Audit implementation caution
 
 The downloaded OHLC is on a split-adjusted, dividend-excluded share basis. It is suitable for an internally consistent historical share ledger if all issuer distribution amounts are converted to the same basis. It is not the original unadjusted as-traded share denomination; document that normalized basis explicitly. The extracted CSV is currently held in a 90-day GitHub Actions artifact; archive it permanently before relying on it as a long-term research input.
+
+
+### QQQ special-distribution follow-up — 2026-12-08
+
+The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely duplicate is withdrawn. Multiple independent histories list both 2010-06-18 ($0.0893) and 2010-06-25 ($0.089) as distinct events; DRIPCalc reports a 2010-06-30 payment for the latter. Multiple independent histories also list 2011-12-27 ($0.049), with DRIPCalc reporting 2011-12-29 payment. These are provisionally corroborated events omitted by the current Invesco API ledger, not assumed duplicates. Keep them as separate, explicitly sourced events pending official issuer/SEC confirmation. References: Finabase QQQ dividend history; DRIPCalc QQQ distributions; StocksPriceHistory QQQ event history. No final cashflow ledger has yet been adopted.
