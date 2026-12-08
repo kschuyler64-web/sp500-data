@@ -49,3 +49,13 @@
 - Interpretation: 100% QQQ is not risk-adjusted improvement. 50% QQQ adds growth but offers essentially no max-DD improvement. 25% QQQ is the most balanced challenger in this fixed comparison: modestly higher CAGR/wealth, 0.76 pp shallower max DD, modest volatility increase, and nearly unchanged Sharpe. Advantage is small and historical only.
 - Caveat: same adjusted-open approximation (adjusted_open = raw_open × adjusted_close / raw_close), not a fully reconciled explicit distribution cashflow ledger. Monthly signal export labels final incomplete December 2026 partial month; no trade from it occurs in the tested window ending Dec 3, but subsequent exports should mark/drop it.
 - No QQQ sizing is adopted. Leading Candidate A remains frozen. No additional weights are to be optimized on this same sample. Report: `research/QQQ_RSI_SIZING_DIAGNOSTIC_REPORT_2026-12-08.md`. Artifact and report are linked in that report.
+
+
+## 2026-12-08 — QQQ issuer distribution-source work
+
+- Located Invesco's official QQQ product page, which publishes ex-date, record date, pay date, per-share distribution amount, and distribution character (ordinary income, capital gains, return of capital).
+- Identified a public, keyless Invesco JSON API used by an independently maintained open-source connector. Its documented route resolves the ETF ticker to CUSIP through Invesco's product catalog, then retrieves `/cache/v1/accounts/en_US/shareclasses/{CUSIP}/distribution?idType=cusip&productType=ETF&loadType=initial`.
+- Added `research/qqq_invesco_distribution_audit.py` and manual workflow `.github/workflows/qqq_invesco_distribution_audit.yml`. Commits: `85f0ad756179bc2663c184a140b019850dd016b6` (script), `29c8c85fb182b924e701fc2bfbc0a4af83d192db` (workflow).
+- Workflow is prepared but has NOT been run. It preserves the raw issuer API response and emits a normalized CSV and SHA-256 manifest. User must manually dispatch the workflow from GitHub Actions; do not claim the ledger is retrieved or validated until its artifact is inspected.
+- Official product-page source: https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html. API implementation reference: https://github.com/Query-farm/vgi-etf-invesco (third-party connector documentation; the data endpoint itself is Invesco's public API).
+- Next: dispatch and inspect the QQQ audit artifact; reconcile its full date/amount series with the Invesco page and secondary histories; separately finish SPY official-source reconciliation; then construct and run the paired explicit-cashflow engine. Candidate A remains frozen; 25% QQQ remains a challenger only.
