@@ -6,6 +6,7 @@ on:
       - ".github/workflows/candidate_a_qqq_full_audit.yml"
       - "research/audit/extract_five_etf_snapshot.py"
       - "research/audit/audit_backtest_explicit_cashflow_portable.py"
+      - "research/audit/test_rule_a_state_transition.py"
       - "research/audit/official_distributions_normalized.csv"
   workflow_dispatch:
 permissions:
