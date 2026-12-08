@@ -240,7 +240,7 @@ def main():
       "start":a.start,"end":a.end,"sessions":len(expected),"vix_source_primary":"CBOE VIX_History.csv",
       "vix_crosscheck_secondary":"FRED VIXCLS","crosscheck_overlap_rows":len(fred_overlap),
       "crosscheck_abs_diff_max":float(absdiff.max()),"crosscheck_abs_diff_median":float(absdiff.median()),
-      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),"cboe_non_xnys_rows_dropped":int(len(non_xnys)),"cboe_non_xnys_sample_dates":[str(x.date()) for x in non_xnys[:10]],
+      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),"cboe_non_xnys_rows_dropped":int(len(non_spy)),"cboe_non_xnys_sample_dates":[str(x.date()) for x in non_spy[:10]],
       "event_counts":eventcounts,
       "baseline_signal":"Frozen Candidate A: completed month-end SPY adjusted close / XLU adjusted close versus 10 completed months earlier; >0 = risk-on, otherwise 75% IEF / 25% XLP.",
       "primary_overlay":"At signal month M, latest actual weekly VIX observation on or before prior completed month-end M-1; VIX 3-week percent increase >25% and weekly close >=18; exit only if Candidate A risk-on.",
