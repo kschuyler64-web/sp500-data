@@ -190,12 +190,16 @@
       "bytes": 548
     },
     "QQQ_provisional_reconciled_distribution_ledger.csv": {
-      "bytes": 24026,
-      "sha256": "667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e"
+      "bytes": 25388,
+      "sha256": "22c1f2933c8f6e6a61181ddff6ca274a8ba666da0ccd7d19e84a35d99d578828"
     },
     "official_total_return_vs_yahoo_adjclose_diagnostics.csv": {
       "bytes": 547,
       "sha256": "7295edde67462b663d004305cb0bd70960252d19cdb211909d1dc09038a0d5c7"
+    },
+    "official_distributions_normalized.csv": {
+      "bytes": 91867,
+      "sha256": "5dd44cf016568388f7e28a2475975a7f01f6c39ebc800ca46484795be6e3cb50"
     }
   },
   "price_snapshot_artifact": {
@@ -231,14 +235,33 @@
   },
   "qqq_provisional_reconciled_ledger": {
     "path": "research/audit/QQQ_provisional_reconciled_distribution_ledger.csv",
-    "rows": 83,
-    "issuer_official_rows": 81,
+    "rows_total": 91,
+    "rows_in_portfolio_window": 83,
+    "rows_in_two_year_RSI_warmup": 8,
+    "issuer_official_rows_total": 89,
     "secondary_corroborated_rows": 2,
-    "sha256": "667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e",
+    "sha256": "22c1f2933c8f6e6a61181ddff6ca274a8ba666da0ccd7d19e84a35d99d578828",
     "notes": [
       "2010-06-25 $0.089 payable 2010-06-30; corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory.",
       "2011-12-27 $0.049 payable 2011-12-29; corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory.",
-      "Both are provisionally included as distinct distributions; official issuer confirmation remains open."
+      "Both are provisionally included as distinct distributions; official confirmation remains an audit exception."
+    ]
+  },
+  "normalized_distribution_input": {
+    "path": "research/audit/official_distributions_normalized.csv",
+    "rows": 613,
+    "sha256": "5dd44cf016568388f7e28a2475975a7f01f6c39ebc800ca46484795be6e3cb50",
+    "bytes": 91867,
+    "columns": [
+      "ticker",
+      "ex_date",
+      "payable_date",
+      "amount_as_traded",
+      "share_basis_factor_to_split_adjusted",
+      "amount_split_adjusted",
+      "evidence_status",
+      "source",
+      "audit_note"
     ]
   }
 }
