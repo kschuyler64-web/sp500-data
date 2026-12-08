@@ -19,7 +19,7 @@ The selected source is the combined file:
 
 https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv
 
-Coverage begins **2011-01-03**, the earliest daily historical series located in this research. The source repository documents:
+Coverage begins **2011-01-03**, the earliest daily historical series located in this research. The frozen pre-2021 archive contains **2,514 observations** through 2021-01-29. The source repository documents:
 - 2011-01-03 through 2021-01-29: frozen historical archive derived from the HackingtheMarkets and OpenStockAlert datasets.
 - 2021-02-01 onward: data refreshed from CNN's published endpoint.
 - Pre-2021 archive values are integer scores; the direct CNN series contains its own decimal scores and labels.
