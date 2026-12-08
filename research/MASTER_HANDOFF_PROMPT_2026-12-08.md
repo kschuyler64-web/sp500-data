@@ -657,3 +657,13 @@ Await the user's confirmation to mark Theory 1 excluded and proceed to Theory 2:
 - Matched portfolio: control $886,913.76 reproduced; overlay $429,659.47; CAGR 7.5948%; max DD -17.3093% (no improvement); vol 10.2671%; Sharpe .7656; defensive sessions 3,018; five exits; 50 latched months. Lost $457,254.28 (51.56%) ending wealth. Exclude; no tuning.
 - Report research/VIX_EXPANSION_EXIT_OVERLAY_REPORT_2026-12-08.md; script research/volatility_expansion_exit_overlay.py; run 48108330552; artifact 16189036801; SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
 - Next theory: relative-strength slope, using RSP/SPY adjusted-close ratio and 20-/60-trading-session changes. Rising indicates equal-weight leadership broadening; falling indicates narrowing/concentration; stabilization means deterioration may be stopping but broadening is not yet confirmed. No precise threshold/trading rule was previously specified. Run event study only first; compare descriptively to 50d/200d breadth for redundancy. Do not invent an automatic portfolio trigger.
+
+
+# Theory 4 continuation addendum — 2026-12-08
+
+- Theory 4 RSP/SPY relative-strength slope is **EXCLUDED as an automatic exit/reentry signal**. No portfolio overlay run; Candidate A unchanged.
+- Definition: RSP adjusted-close / SPY adjusted-close ratio; 20- and 60-XNYS-session percentage changes, measured at prior completed month-end M-1.
+- Event results: 20d exit AUC .537/p=.325, 60d exit AUC .516/p=.426. Persistent deterioration (both negative) 8/14 exits vs42/124 controls (precision16%, recall57%, FPR34%, Fisher p=.0793). Persistent improvement/stabilization weak. Seven tests; none meet Bonferroni .00714.
+- Moderate correlation with breadth: 20d vs50d breadth rho .344; 60d vs200d breadth rho .287. Not independent.
+- Report research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md; script research/relative_strength_slope_event_study.py; run48109432941; artifact16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
+- Next theory: weekly SPY 14-period RSI persistence/rollover. Previously discussed exploratory patterns: (A) RSI >65 for 3 consecutive weeks then 2 consecutive weekly declines; (B) RSI reaches 65 then falls >=10 points from preceding 8-week high; (C) RSI >60 for 3 weeks then crosses below 50. Reentry diagnostic only: RSI crosses above 40 from below and is rising. These are exploratory, not approved rules. Run event study first; no threshold optimization or portfolio overlay unless evidence is compelling and user authorizes.
