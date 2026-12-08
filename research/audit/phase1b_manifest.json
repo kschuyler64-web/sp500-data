@@ -121,9 +121,10 @@
     },
     {
       "ticker": "QQQ",
-      "mean_abs_daily_return_diff": 9.192543799495526e-7,
-      "max_abs_daily_return_diff": 0.0019625138449640422,
-      "max_diff_date": "2010-06-25"
+      "mean_abs_daily_return_diff": 3.5324647796697477e-7,
+      "max_abs_daily_return_diff": 0.00145479074868482,
+      "max_diff_date": "2020-09-21",
+      "diagnostic_note": "Includes the two provisionally corroborated 2010/2011 events; remaining largest difference is Invesco 2020-09-21 event missing from Yahoo action field."
     },
     {
       "ticker": "IEF",
@@ -187,6 +188,14 @@
     "phase1b_official_total_return_vs_yahoo_adjclose_diagnostics.csv": {
       "sha256": "5b0b7a3b5a9d2ae9ab854792eaa16142dceb5cba6ccd1fc6d7b9222777e40e49",
       "bytes": 548
+    },
+    "QQQ_provisional_reconciled_distribution_ledger.csv": {
+      "bytes": 24026,
+      "sha256": "667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e"
+    },
+    "official_total_return_vs_yahoo_adjclose_diagnostics.csv": {
+      "bytes": 547,
+      "sha256": "7295edde67462b663d004305cb0bd70960252d19cdb211909d1dc09038a0d5c7"
     }
   },
   "price_snapshot_artifact": {
@@ -218,6 +227,18 @@
       "issuer_vs_yahoo_distribution_reconciliation.csv",
       "official_total_return_vs_yahoo_adjclose_diagnostics.csv",
       "phase1b_manifest.json"
+    ]
+  },
+  "qqq_provisional_reconciled_ledger": {
+    "path": "research/audit/QQQ_provisional_reconciled_distribution_ledger.csv",
+    "rows": 83,
+    "issuer_official_rows": 81,
+    "secondary_corroborated_rows": 2,
+    "sha256": "667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e",
+    "notes": [
+      "2010-06-25 $0.089 payable 2010-06-30; corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory.",
+      "2011-12-27 $0.049 payable 2011-12-29; corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory.",
+      "Both are provisionally included as distinct distributions; official issuer confirmation remains open."
     ]
   }
 }
