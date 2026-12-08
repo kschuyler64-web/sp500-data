@@ -6,6 +6,7 @@ on:
       - ".github/workflows/candidate_a_qqq_full_audit.yml"
       - "research/audit/extract_five_etf_snapshot.py"
       - "research/audit/audit_backtest_explicit_cashflow_portable.py"
+      - "research/audit/independent_second_implementation.py"
       - "research/audit/test_rule_a_state_transition.py"
       - "research/audit/official_distributions_normalized.csv"
   workflow_dispatch:
@@ -44,6 +45,35 @@ jobs:
           --distributions research/audit/official_distributions_normalized.csv
           --reference-signals reference_signals/monthly_signals.csv
           --out independent_audit_engine_run1
+      - name: Run independent second implementation
+        run: >-
+          python research/audit/independent_second_implementation.py
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
+          --distributions research/audit/official_distributions_normalized.csv
+          --primary-run independent_audit_engine_run1
+          --out independent_second_implementation_run1
+      - name: Verify independent implementation reconciliation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out=Path("independent_second_implementation_run1")
+          sig=json.loads((out/"second_signal_check.json").read_text())
+          rec=json.loads((out/"second_reconciliation.json").read_text())
+          assert sig["base_mismatches"] == 0 and sig["base_missingness_mismatches"] == 0
+          assert sig["qqq_lead_mismatches"] == 0
+          assert sig["max_signal_date_diff_days"] == 0 and sig["max_execution_date_diff_days"] == 0
+          assert rec["max_abs_daily_equity_difference"] < 1e-6
+          assert rec["trade_key_mismatches"] == 0 and rec["distribution_key_mismatches"] == 0
+          assert rec["distribution_paid_session_mismatches"] == 0 and rec["distribution_payable_date_mismatches"] == 0
+          assert rec["event_window_key_mismatches"] == 0
+          assert max(rec["trade_numeric_max_abs_differences"].values()) < 1e-7
+          assert max(rec["distribution_numeric_max_abs_differences"].values()) < 1e-7
+          assert max(rec["share_differences_max_abs"].values()) < 1e-7
+          assert max(rec["daily_numeric_max_abs_differences"].values()) < 1e-6
+          assert max(rec["event_window_numeric_max_abs_differences"].values()) < 1e-6
+          print("Independent second implementation matches primary signals, positions, trades, distributions, NAV, and event windows.")
+          PY
       - name: Verify NAV bridge and signal checks
         run: |
           python - <<'PY'
@@ -79,5 +109,6 @@ jobs:
           path: |
             independent_audit_snapshot/*
             independent_audit_engine_run1/*
+            independent_second_implementation_run1/*
           if-no-files-found: error
           retention-days: 90
