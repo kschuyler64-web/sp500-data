@@ -1,0 +1,25 @@
+name: SPY official State Street distribution schema probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP dependency
+        run: pip install requests
+      - name: Retrieve and inspect issuer response
+        run: python research/spy_ssga_distribution_probe.py
+      - name: Upload raw issuer response and schema manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: spy-ssga-distribution-schema-probe
+          path: spy_ssga_distribution_probe/*
+          if-no-files-found: error
+          retention-days: 90
