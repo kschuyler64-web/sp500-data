@@ -409,3 +409,14 @@ Two secondary-only QQQ claims from 2010-06-25 and 2011-12-27 are excluded from a
 An intermediate trade ledger's row-level fee allocation was malformed; the final engine fix uses the execution-date scalar and validates each trade's fee as 5 bps of its notional. The final artifact and all independent comparison files are archived at `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
 
 Remaining work is final source-exception review and audit sign-off. Do not change the model rules, introduce other strategies or indicators, or treat this audit as authorization to replace the active Candidate A baseline.
+
+
+### 2026-12-08 — independent second implementation passed
+
+- Added `research/audit/independent_second_implementation.py`, a separately coded signal and position/cashflow engine. It does not import the primary engine; it uses an independent monthly signal path and bisection-based transaction-cost solver.
+- Local reconciliation: 239 monthly signals, zero base/QQQ decision or missingness mismatches; 10,024 daily portfolio rows; maximum daily NAV difference $0.0000000091; 1,883 trade rows with zero missing/extra keys; 1,114 distribution entitlement rows with zero missing/extra keys; zero payable-date/payment-session mismatches; 22 event-window rows with zero missing/extra keys.
+- Trade-notional max difference $0.0000000087; fee max difference $0.0000000000024; distribution cash amount max difference $0.000000000011; peak-to-trough event return difference < 5e-16.
+- Full two-engine GitHub Actions workflow succeeded: run `48139757056`, artifact `16203302133`, ZIP SHA-256 `12f0cc3962b2d4a40070195ef3e01e19e1465812ad9892ac968562b4f052df0f`.
+- Workflow ran 8 synthetic accounting primitive tests, 2 Rule A end-to-end integration tests, primary explicit-cashflow engine, independent second engine, and full signal/trade/distribution/NAV/event reconciliation. All passed.
+- Current audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`. Current run manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`.
+- Remaining gates: broaden synthetic edge-case coverage; prepare evidence package for external independent reviewer. This is not yet a third-party audit opinion.
