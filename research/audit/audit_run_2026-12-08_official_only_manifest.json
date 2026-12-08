@@ -1,0 +1,115 @@
+{
+  "audit_id": "CANDIDATE_A_QQQ_OVERLAY_OFFICIAL_ONLY_AUDIT_2026-12-08_RUN2",
+  "status": "Successful reproducible self-audit run; not independent third-party sign-off",
+  "scope": {
+    "subject": "Frozen Leading Candidate A with 100% QQQ-when-leading overlay",
+    "control": "Unchanged Leading Candidate A",
+    "start": "2007-01-03",
+    "end": "2026-12-03",
+    "sessions": 5012,
+    "initial_capital_usd": 100000,
+    "fee_bps_per_side": 5,
+    "higher_cost_sensitivity": "Excluded by user instruction"
+  },
+  "model_rules": {
+    "candidate_a": "Month-end SPY/XLU total-return ratio compared with 10 completed months earlier; strictly higher is risk-on; otherwise 75% IEF / 25% XLP.",
+    "overlay": "In risk-on state, 14-month Wilder RSI QQQ > SPY means 100% QQQ; otherwise 100% SPY.",
+    "execution": "Completed month-end signals, next common XNYS open; trade only when target allocation state changes.",
+    "cashflows": "Ex-date entitlement from prior-close shares; payable-date reinvestment at close into current target; 5 bps on reinvestment purchase; zero interest on receivables/cash.",
+    "split": "XLU 2-for-1 split 2025-12-05; reconstruct pre-split OHLC and double shares."
+  },
+  "code": {
+    "repository": "kschuyler64-web/sp500-data",
+    "head_commit": "3ab95fbd8ce78a4b2d01b3a9616789b8573109cb",
+    "engine": "research/audit/audit_backtest_explicit_cashflow_portable.py",
+    "workflow": ".github/workflows/candidate_a_qqq_full_audit.yml"
+  },
+  "inputs": {
+    "canonical_parquet_sha256": "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d",
+    "extracted_price_csv_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+    "normalized_official_distribution_input_sha256": "08bfa62b8558937a38e822b18e68c11b87d56b97c846a9779cb17f8b87fd5c46",
+    "qqq_official_events_total": 89,
+    "qqq_events_in_portfolio": 81,
+    "qqq_events_in_rsi_warmup": 6,
+    "qqq_secondary_exceptions_file": "research/audit/QQQ_secondary_unverified_distribution_exceptions.csv",
+    "qqq_secondary_exceptions_sha256": "ceea9a736fb96525d1b9275c371acda40fde3c608d25979c12f63a5e8d86c98b",
+    "qqq_secondary_exceptions_disposition": "2010-06-25 $0.089 and 2011-12-27 $0.049 excluded: no issuer/record/payable evidence and no support as additional distributions in quarterly reconciliation.",
+    "reference_signal": {
+      "workflow_run_id": 48073029405,
+      "artifact_id": 16173965560,
+      "sha256": "c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757",
+      "archived_library_path": "/Investment_Research/Independent_Audit_2026-12-08/Original_QQQ_RSI_exploratory_reference_artifact_run_48073029405.zip"
+    }
+  },
+  "execution": {
+    "github_actions_run_id": 48138021515,
+    "conclusion": "success",
+    "artifact_id": 16201888057,
+    "artifact_zip_sha256": "f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b",
+    "artifact_library_path": "/Investment_Research/Independent_Audit_2026-12-08/GitHub_Actions_official_only_run_48138021515_artifact.zip"
+  },
+  "signal_reproduction": {
+    "completed_months": 239,
+    "base_signal_mismatches": 0,
+    "qqq_lead_mismatches": 0,
+    "max_abs_spy_rsi_difference": 0.0009391656891679645,
+    "max_abs_qqq_rsi_difference": 0.16882951183373507,
+    "partial_month_emitted": false,
+    "first_valid_base_signal": "2007-11-30",
+    "first_execution": "2007-12-03"
+  },
+  "accounting_tests": {
+    "synthetic_accounting_primitive_tests": 8,
+    "rule_a_integration_tests": 2,
+    "all_passed": true,
+    "initial_fee_usd": 49.9750124937,
+    "trade_fee_reconciliation": "5 bps per traded side; initial, allocation rebalance, and dividend reinvestment fees verified",
+    "allocation_state_changes": {
+      "candidate_a": 30,
+      "qqq_overlay": 43
+    },
+    "open_rebalance_events": {
+      "candidate_a": 30,
+      "qqq_overlay": 43
+    },
+    "max_abs_nav_bridge_residual_usd": 2e-10,
+    "nav_bridge_rows_over_1e_6": 0
+  },
+  "results": {
+    "candidate_a_control": {
+      "ending_value_usd": 857791.361026836,
+      "cagr": 0.1139558423,
+      "max_drawdown": -0.1731692614,
+      "max_drawdown_peak": "2011-04-29",
+      "max_drawdown_trough": "2011-08-08",
+      "recovery": "2012-08-06",
+      "annualized_volatility": 0.1225684776,
+      "sharpe_rf0": 0.946176737,
+      "total_fees_usd": 10822.2154694215
+    },
+    "candidate_a_qqq_overlay": {
+      "ending_value_usd": 991100.521394495,
+      "cagr": 0.1220653354,
+      "max_drawdown": -0.1923233076,
+      "max_drawdown_peak": "2021-11-19",
+      "max_drawdown_trough": "2022-10-20",
+      "recovery": "2023-12-08",
+      "annualized_volatility": 0.1416989049,
+      "sharpe_rf0": 0.8875933168,
+      "total_fees_usd": 19422.3483706124
+    }
+  },
+  "output_hashes": {
+    "summary.json": "06dbfff9c057fbd368b564e326570e3746bfc5ba233f260eb38d761b01c0f362",
+    "daily_portfolio_ledger.csv": "018c5472f34c4504b314e33184350c8e037b2640d52aafa7d28ee065382080fd",
+    "trade_and_event_ledger.csv": "068f3c7c20771816dd2cd3a59b292e8d23b96b65cc3ad491b528837eecd11e0e",
+    "distribution_entitlement_ledger.csv": "852048547a332335d3cb83b73be825507042f745567cee99224e928423d9fdc5",
+    "monthly_signal_ledger.csv": "341f3ece8d2cef3090e2b0113066f71d5a909df1b5b9d74fae22cf32c97fcc1a",
+    "event_window_returns.csv": "5502dd8a4b60693853c8bdae34725fbed389df2b27edc4551391be89dc46c1be"
+  },
+  "remaining_gates": [
+    "Genuinely independent second implementation.",
+    "Additional end-to-end synthetic coverage for multiple simultaneous distributions, split/ex-date interactions, and terminal receivables.",
+    "External independent review of data, code, assumptions, and outputs."
+  ]
+}
