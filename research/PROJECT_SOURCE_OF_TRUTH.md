@@ -266,8 +266,8 @@ Report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026
 - All four candidates still exceed the cost-adjusted SPY ending wealth. The correction is small ($374.97 lower terminal SPY wealth due to the $50 initial fee compounding), and does not alter the overall interpretation.
 - Re-reviewed the same 11 frozen peak-to-trough event windows; see `research/SPY_5BPS_COST_CORRECTION_AND_DRAWDOWN_REVIEW_2026-12-08.md`. The Great Recession comparison remains SPY -55.20% versus -4.31% for each candidate. Candidate A's own full-sample max DD occurred in 2011, not during the Great Recession; the 100% and 50% QQQ variants' max DDs occurred in 2022.
 - Method caveat: SPY distributions are Yahoo action-field data, not a newly audited issuer-level ledger. Candidate curves retain the existing adjusted-open approximation and exploratory mixed-source accounting.
-- Reproducibility script: `research/spy_5bps_cost_correction.py`; script SHA-256 `c1d52b582a21d5cab9bd1e4642eba451944129cec80ae645afd6f13a32652566`. Report SHA-256 `c1fb7aa95e2791c2ac80a14eb89dec62269d91552201fdab98802b8ef20b2bce`.
-- Report commit `88bae27d06cd240fed3c6fbd9109223099d303b3`; script commit `735da83d1bd2d094cfa939e38f369d5e917e295b`.
+- Reproducibility script: `research/spy_5bps_cost_correction.py`; script SHA-256 `c1d52b582a21d5cab9bd1e4642eba451944129cec80ae645afd6f13a32652566`. Report SHA-256 `d783a2e183978328aded48cf349a3d9b7ce7b57923a76e087a9901d14e8ca5ba`.
+- Report commit `88bae27d06cd240fed3c6fbd9109223099d303b` (latest report clarification commit `076548c23352e2690da8d553628ac75d49dba66b`); script commit `735da83d1bd2d094cfa939e38f369d5e917e295b`.
 - Library archive: `/Investment_Research/SPY_5BPS_BENCHMARK_CORRECTION_2026-12-08/`.
 
 **Disposition:** The benchmark cost mismatch is corrected. The four candidate definitions and returns are unchanged. The project remains in the user's holding pattern; do not initiate further theory tests, optimization, or model changes unless explicitly requested.
