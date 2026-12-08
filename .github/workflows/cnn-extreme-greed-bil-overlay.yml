@@ -1,0 +1,57 @@
+name: CNN Extreme Greed 10% BIL Overlay — Four Candidates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cnn_extreme_greed_bil_overlay_four_candidates.py"
+      - ".github/workflows/cnn-extreme-greed-bil-overlay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy duckdb exchange-calendars
+      - name: Download canonical prices snapshot
+        run: |
+          mkdir -p data/cnn_greed_overlay
+          curl -fL --retry 4 --retry-delay 3 \
+            "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet" \
+            -o data/cnn_greed_overlay/prices.parquet
+          sha256sum data/cnn_greed_overlay/prices.parquet | tee data/cnn_greed_overlay/prices.sha256
+      - name: Download CNN Fear & Greed history
+        run: |
+          curl -fL --retry 4 --retry-delay 3 \
+            "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/datasets/cnn_fear_greed.csv" \
+            -o data/cnn_greed_overlay/cnn_fear_greed.csv
+          sha256sum data/cnn_greed_overlay/cnn_fear_greed.csv | tee data/cnn_greed_overlay/cnn_fear_greed.sha256
+      - name: Run four-candidate overlay backtest
+        run: |
+          PRICE_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/prices.sha256)
+          CNN_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/cnn_fear_greed.sha256)
+          python research/cnn_extreme_greed_bil_overlay_four_candidates.py \
+            --parquet data/cnn_greed_overlay/prices.parquet \
+            --cnn-csv data/cnn_greed_overlay/cnn_fear_greed.csv \
+            --prices-sha256 "$PRICE_SHA" \
+            --cnn-sha256 "$CNN_SHA" \
+            --out output/cnn_extreme_greed_bil_overlay
+      - name: Upload full research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnn-extreme-greed-bil-overlay-four-candidates
+          path: |
+            output/cnn_extreme_greed_bil_overlay/
+            data/cnn_greed_overlay/*.sha256
+          retention-days: 90
