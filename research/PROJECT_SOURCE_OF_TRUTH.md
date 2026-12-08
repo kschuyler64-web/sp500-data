@@ -168,3 +168,12 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Decision: exclude this one-month exit overlay in current form. Only small max-DD improvement, with severe CAGR/wealth sacrifice. Candidate A remains frozen and unchanged. Event study's earlier provisional retain recommendation is superseded by the actual portfolio test.
 - Caveat: adjusted-open proxy accounting, not explicit issuer distribution cashflow accounting. The comparison is internally matched and baseline-reproduced.
 - Full report: research/SHORT_TERM_RELATIVE_MOMENTUM_EXIT_OVERLAY_REPORT_2026-12-08.md; script commit 6e08bb7fa2e4f17027019a143d50b7ab260f939e; workflow commit 1de5d8bd7c93debc586304ca28d7194d8f826f9c; run 48103612368; artifact 16188195515.
+
+
+## 2026-12-08 — Theory 2: market-breadth deterioration (excluded)
+
+- Rebuilt point-in-time breadth from current published canonical releases; prior 2026-12-05 breadth snapshot used older prices SHA 6ef9671e9fed082d9614ffb83fe8696e3b1ce4229b4eeeeeccbba76708a7142e. Current prices SHA 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d; membership SHA bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa.
+- 5,012 XNYS sessions, point-in-time membership, 50d/200d coverage flags pass all dates; minimum coverage 98.80%/98.41%. Volume coverage insufficient for full-period use and excluded.
+- Event study: 200d breadth level AUC .671 for exits, unadjusted p .018; <50% threshold 5/14 exits vs 10/124 controls; precision 33.3%, recall 35.7%, FPR 8.1%, Fisher p .00857. 50d level and four-week changes weak; washout/rebound weak. Small sample and multiple tests.
+- Portfolio overlay: <50% above 200d at prior month-end, exit-only/latch until Candidate A defensive. Matched control $886,913.76 reproduced within one cent; overlay $416,527.90, CAGR 7.4272%, max DD -17.3093% (same as control), vol 10.1216%, Sharpe .7597, 3,041 defensive sessions. Excluded due severe wealth/CAGR sacrifice without reducing max DD. No threshold sweep or reentry variants.
+- Full report research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md; run 48106082874; artifact 16189120206; SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9.
