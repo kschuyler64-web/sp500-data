@@ -177,3 +177,12 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Event study: 200d breadth level AUC .671 for exits, unadjusted p .018; <50% threshold 5/14 exits vs 10/124 controls; precision 33.3%, recall 35.7%, FPR 8.1%, Fisher p .00857. 50d level and four-week changes weak; washout/rebound weak. Small sample and multiple tests.
 - Portfolio overlay: <50% above 200d at prior month-end, exit-only/latch until Candidate A defensive. Matched control $886,913.76 reproduced within one cent; overlay $416,527.90, CAGR 7.4272%, max DD -17.3093% (same as control), vol 10.1216%, Sharpe .7597, 3,041 defensive sessions. Excluded due severe wealth/CAGR sacrifice without reducing max DD. No threshold sweep or reentry variants.
 - Full report research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md; run 48106082874; artifact 16189120206; SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9.
+
+
+## 2026-12-08 — Theory 3: weekly VIX expansion (excluded)
+
+- CBOE VIX history and FRED VIXCLS cross-check: 9,332 overlap observations, exact equality (max abs diff 0.0); no missing VIX on 5,012 XNYS sessions 2007-01-03–2026-12-03. CBOE 34 non-SPY dates after 2005 warmup were excluded using the actual SPY calendar.
+- Predeclared primary trigger: weekly VIX 3-week rise >25% and weekly close >=18; exit-only, latch until Candidate A defensive. Diagnostics included weekly VIX close, % above 20-week SMA, acute spike within 8 weeks (>=30 or >=50% above 20-week SMA), and two weekly declines.
+- Event study: VIX close AUC .510 p=.455; 3-week change .470 p=.644; % above 20w SMA .590 p=.136. Primary trigger 2/14 exits vs13/124 controls; acute spike 4/14 vs20/124. Not useful.
+- Portfolio control $886,913.7566 reproduced; overlay $429,659.47, CAGR 7.5948%, max DD -17.3093% (unchanged), vol 10.2671%, Sharpe .7656, 3,018 defensive sessions. Ending wealth down $457,254 (51.56%). Excluded; no tuning.
+- Report research/VIX_EXPANSION_EXIT_OVERLAY_REPORT_2026-12-08.md; run 48108330552; artifact 16189036801; SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
