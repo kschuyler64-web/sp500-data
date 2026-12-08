@@ -1,0 +1,41 @@
+name: Monthly relative weekly PPO rotation (QQQ DIA SPY vs IEF)
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Portfolio start date"
+        required: true
+        default: "2007-01-03"
+      end_date:
+        description: "Last valuation date"
+        required: true
+        default: "2026-12-07"
+      cost_bps:
+        description: "Transaction cost per traded side (basis points)"
+        required: true
+        default: "5"
+permissions:
+  contents: read
+jobs:
+  rotation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy
+      - name: Run monthly relative weekly PPO rotation test
+        run: |
+          python research/monthly_relative_weekly_ppo_rotation.py --start "${{ github.event.inputs.start_date }}" --end "${{ github.event.inputs.end_date }}" --cost-bps "${{ github.event.inputs.cost_bps }}" --out ppo_rotation_output
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-relative-weekly-ppo-rotation
+          path: ppo_rotation_output/
+          if-no-files-found: error
+          retention-days: 90
