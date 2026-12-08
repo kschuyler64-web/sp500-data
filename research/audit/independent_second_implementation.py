@@ -241,7 +241,7 @@ def main():
     primary=Path(a.primary_run)
     ref=pd.read_csv(primary/'monthly_signal_ledger.csv',parse_dates=['signal_date','execution_date'])
     chk=signals.merge(ref,on='month',suffixes=('_second','_primary'))
-    signal_check={'overlap_months':len(chk),'base_mismatches':int((chk.base_risk_on_second.fillna(False)!=chk.base_risk_on_primary.fillna(False)).sum()),
+    signal_check={'overlap_months':len(chk),'base_mismatches':int((chk.base_risk_on_second.astype('boolean').fillna(False)!=chk.base_risk_on_primary.astype('boolean').fillna(False)).sum()),
                   'qqq_lead_mismatches':int((chk.QQQ_leads_SPY_second.fillna(False)!=chk.QQQ_leads_SPY_primary.fillna(False)).sum()),
                   'base_missingness_mismatches':int((chk.base_risk_on_second.isna()!=chk.base_risk_on_primary.isna()).sum()),
                   'max_signal_date_diff_days':int((chk.signal_date_second-chk.signal_date_primary).dt.days.abs().max()),
