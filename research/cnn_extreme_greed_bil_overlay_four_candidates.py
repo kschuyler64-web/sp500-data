@@ -16,9 +16,9 @@ import exchange_calendars as xc
 
 CORE = ["SPY", "XLU", "QQQ", "IEF", "XLP"]
 ALL_TICKERS = CORE + ["BIL"]
-START = pd.Timestamp("2021-02-01")
+START = pd.Timestamp("2011-01-03")
 END = pd.Timestamp("2026-12-03")
-CNN_URL = "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/datasets/cnn_fear_greed.csv"
+CNN_URL = "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv"
 PRICE_URL = "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
 COST_BPS = 5.0
 INITIAL_CAPITAL = 100000.0
@@ -225,19 +225,20 @@ def main():
     close=raw.pivot(index="date",columns="ticker",values="adj_close").sort_index()
     opn=raw.pivot(index="date",columns="ticker",values="adj_open").sort_index()
 
-    # BIL is not in the S&P constituent Parquet. Reuse the user's preserved
-    # daily BIL OHLC file and official SSGA distributions. All observations
-    # are post-2017 reverse split, so no historical share-basis conversion
-    # is required for this CNN-overlap sample.
+    # BIL is not in the canonical Parquet. Download its full Yahoo daily
+    # OHLC history (Yahoo OHLC is split-adjusted but dividend-excluded) and
+    # pair it with the preserved reconciled SSGA distribution ledger, whose
+    # cash amounts are already converted to Yahoo's post-reverse-split basis.
     bil=pd.read_csv(a.bil_csv)
     bil["date"]=pd.to_datetime(bil["date"])
     bil=bil.loc[(bil["date"]>=START)&(bil["date"]<=END)].copy()
     if bil["date"].duplicated().any():
         raise RuntimeError("Duplicate BIL dates")
     dist=pd.read_csv(a.bil_distributions)
-    dist["EX-DATE"]=pd.to_datetime(dist["EX-DATE"])
-    dist["total_cash_distribution_raw"]=pd.to_numeric(dist["total_cash_distribution_raw"],errors="coerce").fillna(0.0)
-    dist_map=dist.groupby("EX-DATE")["total_cash_distribution_raw"].sum()
+    dist["date"]=pd.to_datetime(dist["date"])
+    dist["ssga_distribution_split_adjusted"]=pd.to_numeric(
+        dist["ssga_distribution_split_adjusted"],errors="coerce").fillna(0.0)
+    dist_map=dist.groupby("date")["ssga_distribution_split_adjusted"].sum()
     bil=bil.set_index("date").sort_index()
     bil_dist=dist_map.reindex(bil.index).fillna(0.0)
     bil_open=pd.to_numeric(bil["open"],errors="coerce")
@@ -365,9 +366,9 @@ def main():
         "transaction_cost_bps_per_traded_side":COST_BPS,
         "CNN_source_url":CNN_URL,"CNN_input_sha256":a.cnn_sha256,
         "prices_source_url":PRICE_URL,"prices_input_sha256":a.prices_sha256,
-        "BIL_daily_input":"User Library BIL_day_adj_2007-05-30_2026-12-04.csv, filtered to CNN overlap",
+        "BIL_daily_input":"Yahoo Finance BIL daily OHLC downloaded by workflow, auto_adjust=False; Yahoo OHLC is split-adjusted and dividend-excluded",
         "BIL_daily_input_sha256":a.bil_sha256,
-        "BIL_official_distribution_input":"User Library BIL_official_SSGA_distribution_ledger_2007-2026.csv, filtered to 2021-2026",
+        "BIL_official_distribution_input":"User Library BIL_distribution_ledger_reconciled_2026-12-07.csv, including reverse-split adjustment and the documented 2022-03-01 override",
         "BIL_distribution_input_sha256":a.bil_dist_sha256,
         "CNN_raw_first_date":str(cnn.index.min().date()),"CNN_raw_last_date":str(cnn.index.max().date()),
         "CNN_first_available_score":float(cnn["Fear Greed"].iloc[0]),
@@ -377,11 +378,11 @@ def main():
         "state_logic":"One 10% BIL sleeve only; no repeated trims while active; it remains in BIL through Greed, Fear, and Extreme Fear until Neutral is observed.",
         "candidate_rules":"Unmodified monthly SPY/XLU 10-month ratio regime; QQQ RSI sizing candidates use 14-month monthly Wilder RSI leadership. Monthly candidate changes still execute next common XNYS open.",
         "execution":"Gap return uses prior-close effective holdings; base model and CNN overlay target changes execute at current-session open; intraday return uses new target weights. adjusted_open = raw_open * adjusted_close / raw_close. Costs apply to absolute portfolio-weight turnover.",
-        "accounting":"Core ETF returns use adjusted-open proxy from canonical Parquet. BIL uses user-preserved daily OHLC plus official SSGA cash distributions credited to prior-close BIL holders on ex-date before the open; BIL intraday return uses raw open-to-close. This is an exploratory mixed-source proxy, not a fully reconciled all-assets explicit-cashflow engine.",
+        "accounting":"Core ETF returns use adjusted-open proxy from canonical Parquet. BIL uses Yahoo split-adjusted, dividend-excluded OHLC plus the reconciled SSGA distribution ledger; distributions are credited to prior-close BIL holders on ex-date before the open. This remains an exploratory mixed-source proxy, not a fully reconciled all-assets explicit-cashflow engine.",
         "data_handling":"CNN observations are carried forward only from the most recent published observation to the next XNYS session; no look-ahead. No missing core/BIL price observations are forward-filled. BIL ex-date cash distributions are sourced from the official SSGA ledger.",
-        "price_validation":"All six ETFs checked against the independent XNYS calendar for every session in the CNN overlap period.",
+        "price_validation":"All five core ETFs and BIL checked against the independent XNYS calendar for every session from 2011-01-03 through the test end.",
         "variants":[{"candidate":x[1],"qqq_weight_when_leading":x[0]} for x in variants],
-        "caveats":["CNN series begins 2021-02-01, so this is an overlap-period test, not a 2007 full-sample result.",
+        "caveats":["Pre-2021 Fear & Greed observations are reconstructed from third-party historical archives, not direct CNN endpoint observations; scores are used as supplied without interpolation of missing archive dates beyond carrying the last published observation to the next XNYS session.",
                    "BIL return uses adjusted-open proxy rather than fully reconciled explicit distribution cashflows.",
                    "The 10% reduction is applied pro-rata to the candidate's then-current allocation, preserving its relative holdings in the remaining 90%.",
                    "No candidate signal, allocation, or monthly decision rule is modified."]
