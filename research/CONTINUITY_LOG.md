@@ -67,3 +67,13 @@
 - Root cause identified from the independent connector's live client implementation: Invesco's edge WAF rejects spoofed browser User-Agents (since Nov 2026), requires an identifying non-browser User-Agent plus `Referer: https://www.invesco.com/`, and may cache 406 responses by exact URL. The first version sent a Chrome-like UA and omitted Referer.
 - Corrected `research/qqq_invesco_distribution_audit.py` to send the required identifying UA, Accept header and Referer, rotate query parameter order on 406 to bypass a poisoned CDN cache key, and retry transient 5xx responses. Fix commit `74acd55b2cf3040c857dcc138a63d234bae6f917`.
 - The corrected workflow has NOT yet been rerun. Next action: manually rerun workflow and inspect artifact; do not infer API access success from the code fix alone.
+
+
+## 2026-12-08 — QQQ issuer ledger succeeded; SPY issuer probe queued
+
+- Corrected QQQ Invesco workflow completed successfully twice (runs 48076265340 and 48076306870). Inspected run #4 job logs and artifact 16173488564. The identifying User-Agent/Referer/query-rotation correction worked; catalog and distribution endpoint returned successfully.
+- Retrieved Invesco QQQ official ledger: 89 unique distributions, 2003-12-24 to 2026-09-21; no missing ex-dates, amounts, record dates or pay dates. CSV SHA c10b971789727aba9001831e3c053b16d6b6b7d4811574226914a6cad69cfd05; raw JSON SHA 25807607a7def041ee754a1ba9bce47cad78197213ad115095226712cd9a9ea7. Artifact SHA 069c6f0e91068810da42e14b862b8e0d2da684f12af34d24f2ee6104348900bc.
+- Anomaly flagged, not reclassified: 2023-12-27 total distribution $0.21584; ordinary income field zero, other tax-character fields blank. Issuer total amount retained.
+- Ledger CSV, raw response, manifest and ZIP uploaded to Library /Investment_Research/.
+- Next cashflow-data task: retrieve and inspect SPY issuer distribution history. State Street's public SSGA endpoint is documented in the independent SPDR updater. Added probe script and workflow (script commit 345bb9398f0f84712b13eef070e29d9422452004, workflow commit 1897cd8e6d8584b7b343ad09c6d0b85f970950ea). User must manually run https://github.com/kschuyler64-web/sp500-data/actions/workflows/spy_ssga_distribution_probe.yml; then inspect its raw response/schema artifact before writing a normalizer.
+- Active Leading Candidate A remains unchanged. The QQQ 25% variant remains only a challenger. No backtest or allocation conclusion has changed; explicit distribution cashflow engine has not yet been run.
