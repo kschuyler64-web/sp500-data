@@ -121,6 +121,13 @@ def make_signals(tri):
     return sig
 
 # ---------- Position-level ledger ----------
+def allocation_state(weights):
+    if weights is None: return 'INITIAL_SPY'
+    if weights.get('QQQ',0.0)==1.0: return 'QQQ'
+    if weights.get('SPY',0.0)==1.0: return 'SPY'
+    if math.isclose(weights.get('IEF',0.0),0.75,abs_tol=1e-12) and math.isclose(weights.get('XLP',0.0),0.25,abs_tol=1e-12): return 'DEFENSIVE_IEF_XLP'
+    return 'OTHER'
+
 def target_weights(base_risk_on, qqq_leads, overlay=True):
     if pd.isna(base_risk_on): return None
     if not bool(base_risk_on): return {'SPY':0.0,'QQQ':0.0,'IEF':0.75,'XLP':0.25}
@@ -173,6 +180,7 @@ def run_one(prices,ledgers,sig,overlay=True):
     init_notional=INITIAL/(1+FEE); init_fee=INITIAL-init_notional
     shares['SPY']=init_notional/raw_open.loc[first,'SPY']
     fees_total=init_fee; gross_buys_total=init_notional; gross_sells_total=0.0
+    allocation_state_changes=0; open_rebalance_events=0
     trades=[{'date':first,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'INITIAL_PURCHASE','ticker':'SPY','shares_delta':shares['SPY'],'price':raw_open.loc[first,'SPY'],'notional':init_notional,'fee':init_fee,'note':'Initial 100% SPY purchase at first-session open; 5 bps fee deducted from contributed capital'}]; daily=[]; dist_events=[]
     # Schedule distribution events by ex-date and payable date; map non-session pay dates to next session.
     session_set=set(dates)
@@ -221,8 +229,12 @@ def run_one(prices,ledgers,sig,overlay=True):
         if dt in executions:
             tw=executions[dt]
             old_shares=shares.copy(); old_cash=cash
+            prior_state=allocation_state(target)
+            next_state=allocation_state(tw)
             shares,cash,buys,sells,fee,pre,post=rebalance(shares,cash,raw_open.loc[dt].to_dict(),tw)
             fees_total+=fee; rebalance_fee_today+=fee; gross_buys_total+=buys; gross_sells_total+=sells
+            if next_state != prior_state: allocation_state_changes += 1
+            if buys+sells > 1e-8: open_rebalance_events += 1
             target=tw
             for t in TICKERS:
                 delta=shares[t]-old_shares[t]
@@ -265,7 +277,7 @@ def run_one(prices,ledgers,sig,overlay=True):
             # Initial fee is already reflected in initial invested notional; return is measured vs gross initial capital.
             pass
         wts={t:(shares[t]*raw_close.loc[dt,t]/end_nav if end_nav else 0.0) for t in TICKERS}
-        daily.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','daily_return':dayret,'equity':end_nav,
+        daily.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','target_state':allocation_state(target),'daily_return':dayret,'equity':end_nav,
                       'open_holdings_value':open_holdings,'close_holdings_value':sum(shares[t]*raw_close.loc[dt,t] for t in TICKERS),
                       'cash':cash,'dividend_receivables':outstanding,'dividends_accrued':accrued_today,'dividends_paid':paid_today,
                       'previous_nav':previous_nav,'overnight_pnl':overnight_pnl,'intraday_pnl':intraday_pnl,
@@ -285,6 +297,7 @@ def run_one(prices,ledgers,sig,overlay=True):
              'CAGR':float((daily.equity.iloc[-1]/INITIAL)**(1/years)-1),'max_drawdown':float(daily.drawdown.min()),
              'annualized_volatility':float(sd*np.sqrt(252)),'Sharpe_rf0':float(rets.mean()/sd*np.sqrt(252)) if sd else np.nan,
              'total_fees':float(fees_total),'gross_buys':float(gross_buys_total),'gross_sells':float(gross_sells_total),
+             'allocation_state_changes':int(allocation_state_changes),'open_rebalance_events':int(open_rebalance_events),
              'gross_turnover_dollars':float(gross_buys_total+gross_sells_total),'unpaid_terminal_receivables':float(daily.dividend_receivables.iloc[-1]),
              'max_abs_nav_bridge_residual':float(daily.nav_bridge_residual.abs().max()),
              'nav_bridge_rows_over_1e_6':int((daily.nav_bridge_residual.abs()>1e-6).sum()),
