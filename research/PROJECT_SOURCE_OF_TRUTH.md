@@ -158,3 +158,13 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Challenger 4 turnover 97, changes 63; average weights SPY 53.12%, QQQ 29.74%, IEF 12.85%, XLP 4.28% (defensive only 17.14% vs Candidate A 37.51%). It was worse in 6 of 11 reviewed correction windows, better in 2, unchanged in 3; major losses included GFC -23.17%, COVID -27.95%, 2022 -27.80%.
 - Decision: reject this precise replacement-gate variant. It was too permissive/late in several declines and materially inferior on wealth, drawdown, volatility, Sharpe, and turnover. Do not infer that a separately layered filter has been tested. No rule changes or promotion.
 - Caveat: adjusted-open proxy, not explicit distribution cashflow accounting. Full report: `research/CHALLENGER_4_ABSOLUTE_TREND_FILTER_REPORT_2026-12-08.md`.
+
+
+## 2026-12-08 — Exit-overlay framework and Theory 1 portfolio test
+
+- User approved the common exit-overlay testing framework: supplemental signals may force defensive allocation only when Candidate A is risk-on; no reentry authority; remain defensive until Candidate A itself has a defensive month; a subsequent Candidate A risk-on month reenters. Use completed period observations, next common XNYS open, 5 bps per traded side, matched baseline, one theory at a time. Framework is for testing only, not a live model change.
+- Theory 1 tested: negative one-month SPY/XLU ratio return as an exit-only overlay. Exact Candidate A control reproduced at $886,913.76 on 5,012 sessions, 2007-01-03–2026-12-03.
+- Overlay result $370,002.36 ending value; 6.7902% CAGR; -17.1244% max DD; 8.2001% volatility; 0.8435 Sharpe. Control: $886,913.76; 11.5825% CAGR; -17.3093% max DD; 12.2837% volatility; 0.9553 Sharpe. Overlay defensive 4,233 sessions vs 1,880; 13 trigger exits and 100 latched monthly decisions.
+- Decision: exclude this one-month exit overlay in current form. Only small max-DD improvement, with severe CAGR/wealth sacrifice. Candidate A remains frozen and unchanged. Event study's earlier provisional retain recommendation is superseded by the actual portfolio test.
+- Caveat: adjusted-open proxy accounting, not explicit issuer distribution cashflow accounting. The comparison is internally matched and baseline-reproduced.
+- Full report: research/SHORT_TERM_RELATIVE_MOMENTUM_EXIT_OVERLAY_REPORT_2026-12-08.md; script commit 6e08bb7fa2e4f17027019a143d50b7ab260f939e; workflow commit 1de5d8bd7c93debc586304ca28d7194d8f826f9c; run 48103612368; artifact 16188195515.
