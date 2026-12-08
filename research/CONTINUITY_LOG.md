@@ -185,3 +185,16 @@
 - Script research/relative_strength_slope_event_study.py (commit 168e64b497c35333f18e2944f46c235bce99f75e); workflow .github/workflows/relative-strength-slope-event-study.yml (commit 71918b6ee42e7683827a2b52251d86d8b57f98f7).
 - Successful run 48109432941; artifact 16190955065; ZIP SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe; 493,839 bytes; expires 2027-03-08.
 - Next theory in the approved sequence: weekly 14-period SPY RSI persistence/rollover. Test previously discussed patterns without threshold optimization: (A) RSI >65 for 3 consecutive weeks then 2 consecutive weekly declines; (B) RSI reaches 65 then falls >=10 points from preceding 8-week high; (C) RSI >60 for 3 weeks then crosses below 50. Reentry diagnostic only: RSI crosses above 40 from below and is rising. These are exploratory patterns, not approved rules; use event study first, no portfolio overlay unless evidence is compelling and user authorizes.
+
+
+## 2026-12-08 — Theory 5 event study: weekly SPY RSI persistence and rollover
+
+- Tested 14-week Wilder RSI on weekly SPY adjusted closes. Weekly bars use the actual last SPY session of each W-FRI week; features for Candidate A signal month M measured at latest completed weekly observation on/before prior completed month-end M-1.
+- Same Candidate A event sample: 14 exits, 15 entries, 124 continuing-risk-on controls, 75 continuing-defensive controls.
+- Continuous RSI level: exit median 61.25 vs63.99 controls, AUC .416, p=.849; entry median55.54 vs50.84, AUC .441, p=.766. RSI 2-week change exit AUC .577 p=.827; entry AUC .506 p=.530.
+- Previously proposed exploratory patterns tested without tuning: A (>65 for 3 prior weeks then 2 weekly declines) 0/14 exits vs7/124 controls; B (>=10-point drop from prior 8-week high after >=65) 2/14 vs24/124 controls, precision7.7%, recall14.3%, FPR19.35%, p=.787; C (>60 for 3 prior weeks then below50) 0/14 exits vs0/124 controls. Reentry diagnostic (cross above40 from below and rising) 1/15 entries vs5/75 controls, same 6.7% rate.
+- Eight comparisons; none near Bonferroni .00625. Decision: EXCLUDE weekly RSI patterns as automatic exit/reentry signals. No portfolio overlay, no threshold tuning. Candidate A unchanged. The older daily RSI + A/D challenger is a separate archived arm and was not tested here.
+- Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md (commit 320555deabb37a4e8b52ab5c9339fe6ede4216b1).
+- Script research/weekly_rsi_persistence_rollover_event_study.py (commit 2958f979fc20c28331242d1526cfe7a1b6e9c76f); workflow .github/workflows/weekly-rsi-persistence-rollover.yml (commit 5fd20fd302c3bda0606839d24ee586846f1da892).
+- Successful run 48110235642; artifact 16188533702; ZIP SHA-256 565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388; 51,570 bytes; expires 2027-03-08.
+- Next theory: weekly SPY MACD histogram. Use completed weekly observations from actual last SPY session of week. Histogram = MACD line minus signal line; bearish zero-cross from >=0 to <0, bullish zero-cross from <=0 to >0. 12,26,9 is a prior backtester default/reference, not an explicitly adopted user rule; label this assumption clearly. Event study first, no portfolio overlay unless compelling.
