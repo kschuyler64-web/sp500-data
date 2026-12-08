@@ -1,12 +1,35 @@
 # Independent Audit Readiness — Leading Candidate A with 100% QQQ Overlay
 
 **Audit opened:** 2026-12-08  
-**Status:** Phase 2A preliminary explicit-cashflow run completed under user-approved Rule A; audit is not yet passed  
+**Status:** Phase 2B official-only QQQ input correction completed locally; GitHub reproduction pending; audit is not yet passed  
 **Subject:** Frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay  
 **Portfolio window:** 2007-01-03 through 2026-12-03  
 **Initial capital:** $100,000  
 **Trading cost:** 5 basis points per traded side on every trade, including the initial purchase  
 **Scope restriction:** No alternative strategies, indicators, parameter optimization, or higher-cost sensitivity cases.
+
+
+## Current authoritative status — official-only QQQ input correction
+
+**The earlier Phase 2A result is superseded.** It used two QQQ secondary-only entries (2010-06-25 $0.089 and 2011-12-27 $0.049) with unverified payable dates. Further reconciliation against Invesco issuer records, ETFIQ, and SEC quarterly distribution totals found no support for booking them as additional distributions. They are now excluded from both the point-in-time signal series and portfolio cashflows, and preserved only in `QQQ_secondary_unverified_distribution_exceptions.csv`.
+
+The current audited QQQ input contains only 89 Invesco issuer events across the full available history (81 in the portfolio period and 8 in the RSI warm-up). The normalized five-ETF ledger contains 611 issuer-sourced distribution records.
+
+### Latest official-only local run — pending GitHub reproduction
+
+| Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
+|---|---:|---:|
+| Ending value | $857,791.36 | $991,100.52 |
+| CAGR | 11.3956% | 12.2065% |
+| Maximum drawdown | -17.3169% | -19.2323% |
+| Annualized volatility | 12.2568% | 14.1699% |
+| Sharpe, zero risk-free rate | 0.9462 | 0.8876 |
+| Total trading costs | $10,822.22 | $19,422.35 |
+| Allocation state changes | 30 | 43 |
+
+The overlay finishes $133,309.16 higher (+15.54%) and has a 0.811 percentage-point higher CAGR, but its maximum drawdown is 1.915 percentage points deeper and its Sharpe ratio is lower. The discrete monthly signals remain unchanged versus the archived exploratory reference over 239 completed months: zero base-signal mismatches and zero QQQ-lead mismatches.
+
+The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. A fresh GitHub Actions run must reproduce the official-only inputs before this table is considered the reproducible audit baseline.
 
 ## 1. Audited model definition
 
