@@ -293,3 +293,8 @@
 - Official issuer total-return versus Yahoo adjusted-close daily-return diagnostics show maximum differences of 19.63 bps for QQQ (2010-06-25), 33.37 bps for IEF (2026-12-01), and 29.24 bps for XLP (2009-12-18). This confirms that Yahoo adjusted close must not be treated as an unquestioned total-return source for the audit.
 - Phase 1B outputs are preserved under `research/audit/phase1b_*` including event-level reconciliation, summary, total-return diagnostics, and manifest. The raw extracted snapshot remains in a 90-day Actions artifact and must be archived permanently.
 - The audit remains in progress. Do not rerun the strategy until QQQ distribution exceptions are resolved and the explicit-cashflow position engine is built and tested.
+
+
+### QQQ special-distribution follow-up — 2026-12-08
+
+The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely duplicate is withdrawn. Multiple independent histories list both 2010-06-18 ($0.0893) and 2010-06-25 ($0.089) as distinct events; DRIPCalc reports a 2010-06-30 payment for the latter. Multiple independent histories also list 2011-12-27 ($0.049), with DRIPCalc reporting 2011-12-29 payment. These are provisionally corroborated events omitted by the current Invesco API ledger, not assumed duplicates. Keep them as separate, explicitly sourced events pending official issuer/SEC confirmation. References: Finabase QQQ dividend history; DRIPCalc QQQ distributions; StocksPriceHistory QQQ event history. No final cashflow ledger has yet been adopted.
