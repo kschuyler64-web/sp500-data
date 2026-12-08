@@ -236,15 +236,15 @@
   "qqq_provisional_reconciled_ledger": {
     "status": "SUPERSEDED; DO NOT USE",
     "path": "research/audit/QQQ_provisional_reconciled_distribution_ledger.csv",
-    "reason": "Included two unsupported secondary-only QQQ records; replaced by issuer-only ledger and separate exception file."
+    "reason": "Contained two unsupported secondary-only QQQ claims; replaced by issuer-only ledger and separate exception file."
   },
   "normalized_distribution_input": {
     "path": "research/audit/official_distributions_normalized.csv",
     "rows": 611,
-    "sha256_repository_without_final_newline": "0e3351c67b276594419e44eb64fc8a2e09eb33cdb35511c008a69e584260aac2",
-    "sha256_library_copy_with_final_newline": "54622ce63f11e8b38a84aa4cb491471bf911d48282493564e49d08444fa16fca",
-    "bytes": 87914,
-    "note": "Issuer-only distribution input; secondary-only QQQ claims are retained in a separate exception file and excluded from total-return and cashflow calculations."
+    "sha256_repository_at_official_only_run": "08bfa62b8558937a38e822b18e68c11b87d56b97c846a9779cb17f8b87fd5c46",
+    "bytes_repository_at_official_only_run": 91306,
+    "sha256_library_working_copy": "54622ce63f11e8b38a84aa4cb491471bf911d48282493564e49d08444fa16fca",
+    "note": "Official-only normalized input. The local Library working copy has different formatting/line endings; the GitHub Actions run manifest is authoritative for the exact repository input hash."
   },
   "qqq_distribution_source_of_truth": {
     "path": "research/audit/QQQ_official_distribution_ledger.csv",
