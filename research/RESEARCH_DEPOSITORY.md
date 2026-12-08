@@ -80,3 +80,13 @@ Separate reported results from reproduced calculations and verified input data. 
 - Moderate overlap with breadth: 20d ratio vs50d breadth rho .344; 60d vs200d rho .287. Not clearly independent.
 - Report: research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md. Script: research/relative_strength_slope_event_study.py. Run 48109432941; artifact 16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
 - Next: weekly SPY 14-period RSI persistence/rollover. Previously discussed exploratory patterns: >65 for 3 weeks then 2 consecutive declines; reaches65 then falls >=10 points from preceding 8-week high; >60 for 3 weeks then crosses below50. Reentry diagnostic: crosses above40 from below and rising. Event study first; no threshold mining.
+
+
+## 2026-12-08 Theory 5 — weekly SPY RSI persistence/rollover event study
+
+- **Status: EXCLUDED as an automatic exit/reentry signal.** Candidate A unchanged; no portfolio overlay.
+- 14-week Wilder RSI on weekly SPY adjusted close, actual last SPY session of week; features measured at prior completed month-end M-1.
+- Same event sample 14 exits/124 controls, 15 entries/75 controls. RSI level exit AUC .416/p=.849; RSI 2-week change exit AUC .577/p=.827. Pattern A 0/14 exits vs7/124 controls; Pattern B 2/14 vs24/124 controls (precision7.7%, recall14.3%, FPR19.35%, p=.787); Pattern C 0/14 vs0/124; reentry cross above40 1/15 vs5/75. None useful.
+- Eight comparisons; no result meets Bonferroni .00625. Exclude; no threshold tuning. Older daily RSI+A/D arm not part of this test.
+- Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md. Script research/weekly_rsi_persistence_rollover_event_study.py. Run 48110235642; artifact 16188533702; SHA-256 565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
+- Next: weekly SPY MACD histogram zero-cross study; use actual last SPY session of week; histogram = MACD line minus signal line; bearish cross >=0 to <0, bullish <=0 to >0. 12,26,9 was a prior backtester default, not a user-approved rule; label clearly.
