@@ -70,10 +70,10 @@ The attached reconciliation files preserve official issuer amounts and Yahoo act
 | ETF | Official events in portfolio window | Yahoo events | Date result | Amount result |
 |---|---:|---:|---|---|
 | SPY | 79 | 79 | All dates match | One material conflict |
-| XLU | 79 | 79 | All dates match | All within $0.000415 after split-basis conversion |
+| QQQ | 81 | 82 | 80 dates match; 1 issuer-only; 2 Yahoo-only | One material amount conflict plus event exceptions |
 | IEF | 239 | 238 | Yahoo misses one issuer event | Matched amounts within $0.0005 |
+| XLU | 79 | 79 | All dates match | All within $0.000415 after split-basis conversion |
 | XLP | 79 | 79 | All dates match | One material conflict |
-| QQQ | 81 | Not yet reconciled | Pending price/action extract | Pending |
 
 ### Specific exceptions
 
@@ -85,7 +85,7 @@ The attached reconciliation files preserve official issuer amounts and Yahoo act
 
 **XLP — 2009-12-18:** State Street reports $0.171410; Yahoo reports $0.249. The $0.077590 conflict is material. Preserve both source values; use the issuer value provisionally.
 
-**QQQ:** The Invesco official ledger contains 89 total events from 2003-12-24 through 2026-09-21, including 81 events inside the portfolio window. It has no duplicate ex-dates or missing ex-dates/amounts. The corresponding canonical Yahoo QQQ daily price/action extract and split-basis reconciliation are still required.
+**QQQ:** The Invesco ledger contains 89 total events from 2003-12-24 through 2026-09-21, including 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco ledger (2010-06-25, $0.089; 2011-12-27, $0.049). The 2010 event appears to duplicate the 2010-06-18 issuer distribution ($0.08930); the 2011 event is corroborated by third-party histories but still requires issuer confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
 
 ### Reconciliation artifacts
 
@@ -101,10 +101,10 @@ The manifest records source-file and output-file SHA-256 hashes. Existing price 
 |---|---|---|---|
 | A-001 | Critical | Existing backtest uses `adjusted_open = raw_open * adjusted_close / raw_close`, not an actual-price position-level execution and cashflow ledger. | Replace for audited rerun. |
 | A-002 | High | Existing engine starts with 100% SPY but charges no initial purchase cost. First daily return is set to zero. | Rebuild initial entry at first session open, charge 5 bps, and include first-session price movement. |
-| A-003 | High | The exact five-ETF input snapshot and source Parquet hash are not included in the original QQQ output artifact. | Produce and hash one immutable five-ETF OHLC/action snapshot. |
+| A-003 | High | The original QQQ output artifact omitted its exact five-ETF input snapshot. | Partially remediated: a single 35,199-row snapshot and source Parquet SHA-256 are now captured in workflow artifact 16199848517. Permanently archive the extracted CSV and manifest before the 90-day artifact expires. |
 | A-004 | High | Daily output contains equity and target weights but no auditable share, cash, receivable, trade, distribution, and fee ledgers. | Produce position-level daily and transaction ledgers. |
-| A-005 | High | QQQ official distribution ledger has not yet been reconciled to canonical QQQ action fields and split history. | Complete QQQ price/action and share-basis reconciliation. |
-| A-006 | Medium | SPY and XLP have material issuer-versus-Yahoo amount conflicts; IEF has one omitted Yahoo distribution. | Use issuer amounts, retain exceptions, and document their treatment. |
+| A-005 | High | QQQ reconciliation reveals one issuer-only event, two Yahoo-only events, and one amount conflict. | Obtain issuer evidence for the 2011-12-27 $0.049 event and resolve the 2010-06-25 apparent duplicate before finalizing the QQQ cashflow ledger. |
+| A-006 | Medium | SPY, QQQ, XLP, and IEF have issuer-versus-Yahoo amount or event discrepancies. | Preserve source values separately; resolve material exceptions and use issuer records where supported. |
 | A-007 | Medium | XLU issuer distribution values require a 0.5 pre-split share-basis factor for the 2025-12-05 2-for-1 split. | Apply and test the dated factor. |
 | A-008 | Medium | The reported `one_way_turnover` is actually gross buys plus sells (sum of absolute weight changes). | Relabel gross turnover and report one-way turnover as half of gross. Cost calculation itself uses gross traded notional and 5 bps per side. |
 | A-009 | Medium | Monthly signal export contains a December 31, 2026 observation despite source prices ending December 3. | Exclude or mark incomplete final month; it must never generate a signal or trade. |
@@ -151,7 +151,7 @@ The distribution recognition and reinvestment convention must be written down an
 
 ## 6. Audit sequence and acceptance gates
 
-1. **Data snapshot and corporate-action reconciliation** — pending.
+1. **Data snapshot and XNYS calendar validation** — captured and passed for all five ETFs; issuer distribution exceptions remain open.
 2. **Explicit distribution and position-level accounting engine** — pending.
 3. **Synthetic accounting tests** — pending; these validate mechanics only.
 4. **Independent signal implementation and look-ahead checks** — pending.
@@ -169,4 +169,80 @@ A stage is not passed merely because a workflow succeeds. Every unresolved diffe
 - No CNN Fear & Greed or GDELT work.
 - No change to Candidate A's signal, 75% IEF / 25% XLP defensive allocation, or QQQ RSI overlay rules.
 
-**Current conclusion:** The saved exploratory performance statistics are reproducible from the saved daily output, but the underlying data, execution, and accounting are not yet independently audit-ready. No audited performance conclusion is being made at this stage.
+**Current conclusion:** The five-ETF price snapshot and calendar coverage are now pinned and pass the first integrity checks. Distribution exceptions remain open, and the underlying execution/accounting engine has not yet been independently rebuilt. The saved exploratory performance statistics are reproducible from the saved daily output only; no audited performance conclusion is being made.
+
+
+## 8. Phase 1B — pinned five-ETF price snapshot and full-period reconciliation (2026-12-08)
+
+### Immutable price snapshot captured
+
+A GitHub Actions workflow downloaded the canonical source Parquet once, hashed it, extracted the five required ETFs, and validated each against the XNYS session calendar.
+
+- Workflow run: `48131883038`; successful.
+- Artifact: `16199848517`, ZIP SHA-256 `0701801bf819f9ed65e4d48d58e16df8a2a2db891ca7f55f14bbee71ba4afffc`.
+- Artifact retention: 90 days; permanent archival remains required.
+- Source Parquet: 236,489,492 bytes; SHA-256 `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`.
+- Retrieved: 2026-12-08 18:35:04 UTC; ETag `"0x8DF5504173FCC6A"`; Last-Modified `Tue, 08 Dec 2026 08:20:16 GMT`.
+- Extracted file: `five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv`; 35,199 rows; 4,857,148 bytes; SHA-256 `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`.
+- The extract includes date, ticker, open, high, low, close, volume, adjusted close, dividend action, split action, and source.
+
+| ETF | Rows | First row | Last row | Missing/extra XNYS sessions in portfolio window |
+|---|---:|---|---|---:|
+| SPY | 8,034 | 1995-01-03 | 2026-12-03 | 0 |
+| XLU | 7,030 | 1998-12-22 | 2026-12-03 | 0 |
+| QQQ | 6,978 | 1999-03-10 | 2026-12-03 | 0 |
+| IEF | 6,127 | 2002-07-30 | 2026-12-03 | 0 |
+| XLP | 7,030 | 1998-12-22 | 2026-12-03 | 0 |
+
+Each ETF has all 5,012 expected XNYS sessions from 2007-01-03 through 2026-12-03. No duplicate ticker/date rows, null/nonpositive required OHLC fields, or missing volume values were found. The source OHLC is already split-adjusted and dividend-excluded; do not apply its split factors to prices a second time.
+
+Split events identified:
+- QQQ: 2-for-1 on 2000-03-20, before the portfolio window and before the Invesco ledger begins.
+- XLU: 2-for-1 on 2025-12-05; convert pre-split issuer distributions by 0.5 to align with the split-adjusted OHLC basis.
+- No split events in the source period for SPY, IEF, or XLP.
+
+### Five-ETF distribution reconciliation
+
+The Phase 1B reconciliation uses this single pinned price/action snapshot and the official issuer records. Results in the Phase 1B CSVs supersede the initial separate-artifact counts.
+
+| ETF | Issuer events | Yahoo events | Date matches | Issuer-only | Yahoo-only | Largest matched amount difference |
+|---|---:|---:|---:|---:|---:|---:|
+| SPY | 79 | 79 | 79 | 0 | 0 | $0.003431 |
+| QQQ | 81 | 82 | 80 | 1 | 2 | $0.004600 |
+| IEF | 239 | 238 | 238 | 1 | 0 | $0.000500 |
+| XLU | 79 | 79 | 79 | 0 | 0 | $0.000415 |
+| XLP | 79 | 79 | 79 | 0 | 0 | $0.077590 |
+
+### Official total-return versus Yahoo adjusted-close diagnostics
+
+Using official issuer distributions converted to the same split-adjusted share basis, daily total returns were compared with the daily return implied by Yahoo adjusted close over the portfolio window.
+
+| ETF | Mean absolute daily return difference | Maximum absolute daily return difference | Date of maximum |
+|---|---:|---:|---|
+| SPY | 0.0000021 bps | 0.0736 bps | 2021-12-17 |
+| QQQ | 0.0092 bps | 19.63 bps | 2010-06-25 |
+| IEF | 0.0078 bps | 33.37 bps | 2026-12-01 |
+| XLU | 0.0009 bps | 0.17 bps | 2010-12-17 |
+| XLP | 0.0066 bps | 29.24 bps | 2009-12-18 |
+
+The largest daily discrepancies are consistent with the event/amount exceptions above. These are not merely cosmetic source differences: they affect the daily total-return series used to build indicators or portfolio returns. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
+
+### QQQ unresolved events
+
+- **2009-12-18:** Invesco $0.07760 versus Yahoo $0.073. Third-party historical listings also show approximately $0.0776; retain the issuer amount.
+- **2010-06-25:** Yahoo-only $0.089, seven days after the Invesco 2010-06-18 $0.08930 event. Third-party histories list both dates, but the second has no issuer record and appears likely to be a duplicate. Do not include it without issuer confirmation.
+- **2011-12-27:** Yahoo-only $0.049. Multiple third-party histories list it; the current Invesco API ledger does not. An SEC QQQ prospectus describes annual distributions from net realized capital gains if any, but does not itself verify this exact event. Obtain issuer or SEC evidence before final adoption.
+- **2020-09-21:** Invesco $0.38824 event absent from Yahoo. Use the issuer event, pending final ledger sign-off.
+
+Corroborating references for the QQQ exception investigation:
+- Finabase QQQ distribution history: https://finabase.io/symbol/qqq/dividends
+- SEC PowerShares QQQ Trust prospectus (2012): https://www.sec.gov/Archives/edgar/data/1067839/000110465912005092/a11-30095_1485bpos.htm
+
+### Phase 1B files
+
+- `phase1b_distribution_reconciliation_summary.csv`
+- `phase1b_issuer_vs_yahoo_distribution_reconciliation.csv`
+- `phase1b_official_total_return_vs_yahoo_adjclose_diagnostics.csv`
+- `phase1b_manifest.json`
+
+The extracted price snapshot is currently retained in the 90-day Actions artifact. Permanent archival of the extracted CSV, snapshot manifest, calendar validation, and split event file is still an open task.
