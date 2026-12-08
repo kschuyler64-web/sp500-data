@@ -1,0 +1,52 @@
+name: Weekly SPY MACD histogram zero-cross event study
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/weekly-macd-histogram-event-study.yml"
+      - "research/weekly_macd_histogram_event_study.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy scipy exchange-calendars
+      - name: Download current canonical price archive
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 3 --retry-delay 2 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          test -s research_input/prices.parquet
+          sha256sum research_input/prices.parquet > research_output/input_sha256.txt
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Run weekly MACD histogram event study
+        run: |
+          python research/weekly_macd_histogram_event_study.py \
+            --prices research_input/prices.parquet \
+            --start 2007-01-01 --end 2026-12-03 \
+            --repository-commit "$(cat research_output/repository_commit.txt)" \
+            --out research_output/weekly_macd_test
+      - name: Upload reproducible MACD event study
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-spy-macd-histogram-event-study-2026-12-08
+          path: |
+            research_output/input_sha256.txt
+            research_output/repository_commit.txt
+            research_output/weekly_macd_test/weekly_macd_features.csv
+            research_output/weekly_macd_test/event_study_metrics.csv
+            research_output/weekly_macd_test/event_study_events.csv
+            research_output/weekly_macd_test/monthly_features.csv
+            research_output/weekly_macd_test/methodology.json
+            research_output/weekly_macd_test/output_hashes.json
+          if-no-files-found: error
