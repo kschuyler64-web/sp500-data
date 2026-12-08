@@ -1,0 +1,100 @@
+name: RSP/SPY relative-strength slope event study
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/relative-strength-slope-event-study.yml"
+      - "research/relative_strength_slope_event_study.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy scipy exchange-calendars
+      - name: Download current canonical price and membership data
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 3 --retry-delay 2 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          curl -fL --retry 3 --retry-delay 2 'https://github.com/Johnbrick123/sp500-data/releases/download/data/membership_intervals.parquet' -o research_input/membership_intervals.parquet
+          test -s research_input/prices.parquet
+          test -s research_input/membership_intervals.parquet
+          sha256sum research_input/prices.parquet research_input/membership_intervals.parquet > research_output/input_sha256.txt
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Inventory historical constituent price sources
+        run: |
+          python research/breadth_v21/source_inventory.py \
+            --prices research_input/prices.parquet \
+            --output research_output/source_inventory.csv \
+            --github-output "$GITHUB_OUTPUT"
+      - name: Rebuild point-in-time daily breadth from same price snapshot
+        run: |
+          python research/breadth_v21/build_sp500_breadth_v21.py \
+            --prices research_input/prices.parquet \
+            --membership research_input/membership_intervals.parquet \
+            --membership-mode point-in-time \
+            --source-report research_output/breadth_source_selection.csv \
+            --min-coverage 0.95 --min-volume-coverage 0.95 \
+            --output research_output/sp500_breadth_current.csv
+      - name: Create actual-last-session monthly breadth sidecar
+        run: |
+          python - <<'PY'
+          import pandas as pd, hashlib, json
+          from pathlib import Path
+          d=pd.read_csv('research_output/sp500_breadth_current.csv',parse_dates=['date']).sort_values('date')
+          cols=['date','active','priced','pct_above_50d','pct_above_200d','coverage_50d','coverage_200d','coverage_50d_flag','coverage_200d_flag','membership_mode','calendar_verified']
+          m=d.groupby(d.date.dt.to_period('M'),sort=True).tail(1)[cols].copy()
+          m['month']=m.date.dt.to_period('M').astype(str)
+          m=m[['month']+cols]
+          m=m[m.date>='2005-01-01']
+          assert (m.membership_mode=='point-in-time').all()
+          assert (m.coverage_50d_flag & m.coverage_200d_flag & m.calendar_verified).all()
+          m.to_csv('research_output/monthly_breadth_features.csv',index=False)
+          x=d[(d.date>='2007-01-01')&(d.date<='2026-12-03')]
+          assert len(x)==5012 and x.date.nunique()==5012
+          manifest={'rows_full_daily':len(d),'daily_test_sessions':len(x),
+            'monthly_rows':len(m),'monthly_start':str(m.date.min().date()),'monthly_end_actual_date':str(m.date.max().date()),
+            'min_50d_coverage':float(x.coverage_50d.min()),'min_200d_coverage':float(x.coverage_200d.min()),
+            '50d_flags_pass':bool(x.coverage_50d_flag.all()),'200d_flags_pass':bool(x.coverage_200d_flag.all()),
+            'volume_coverage_pass_pct':float(x.volume_coverage_flag.mean()),
+            'monthly_breadth_sha256':hashlib.sha256(Path('research_output/monthly_breadth_features.csv').read_bytes()).hexdigest()}
+          Path('research_output/breadth_quality_manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(json.dumps(manifest,indent=2))
+          PY
+      - name: Run RSP/SPY 20- and 60-session relative-strength event study
+        run: |
+          python research/relative_strength_slope_event_study.py \
+            --prices research_input/prices.parquet \
+            --breadth-monthly research_output/monthly_breadth_features.csv \
+            --start 2007-01-01 --end 2026-12-03 \
+            --repository-commit "$(cat research_output/repository_commit.txt)" \
+            --out research_output/relative_strength_slope_test
+      - name: Upload reproducible event study and input audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: rsp-spy-relative-strength-slope-event-study-2026-12-08
+          path: |
+            research_output/input_sha256.txt
+            research_output/repository_commit.txt
+            research_output/source_inventory.csv
+            research_output/breadth_source_selection.csv
+            research_output/sp500_breadth_current.csv
+            research_output/monthly_breadth_features.csv
+            research_output/breadth_quality_manifest.json
+            research_output/relative_strength_slope_test/event_study_metrics.csv
+            research_output/relative_strength_slope_test/event_study_events.csv
+            research_output/relative_strength_slope_test/breadth_redundancy_correlations.csv
+            research_output/relative_strength_slope_test/monthly_features.csv
+            research_output/relative_strength_slope_test/methodology.json
+            research_output/relative_strength_slope_test/output_hashes.json
+          if-no-files-found: error
