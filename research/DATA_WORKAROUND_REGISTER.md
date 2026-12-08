@@ -474,3 +474,23 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Official-only results: Candidate A control $857,791.36 ending value, 11.3956% CAGR, -17.3169% max drawdown; QQQ overlay $991,100.52, 12.2065% CAGR, -19.2323% max drawdown. The overlay's ending value is 15.54% higher, but max drawdown is 1.915 percentage points deeper and Sharpe is lower.
 - Current audit manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`. The earlier provisional-input run manifest is marked superseded.
 - Remaining gates: genuinely independent second implementation; expanded end-to-end synthetic coverage; external independent review. Do not describe the work as third-party audited.
+
+
+## 7.1. Phase 2B final official-only audit and second-engine reproduction (2026-12-08)
+
+The user-approved Rule A audit now has a successful official-only full-period run, eight accounting primitive tests and two Rule A integration tests passed, 14 independent ledger-reconstruction checks passed, and a second independent full-period engine reproduced the daily path.
+
+Final workflow `48138440255`; artifact `16203620629`; ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`.
+
+Final official-only results (2007-01-03–2026-12-03, 5,012 sessions, $100,000 initial, 5 bps per traded side):
+- Candidate A control: $857,791.36 ending; 11.3956% CAGR; -17.3169% max DD; 12.2568% volatility; 0.9462 Sharpe; 30 state changes; $10,822.22 fees.
+- Candidate A + 100% QQQ overlay: $991,100.52 ending; 12.2065% CAGR; -19.2323% max DD; 14.1699% volatility; 0.8876 Sharpe; 43 state changes; $19,422.35 fees.
+- Overlay ends 15.54% higher but has deeper drawdown, higher volatility, and lower Sharpe.
+
+The official normalized distribution ledger includes 87 QQQ events (81 portfolio period, 6 RSI warm-up); the raw Invesco ledger has 89 events, with two pre-warm-up events omitted. The two secondary-only Yahoo/third-party claims (2010-06-25 $0.089 and 2011-12-27 $0.049) are excluded and retained in the exception register. The 2020-09-21 Invesco issuer-only event is included.
+
+An intermediate trade/event ledger had malformed row-level rebalance fee allocations due to a vector/scalar indexing error. The final engine uses the execution-date scalar; the final workflow asserts every actual trade fee equals 5 bps of its own notional. Maximum row-level fee residual is approximately $1.14e-11.
+
+The independent second engine matched all 5,012 daily portfolio states with zero state mismatches; maximum daily equity difference $5.24e-9, daily return difference 5e-11, and daily fee difference 5.82e-11. All 229 valid base-signal months and all 239 QQQ-lead decisions matched.
+
+Final archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`. No strategy adoption or replacement of Leading Candidate A is authorized; this remains an audit of the combined model only.
