@@ -206,3 +206,13 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - Added research/spy_qqq_issuer_parquet_reconciliation.py (commit ec0bb4bd34a9d0c809443097ba1193cc5171d56a) and manual workflow .github/workflows/spy_qqq_issuer_parquet_reconciliation.yml (commit 9fee9013c9827e39396f147655f8111ac86c92ce).
 - Workflow reruns both issuer-ledger retrievals, downloads the canonical Parquet release via GitHub-hosted runner, extracts SPY/QQQ dividend and split action rows with DuckDB, and writes per-ticker event/date/amount comparisons plus split metadata and input hash. It does not run a portfolio backtest.
 - **Pending manual dispatch.** Run https://github.com/kschuyler64-web/sp500-data/actions/workflows/spy_qqq_issuer_parquet_reconciliation.yml and inspect the artifact before using either ledger in explicit cashflow testing. Amount differences are diagnostic only; do not auto-correct or assume split basis.
+
+
+## 2026-12-08 — Absolute trend filter challenger execution record
+
+- Reused canonical Parquet release and GitHub Actions + DuckDB hosted-runner workaround; no local Parquet installation attempted.
+- Script: `research/absolute_trend_filter_challenger.py`; workflow: `.github/workflows/absolute_trend_filter_challenger.yml`.
+- Run `48083613241` completed successfully; artifact `16178845638`, 602,501 bytes, SHA-256 `c367888683616cf0cfa85d26041ba2dbee1fc9f1c316f414d422a9971a23bb14`.
+- Canonical source URL: `https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet`. Required symbols SPY, XLU, QQQ, IEF, XLP. All five passed exact XNYS session equality for 5,012 portfolio sessions (2007-01-03–2026-12-03); duplicate date/ticker, null/nonpositive price, and required ticker checks passed.
+- Execution uses the established adjusted-open proxy, raw open × adjusted close / raw close. This remains a proxy, not issuer cashflow-based total-return accounting. Do not treat this experiment as the outstanding explicit-distribution audit.
+- Output hashes are recorded in `research/CHALLENGER_4_ABSOLUTE_TREND_FILTER_REPORT_2026-12-08.md` and artifact `output_hashes.json`.
