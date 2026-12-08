@@ -1,0 +1,120 @@
+# Independent Audit — Explicit Cashflow and Execution Accounting Policy
+
+**Subject:** Leading Candidate A with 100% QQQ-when-leading overlay  
+**Status:** Proposed audit accounting convention; freeze before full audited rerun  
+**Initial capital:** $100,000  
+**Portfolio period:** 2007-01-03 through 2026-12-03  
+**Trading cost:** 5 bps per traded side on every purchase and sale  
+**Scope:** This policy changes accounting/data treatment only; it does not change signals, allocations, or the frozen testing protocol.
+
+## 1. Historical signal rules remain unchanged
+
+- Candidate A monthly SPY/XLU ratio: compare completed month-end ratio with its value 10 completed months earlier.
+- The ratio lookback starts at the in-sample portfolio start, preserving the original convention. First valid signal month-end is 2007-11-30; execution is 2007-12-03.
+- Risk-on when ratio is strictly higher; otherwise defensive.
+- Defensive allocation: 75% IEF / 25% XLP.
+- In risk-on months, compare 14-month monthly Wilder RSI of QQQ and SPY. QQQ strictly greater means 100% QQQ; otherwise 100% SPY.
+- RSI warm-up remains the original two years before the portfolio start. A full-history RSI calculation may be used as a diagnostic to verify initialization convergence, but must not replace the frozen two-year convention.
+- All ordinary signals are completed month-end observations and execute at the next common XNYS session open.
+- Before the first valid Candidate A signal, preserve the original initial 100% SPY state.
+
+## 2. Price basis and split treatment
+
+The pinned canonical Parquet OHLC is split-adjusted and dividend-excluded, not original as-traded historical denomination.
+
+For portfolio execution:
+- Reconstruct historical as-traded OHLC from the canonical split-adjusted OHLC using the cumulative split factor.
+- XLU's 2-for-1 split on 2025-12-05 is within the portfolio window. Multiply pre-split XLU OHLC by 2 to restore pre-split as-traded price denomination; do not alter post-split prices.
+- Track actual share count in as-traded units and double XLU shares on the 2025-12-05 split date.
+- QQQ's 2-for-1 split on 2000-03-20 predates the portfolio period; no QQQ split event occurs within the portfolio ledger.
+- Do not apply split adjustments twice. Preserve both normalized source OHLC and reconstructed as-traded execution OHLC as separate fields.
+
+For signal total-return indices:
+- Build a sequential point-in-time total-return index from split-adjusted close and issuer distribution amounts converted to the same split-adjusted share basis.
+- On XLU, multiply pre-2025-12-05 issuer distributions by 0.5 for this split-adjusted signal series.
+- Do not use a modern retrospectively adjusted close series as the only signal source. Preserve the issuer-ledger-derived total-return index and compare it with provider adjusted close as a reconciliation diagnostic.
+
+## 3. Initial investment
+
+- At the first portfolio session, 2007-01-03, invest the $100,000 initial capital in 100% SPY at the actual reconstructed as-traded opening price.
+- Charge 5 bps on the initial SPY purchase.
+- The initial fee is paid from the $100,000 capital, so the initial post-trade NAV is lower by the fee; the initial investment is not assumed to be free.
+- Use fractional shares to avoid artificial whole-share cash drag.
+- Mark the portfolio at the first session close and include the first day's open-to-close movement. Do not hard-code the first day's return to zero.
+- Do not use a December 2006 signal to change the initial allocation; preserve the original in-sample convention that begins with 100% SPY and only starts acting on the first valid in-sample Candidate A signal in December 2007.
+
+## 4. Distribution entitlement, receivable, payment, and reinvestment
+
+- Distribution entitlement is determined by shares held at the prior session close immediately before the ex-dividend date.
+- On the ex-date, accrue a dividend receivable equal to entitled shares multiplied by the issuer-reported per-share distribution amount, converted to the same as-traded share basis.
+- The receivable remains in NAV even if the ETF position is sold on or after the ex-date and before the payable date.
+- On the issuer-reported payable date, convert the receivable into cash.
+- At that session's close, reinvest available distribution cash into the portfolio's then-current target allocation, pro rata across its current target ETF weights. Charge 5 bps on the reinvestment purchase notional.
+- If the payable date is not a trading session, reinvest at the next XNYS close.
+- Unpaid receivables are not available to fund purchases at the monthly rebalance open. They remain separately recorded until paid.
+- Temporary distribution cash and receivables earn zero interest. This is an explicit, conservative convention; there is no BIL/SGOV/cash-proxy allocation.
+- If a payable date falls after the end of the backtest, retain the receivable in terminal NAV.
+- Preserve fractional shares and all receivable/cash movements. Do not double count the distribution in both adjusted price and cashflow accounting.
+
+## 5. Rebalance execution and trading costs
+
+- At the next common XNYS open after a completed month-end signal, mark existing holdings at the reconstructed as-traded opening prices.
+- Rebalance the investable securities to the frozen target weights. Unpaid dividend receivables are excluded from investable NAV.
+- Calculate buys and sells by ETF, record gross buy notional and gross sell notional separately, and charge 5 bps on each side.
+- Transaction costs are charged on gross traded notional: 0.0005 × (gross buys + gross sells).
+- For a fully invested 100% SPY-to-100% QQQ rotation, gross turnover is approximately 200% of NAV and the cost is approximately 10 bps of NAV, not 5 bps.
+- Solve target holdings after costs so that post-cost invested NAV reconciles to the target weights. Any numerical residual is recorded as cash, not silently discarded.
+- Report gross turnover (buys + sells) and one-way turnover (half of gross for fully funded rebalances) as separate fields.
+- No terminal liquidation fee is charged because terminal positions are marked to market, not sold.
+
+## 6. Daily NAV reconciliation
+
+For every session:
+
+NAV = market value of ETF shares + cash + dividend receivables.
+
+Record:
+- Beginning shares and cash.
+- Split share adjustments.
+- Distribution ex-date entitlement and receivable.
+- Opening market value by ETF.
+- Buys, sells, and transaction costs.
+- Closing share counts and market values.
+- Distribution payments and reinvestment purchases.
+- Ending cash and receivables.
+- Ending NAV and portfolio weights.
+
+The daily accounting bridge must reconcile:
+Beginning NAV + market P&L + distribution accruals/payments - transaction costs = Ending NAV,
+with split events having zero economic P&L.
+
+## 7. Issuer distribution hierarchy and unresolved QQQ events
+
+- SPY/XLU/XLP: State Street records.
+- IEF: iShares/BlackRock records.
+- QQQ: Invesco records, supplemented only by separately flagged secondary-source events where the official API ledger is incomplete.
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are corroborated by multiple independent historical dividend sources, but are absent from the current Invesco API ledger. Treat them as provisionally corroborated, not silently as issuer-confirmed. Obtain issuer/SEC evidence or record an explicit audit exception before final sign-off.
+- QQQ 2009-12-18 amount conflict and 2020-09-21 issuer-only event remain explicit reconciliation exceptions.
+- SPY 2021-12-17 and XLP 2009-12-18 amount conflicts remain explicit.
+- IEF 2026-12-01 issuer event missing from Yahoo is included from the issuer ledger.
+- XLU pre-split distribution amounts are converted to the correct share basis.
+
+## 8. Synthetic test requirements before historical run
+
+The accounting engine must pass automated tests for:
+1. Initial $100,000 SPY purchase incurs exactly 5 bps and first-day open-to-close return is included.
+2. A holder at prior close receives an ex-date distribution even if the position is sold at the ex-date open.
+3. A buyer at the ex-date open does not receive the distribution.
+4. A position sold after ex-date but before payable date retains the receivable.
+5. Payment converts receivable to cash exactly once.
+6. Distribution cash reinvests at close in the then-current target allocation and incurs a 5-bps purchase cost.
+7. A 100% SPY-to-100% QQQ rotation charges 5 bps on gross sells and 5 bps on gross buys.
+8. XLU's 2025-12-05 split doubles shares and halves the per-share price without changing NAV.
+9. A distribution payable after the final date remains in terminal receivables.
+10. Daily NAV bridge reconciles to the cent or better, with only floating-point tolerance.
+11. No trade occurs before the first valid 2007-11-30 signal is known; the first model rebalance executes 2007-12-03.
+12. No partial December 2026 signal is emitted.
+
+## 9. Audit limitations and approval status
+
+This is a proposed, explicit convention for the audit engine, not a claim that the engine has already been implemented or passed. The full historical rerun must not begin until the engine passes the synthetic tests, QQQ distribution exceptions are documented, and the signal ledger is independently reproduced. Any deviation from this policy must be recorded as a versioned change and must not silently overwrite the original exploratory results.
