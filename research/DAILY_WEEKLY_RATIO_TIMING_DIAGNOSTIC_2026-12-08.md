@@ -13,7 +13,7 @@ Can the same SPY/XLU 10-month relative-strength condition provide earlier entry/
 - Monthly control: month-end SPY/XLU adjusted-close ratio versus the ratio 10 completed calendar months earlier. The signal history is filtered to the same 2007-01-01 in-sample start used by the frozen Candidate A backtest before calculating the 10-month lookback; no pre-start signal warm-up is introduced.
 - Daily raw: same ratio return recalculated at each daily close.
 - Daily confirmation: daily raw state must persist for five consecutive trading sessions.
-- Weekly raw: same calculation on the final SPY session of each W-FRI week.
+- Weekly raw: same calculation on the actual final XNYS session of each W-FRI week; the incomplete final week is excluded.
 - Weekly confirmation: weekly raw state must persist for two consecutive completed weeks.
 - A candidate transition is provisionally marked unconfirmed when its state differs from the monthly control at that same calendar month-end. This is only a screening proxy, not proof of an economically false signal.
 - Signals use completed observations and would execute at the next common trading-session open.
