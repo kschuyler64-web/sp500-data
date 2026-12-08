@@ -560,3 +560,14 @@ The current active model remains frozen Candidate A. Challenger 1 is the user's 
 If the user asks to continue research, the most defensible next validation is the already identified issuer-ledger reconciliation and explicit-cashflow comparison for Candidate A and QQQ challengers, followed by predeclared out-of-sample robustness. If the user instead asks for a documentation task, consolidate the six rejected theories into a concise comparative report. Do not run either task without authorization.
 
 Always finish each substantive session by updating and verifying both GitHub and the ChatGPT Library. The objective is to make this repository the durable memory of the project so data, conclusions, and workarounds never need to be rediscovered.
+
+
+## Addendum — 2026-12-08 CNN Extreme Greed/BIL overlay test
+
+The user authorized an independent 10% BIL sleeve overlay on all four current candidates. Trigger at CNN Fear & Greed score >=75 (Extreme Greed); move 10% of NAV pro-rata from the current candidate allocation to BIL at the next XNYS open. Reinvest only when CNN score reaches 45–55 inclusive (Neutral), returning the sleeve pro-rata to the candidate's then-current allocation. Do not alter any base candidate rules.
+
+CNN data overlap is only 2021-02-01–2026-12-03 (1,468 XNYS valuation sessions). The test reset $100,000 at the 2021-02-01 close and charged 5 bps per traded side. Seven exits/seven re-entries; 207 return sessions in BIL. All four matched base simulations reproduced archived daily-equity results to within one cent when rebased to the overlap start.
+
+Results: Candidate A $187,894.42 base vs $187,014.45 overlay (−$879.97); Challenger 1 $171,996.10 vs $172,124.44 (+$128.34); Challenger 2 $180,222.76 vs $179,849.35 (−$373.41); Challenger 3 $184,134.36 vs $183,507.69 (−$626.67). Maximum drawdown was unchanged for every candidate. Volatility and Sharpe improved slightly; the wealth differences were small and mostly negative. Decision: **exclude this overlay in tested form**. No threshold optimization or variants. Candidate A remains frozen and Challenger 1 remains a challenger, not adopted.
+
+Full report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026-12-08.md. Successful run 48116845176, artifact 16193343180, ZIP SHA 5f946977f841e4f10d0dccb7280fb6ca49b9588a0f56090f934a072fbc83f3fa. Input hashes and successful BIL/CNN workarounds are in research/DATA_WORKAROUND_REGISTER.md and the continuity log.
