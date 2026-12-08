@@ -676,3 +676,12 @@ Await the user's confirmation to mark Theory 1 excluded and proceed to Theory 2:
 - Continuous RSI level exit AUC .416/p=.849; RSI 2-week change exit AUC .577/p=.827. Pattern A (>65 for 3 weeks then 2 declines) 0/14 exits vs7/124 controls; Pattern B (10-point fall from prior 8-week high after >=65) 2/14 vs24/124 (precision7.7%, recall14.3%, FPR19.35%, p=.787); Pattern C (>60 for 3 weeks then <50) 0/14 vs0/124; reentry cross above40 1/15 vs5/75. Eight comparisons; no meaningful evidence.
 - Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md; script research/weekly_rsi_persistence_rollover_event_study.py; run48110235642; artifact16188533702; SHA-256565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
 - Next theory: weekly SPY MACD histogram. Use completed weekly observations based on actual last SPY session of week. Histogram = MACD line minus signal line; bearish zero-cross from >=0 to <0; bullish zero-cross from <=0 to >0. 12,26,9 was a prior backtester default/reference, not an explicitly adopted user rule; label it as an assumption. Event study first; no portfolio overlay unless evidence is compelling.
+
+
+# Theory 6 continuation addendum — 2026-12-08
+
+- Weekly SPY MACD histogram zero-cross event study is **EXCLUDED as an automatic exit/reentry signal**. Candidate A remains frozen.
+- Used weekly SPY adjusted close, EMA12-EMA26 MACD line, EMA9 signal, histogram line-signal. 12,26,9 was prior backtester default/reference, not an explicit user rule. Weekly bars use actual last SPY session of week; features at prior completed month-end M-1.
+- Results: histogram level exit AUC .584/p=.154; 2-week change .468/p=.655; bearish zero-cross before 0/14 exits vs5/124 controls; bullish zero-cross before 1/15 entries vs2/75 controls; histogram below zero before 8/14 exits vs51/124 controls (FPR41.1%, p=.194). No evidence; no portfolio overlay or parameter variants.
+- Report research/WEEKLY_SPY_MACD_HISTOGRAM_EVENT_STUDY_2026-12-08.md; script research/weekly_macd_histogram_event_study.py; run48110827617; artifact16191420223; SHA-256512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9.
+- **The pre-agreed six-theory sequence is complete**: short-term relative momentum, breadth, VIX expansion, RSP/SPY relative-strength slope, weekly RSI persistence/rollover, weekly MACD histogram. All six were excluded in the tested forms. Do not introduce further indicators or broaden scope without explicit user direction.
