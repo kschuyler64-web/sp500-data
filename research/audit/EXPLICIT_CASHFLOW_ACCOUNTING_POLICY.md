@@ -102,7 +102,7 @@ with split events having zero economic P&L.
 - SPY/XLU/XLP: State Street records.
 - IEF: iShares/BlackRock records.
 - QQQ: Invesco records, supplemented only by separately flagged secondary-source events where the official API ledger is incomplete.
-- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are corroborated by multiple independent historical dividend sources, but are absent from the current Invesco API ledger. Treat them as provisionally corroborated, not silently as issuer-confirmed. Obtain issuer/SEC evidence or record an explicit audit exception before final sign-off.
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 appear in some secondary dividend histories but are absent from Invesco's issuer ledger, have no verified record/payable dates, and do not reconcile as additional distributions with the issuer/SEC quarterly totals and ETFIQ's issuer-aligned history. Exclude them from signal and portfolio cashflow inputs unless direct issuer/SEC evidence later establishes them. Preserve them in the separate secondary-source exception ledger.
 - QQQ 2009-12-18 amount conflict and 2020-09-21 issuer-only event remain explicit reconciliation exceptions.
 - SPY 2021-12-17 and XLP 2009-12-18 amount conflicts remain explicit.
 - IEF 2026-12-01 issuer event missing from Yahoo is included from the issuer ledger.
