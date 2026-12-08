@@ -48,3 +48,14 @@ Separate reported results from reproduced calculations and verified input data. 
 - Report: research/SHORT_TERM_RELATIVE_MOMENTUM_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/short_term_relative_momentum_exit_overlay.py. Run 48103612368; artifact 16188195515; SHA-256 30022de26c91ffe773aaf1eed9afa71f82be8cc8d12c7042aaf32fe0b8e3bb3e.
 - Full artifact and report are stored in Library under /Investment_Research/.
 - Next candidate: Theory 2, market-breadth deterioration, only after user confirms proceeding.
+
+
+## 2026-12-08 Theory 2 — point-in-time 200-day breadth exit overlay
+
+- **Status: EXCLUDED in tested form.** Candidate A unchanged. Theory 1 is also archived as excluded; neither is active.
+- Rebuilt point-in-time breadth from current canonical releases (not the older Dec 5 snapshot): prices SHA-256 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d; membership SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa; output breadth SHA-256 fb451988f0b1784f2ff5f1741d31c02903ec600b8fe2f8cd930fda7af5930d1e.
+- Quality: 5,012 sessions 2007-01-03–2026-12-03; point-in-time membership; min 50d coverage 98.80%, 200d 98.41%; both flags pass all test sessions. Volume coverage passes only 84.14%; volume signals excluded.
+- Event study: 14 exit events/124 controls; 200d breadth level AUC 0.671, p=.018. Below 50% above 200d before 5/14 exits vs 10/124 controls; precision 33.3%, recall 35.7%, FPR 8.1%, unadjusted Fisher p=.00857. Four-week changes and 50d level weak; washout/rebound weak. Multiple-comparison caveat.
+- Portfolio overlay: prior completed month-end % above 200d <50%, exit-only, latch until Candidate A defensive, next XNYS open, 5 bps/side, $100k. Baseline $886,913.76; overlay $416,527.90. CAGR 11.58% vs 7.43%; max DD identical -17.31%; volatility 12.28% vs 10.12%; Sharpe .955 vs .760; defensive sessions 1,880 vs 3,041. Overlay reduced wealth by $470,385.86 (53.04%) with no max-DD benefit. Exclude; no threshold sweeps or reentry variants.
+- Report: research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/breadth_200d_exit_overlay.py. Workflow run 48106082874; artifact 16189120206; ZIP SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9.
+- Next theory: volatility expansion. Use predeclared 3-week weekly VIX increase >25% only if weekly VIX close >=18; diagnostics include 20-week SMA expansion and acute spike (>=30 within prior 8 weeks or >=50% above 20-week SMA). Cross-check CBOE with FRED VIXCLS.
