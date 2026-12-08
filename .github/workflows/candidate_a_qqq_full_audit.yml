@@ -1,0 +1,58 @@
+name: Independent audit — Candidate A plus 100% QQQ overlay
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/candidate_a_qqq_full_audit.yml"
+      - "research/audit/extract_five_etf_snapshot.py"
+      - "research/audit/audit_backtest_explicit_cashflow_run1.py"
+      - "research/audit/official_distributions_normalized.csv"
+      - "research/audit/reference_monthly_signals_original_exploratory.csv"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned audit dependencies
+        run: pip install duckdb pandas exchange-calendars requests numpy openpyxl
+      - name: Extract and validate pinned five-ETF price snapshot
+        run: python research/audit/extract_five_etf_snapshot.py
+      - name: Run position-level explicit-cashflow audit
+        run: >-
+          python research/audit/audit_backtest_explicit_cashflow_run1.py
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
+          --distributions research/audit/official_distributions_normalized.csv
+          --reference-signals research/audit/reference_monthly_signals_original_exploratory.csv
+          --out independent_audit_engine_run1
+      - name: Verify NAV bridge and signal checks
+        run: |
+          python - <<'PY'
+          import json, pandas as pd
+          from pathlib import Path
+          out=Path("independent_audit_engine_run1")
+          summary=json.loads((out/"summary.json").read_text())
+          sig=json.loads((out/"signal_reproduction_check.json").read_text())
+          assert sig["base_signal_mismatches"] == 0, sig
+          assert sig["qqq_lead_mismatches"] == 0, sig
+          assert sig["partial_month_emitted"] is False, sig
+          for row in summary:
+              assert row["nav_bridge_rows_over_1e_6"] == 0, row
+              assert row["max_abs_nav_bridge_residual"] < 1e-6, row
+          print("Signal reproduction and daily NAV bridge checks passed.")
+          PY
+      - name: Upload complete audit run
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-a-qqq-explicit-cashflow-audit-run
+          path: |
+            independent_audit_snapshot/*
+            independent_audit_engine_run1/*
+          if-no-files-found: error
+          retention-days: 90
