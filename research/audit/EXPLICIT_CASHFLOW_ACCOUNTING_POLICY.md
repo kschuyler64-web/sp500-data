@@ -37,6 +37,7 @@ For signal total-return indices:
 ## 3. Initial investment
 
 - At the first portfolio session, 2007-01-03, invest the $100,000 initial capital in 100% SPY at the actual reconstructed as-traded opening price.
+- Record this as an explicit INITIAL_PURCHASE trade in the transaction ledger.
 - Charge 5 bps on the initial SPY purchase.
 - The initial fee is paid from the $100,000 capital, so the initial post-trade NAV is lower by the fee; the initial investment is not assumed to be free.
 - Use fractional shares to avoid artificial whole-share cash drag.
