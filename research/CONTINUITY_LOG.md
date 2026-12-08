@@ -251,3 +251,16 @@
 - The full-history run's 2021-02 onward matched-base results reproduce the earlier base candidate results. Overlay values differ from the old 2021-only artifact because the BIL price source/accounting was upgraded to split-adjusted Yahoo OHLC plus reconciled SSGA distributions; do not treat the old and new overlay wealth values as identical-input comparisons.
 - Report: `research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_2011_FORWARD_REPORT_2026-12-08.md`. Workflow run 48123863215; artifact 16197021982; artifact ZIP SHA-256 `c9014d0e7fdced41f824bb8d51c80791d39f8bb0a1c5bd3c11882339c4de6af3`; expires 2027-03-08. Workflow commit `43c81298edc2a64db58f9c1e66cd1e117ee2420a`; script calculation commit `51e0f4c96701594812446c91ab7caa9c0cd5fba6`; methodology caveat clarification commit `a1aeb8978cae2a8b0f97447a05a82c0446a60393`.
 - Input SHA-256s: combined Fear & Greed `ec603e64311dfd57bfc1e9bbe52caa146cd61d7fdeadb59b37ecdf01c3d8e76e`; canonical Parquet `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`; BIL Yahoo OHLC `1f1103f8ee5ce913cc63ab502a72d434d033eb0c10787ce3983155ac28400746`; reconciled BIL distributions `a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a`.
+
+
+## 2026-12-08 — SPY buy-and-hold benchmark cost correction
+
+- User authorized a narrow correction before any further theory tests: apply the established 5-bps trading-cost convention to the previously zero-cost SPY buy-and-hold benchmark, then review the same completed market drawdown windows and overall wealth.
+- Reproduced the original zero-cost SPY benchmark ($749,938.50) exactly to the cent from the saved SPY OHLC + dividend-action input. Starting valuation is the 2007-01-03 close, aligned with the candidate curves. One 5-bps initial buy-side cost ($50) reduces terminal SPY wealth to **$749,563.53** and CAGR to **10.6437%**; maximum drawdown remains **-55.2014%**. No terminal sale fee was applied because the portfolio is marked to market.
+- Candidate results were not rerun or changed: A $886,913.76 / 11.5825% / -17.3093%; 100% QQQ $1,024,723.30 / 12.3947% / -19.0680%; 50% QQQ $960,378.61 / 12.0293% / -17.1934%; 25% QQQ $924,614.77 / 11.8160% / -16.5447%.
+- The same 11 frozen event windows were reviewed. Great Recession: SPY -55.20% vs all candidates -4.31%. Candidate A was close to SPY in the 2015 correction and several later windows, but materially reduced losses in 2015-16, 2018 Q4, COVID, and 2022. 100% QQQ was worse than A in 2018 Q4 and 2022; 25% QQQ moderated those losses.
+- The candidates' own maximum drawdowns occurred in different periods: A in 2011 (-17.31%), 100% QQQ in 2022 (-19.07%), 50% QQQ in 2022 (-17.19%), and 25% QQQ in 2011 (-16.54%). SPY's -55.20% max DD ran from 2007-10-09 to 2009-03-09 and recovered on 2012-08-16.
+- Report: `research/SPY_5BPS_COST_CORRECTION_AND_DRAWDOWN_REVIEW_2026-12-08.md`; script: `research/spy_5bps_cost_correction.py`. Report commit `88bae27d06cd240fed3c6fbd9109223099d303b3`; script commit `735da83d1bd2d094cfa939e38f369d5e917e295b`.
+- Output package saved in Library at `/Investment_Research/SPY_5BPS_BENCHMARK_CORRECTION_2026-12-08/`.
+- **No strategy changes, no new theory test, and no optimization.** User's holding pattern remains in force.
+
