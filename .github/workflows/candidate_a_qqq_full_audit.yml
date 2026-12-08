@@ -54,7 +54,12 @@ jobs:
               assert row["nav_bridge_rows_over_1e_6"] == 0, row
               assert row["max_abs_nav_bridge_residual"] < 1e-6, row
               assert row["allocation_state_changes"] == row["open_rebalance_events"], row
-          print("Completed-month, Rule A state-transition, and daily NAV bridge checks passed.")
+              assert abs(row["initial_fee"] - 49.9750124937) < 1e-6, row
+          trades=pd.read_csv(out/"trade_and_event_ledger.csv")
+          assert (trades.event == "INITIAL_PURCHASE").sum() == 2
+          events=pd.read_csv(out/"event_window_returns.csv")
+          assert len(events) == 22
+          print("Completed-month, state-transition, initial-cost, event-window, and daily NAV bridge checks passed.")
           print("Reference signal differences are retained for audit review:", sig)
           PY
       - name: Upload complete audit run
