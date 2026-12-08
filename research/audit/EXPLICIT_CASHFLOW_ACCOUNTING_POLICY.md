@@ -1,7 +1,7 @@
 # Independent Audit — Explicit Cashflow and Execution Accounting Policy
 
 **Subject:** Leading Candidate A with 100% QQQ-when-leading overlay  
-**Status:** Proposed audit accounting convention; freeze before full audited rerun  
+**Status:** Approved and frozen by user on 2026-12-08  
 **Initial capital:** $100,000  
 **Portfolio period:** 2007-01-03 through 2026-12-03  
 **Trading cost:** 5 bps per traded side on every purchase and sale  
@@ -58,13 +58,21 @@ For signal total-return indices:
 
 ## 5. Rebalance execution and trading costs
 
-- At the next common XNYS open after a completed month-end signal, mark existing holdings at the reconstructed as-traded opening prices.
-- Rebalance the investable securities to the frozen target weights. Unpaid dividend receivables are excluded from investable NAV.
-- Calculate buys and sells by ETF, record gross buy notional and gross sell notional separately, and charge 5 bps on each side.
+### Rule A — user-approved state-transition-only rebalancing
+
+- Rebalance only when the discrete model allocation state changes. The possible states are 100% SPY, 100% QQQ, and defensive 75% IEF / 25% XLP.
+- If a completed month-end signal selects the same state already held, make no trade. Do not reset the existing holdings to exact target percentages.
+- Within a continuing state, holdings and portfolio weights drift naturally with relative asset performance. There is no monthly, quarterly, or calendar-based rebalance.
+- On entry into the defensive state, transition the investable portfolio to 75% IEF / 25% XLP. Thereafter allow the IEF/XLP weights to drift until the next state change.
+- On exit from the defensive state, transition to 100% SPY or 100% QQQ as determined by the unchanged model rules.
+- On a QQQ-to-SPY or SPY-to-QQQ leadership change, rotate at the next common XNYS open. Do not wait for or impose a separate rebalance schedule.
+- Unpaid dividend receivables are excluded from investable NAV at an opening rebalance.
+- Distribution cash is settled at the close of the first XNYS session on or after its payable date, then reinvested at that close into the current state's target ETF weights with a 5-bps purchase fee. This invests new cash; it does not reset or rebalance the existing positions.
+- Calculate buys and sells by ETF, record gross buy notional and gross sell notional separately, and charge 5 bps on each side of every trade.
 - Transaction costs are charged on gross traded notional: 0.0005 × (gross buys + gross sells).
 - For a fully invested 100% SPY-to-100% QQQ rotation, gross turnover is approximately 200% of NAV and the cost is approximately 10 bps of NAV, not 5 bps.
-- Solve target holdings after costs so that post-cost invested NAV reconciles to the target weights. Any numerical residual is recorded as cash, not silently discarded.
-- Report gross turnover (buys + sells) and one-way turnover (half of gross for fully funded rebalances) as separate fields.
+- Solve target holdings after costs so that post-cost invested NAV reconciles to the target weights at the transition. Any numerical residual is recorded as cash, not silently discarded.
+- Report gross turnover (buys + sells) and one-way turnover (half of gross for fully funded transitions) as separate fields.
 - No terminal liquidation fee is charged because terminal positions are marked to market, not sold.
 
 ## 6. Daily NAV reconciliation
@@ -117,4 +125,4 @@ The accounting engine must pass automated tests for:
 
 ## 9. Audit limitations and approval status
 
-This is a proposed, explicit convention for the audit engine, not a claim that the engine has already been implemented or passed. The full historical rerun must not begin until the engine passes the synthetic tests, QQQ distribution exceptions are documented, and the signal ledger is independently reproduced. Any deviation from this policy must be recorded as a versioned change and must not silently overwrite the original exploratory results.
+The accounting policy, including Rule A, was approved by the user on 2026-12-08. The full historical run has been executed as a preliminary audit run after 11 synthetic tests passed. It is not yet an audit-passed performance result: issuer-versus-provider distribution exceptions remain documented, and the full run still requires independent reconstruction and final sign-off. Any deviation from this policy must be recorded as a versioned change and must not silently overwrite the original exploratory results.
