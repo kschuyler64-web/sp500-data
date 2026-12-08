@@ -272,3 +272,10 @@ Report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026
 - Library archive: `/Investment_Research/SPY_5BPS_BENCHMARK_CORRECTION_2026-12-08/`.
 
 **Disposition:** The benchmark cost mismatch is corrected. The four candidate definitions and returns are unchanged. The project remains in the user's holding pattern; do not initiate further theory tests, optimization, or model changes unless explicitly requested.
+
+
+## 11. Independent audit workstream opened — 2026-12-08
+
+The user authorized an audit limited to **Leading Candidate A with the 100% QQQ-when-leading overlay**, at 5 bps per traded side for every trade. This is not an adoption of the QQQ overlay as the new active baseline; the audit subject is the combined challenger and the unchanged Candidate A control.
+
+See `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md` for the frozen combined rules, phase 1 findings, audit defects, and acceptance gates. Phase 1 issuer distribution reconciliation is preserved under `research/audit/`. The prior QQQ run is exploratory only: it uses an adjusted-open proxy, omits the initial purchase fee, and lacks position-level cashflow/trade ledgers. No audited performance conclusion is available yet.
