@@ -1,0 +1,25 @@
+name: QQQ official Invesco distribution ledger audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP dependency
+        run: pip install requests
+      - name: Retrieve and validate issuer distribution history
+        run: python research/qqq_invesco_distribution_audit.py
+      - name: Upload raw response, normalized ledger and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqq-invesco-official-distribution-audit
+          path: qqq_invesco_distribution_audit/*
+          if-no-files-found: error
+          retention-days: 90
