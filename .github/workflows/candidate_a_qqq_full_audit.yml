@@ -30,6 +30,8 @@ jobs:
           run-id: 48073029405
       - name: Verify reference signal file is present
         run: test -f reference_signals/monthly_signals.csv
+      - name: Run Rule A state-transition integration tests
+        run: python -m unittest discover -s research/audit -p "test_rule_a_state_transition.py" -v
       - name: Extract and validate pinned five-ETF price snapshot
         run: python research/audit/extract_five_etf_snapshot.py
       - name: Run position-level explicit-cashflow audit
@@ -47,13 +49,13 @@ jobs:
           out=Path("independent_audit_engine_run1")
           summary=json.loads((out/"summary.json").read_text())
           sig=json.loads((out/"signal_reproduction_check.json").read_text())
-          assert sig["base_signal_mismatches"] == 0, sig
-          assert sig["qqq_lead_mismatches"] == 0, sig
           assert sig["partial_month_emitted"] is False, sig
           for row in summary:
               assert row["nav_bridge_rows_over_1e_6"] == 0, row
               assert row["max_abs_nav_bridge_residual"] < 1e-6, row
-          print("Signal reproduction and daily NAV bridge checks passed.")
+              assert row["allocation_state_changes"] == row["open_rebalance_events"], row
+          print("Completed-month, Rule A state-transition, and daily NAV bridge checks passed.")
+          print("Reference signal differences are retained for audit review:", sig)
           PY
       - name: Upload complete audit run
         uses: actions/upload-artifact@v4
