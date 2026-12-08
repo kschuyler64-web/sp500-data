@@ -598,3 +598,14 @@ When the user gives the next instruction:
 If a material issue is discovered, stop and correct it before presenting performance numbers. Preserve discarded attempts as SUPERSEDED with an explanation; never mix their outputs with corrected results.
 
 **Standing instruction:** Be direct, rigorous, transparent, and conservative about claims. Do not make the user repeat known facts. Do not broaden scope. Do not change the active model without explicit authorization.
+
+## Addendum — 2026-12-08 Challenger 4 absolute trend filter result
+
+- User authorized one controlled test of a 10-month absolute trend filter as a replacement switching gate. This was **not** layered on Candidate A.
+- Challenger 4 rule: at completed month-end, SPY and QQQ each qualify if adjusted close is strictly above its own 10-month SMA. Neither qualifies -> 75% IEF / 25% XLP; only SPY qualifies -> 100% SPY; only QQQ qualifies -> 100% QQQ; both qualify -> if QQQ 14-month monthly Wilder RSI > SPY RSI, hold 50% QQQ / 50% SPY, otherwise 100% SPY. Execute next common XNYS session open.
+- Run 48083613241 succeeded; artifact 16178845638, ZIP SHA-256 c367888683616cf0cfa85d26041ba2dbee1fc9f1c316f414d422a9971a23bb14. Script commit 8fc21bef8ccf0971ef397ae1e1bd1834634adcaa; workflow commit 71d20c7192fa06c07406f8c34a944d763e59ec40.
+- 5,012 sessions 2007-01-03–2026-12-03; 5 bps per traded side; $100,000 start; five tickers passed exact XNYS calendar and data checks. Candidate A paired control reproduced.
+- Results: A $886,913.76 / 11.5825% CAGR / -17.3093% max DD / 12.2837% vol / Sharpe 0.9553. Challenger 1 100% QQQ $1,024,723.30 / 12.3947% / -19.0680% / 14.1878% / 0.8961. Challenger 2 25% QQQ $924,614.77 / 11.8160% / -16.5447% / 12.5833% / 0.9522. Challenger 3 50% QQQ $960,378.61 / 12.0293% / -17.1934% / 13.0086% / 0.9399. Challenger 4 $484,391.55 / 8.2445% / -30.7095% / 15.7734% / 0.5823.
+- Challenger 4 average defensive weight was only 17.14%, versus 37.51% in A; turnover 97, allocation changes 63. It was worse in 6/11 correction windows, better in 2, unchanged in 3; GFC -23.17%, COVID -27.95%, 2022 -27.80%.
+- Decision: reject this exact replacement-gate implementation. It is not evidence against every possible trend filter, but do not imply that a filter layered over Candidate A has been tested. Candidate A and prior challengers remain unchanged.
+- Caveat: adjusted-open proxy (raw open × adjusted close / raw close), not explicit distribution cashflow accounting. Full report: research/CHALLENGER_4_ABSOLUTE_TREND_FILTER_REPORT_2026-12-08.md.
