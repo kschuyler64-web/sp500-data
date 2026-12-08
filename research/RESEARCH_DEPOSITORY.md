@@ -59,3 +59,14 @@ Separate reported results from reproduced calculations and verified input data. 
 - Portfolio overlay: prior completed month-end % above 200d <50%, exit-only, latch until Candidate A defensive, next XNYS open, 5 bps/side, $100k. Baseline $886,913.76; overlay $416,527.90. CAGR 11.58% vs 7.43%; max DD identical -17.31%; volatility 12.28% vs 10.12%; Sharpe .955 vs .760; defensive sessions 1,880 vs 3,041. Overlay reduced wealth by $470,385.86 (53.04%) with no max-DD benefit. Exclude; no threshold sweeps or reentry variants.
 - Report: research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/breadth_200d_exit_overlay.py. Workflow run 48106082874; artifact 16189120206; ZIP SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9.
 - Next theory: volatility expansion. Use predeclared 3-week weekly VIX increase >25% only if weekly VIX close >=18; diagnostics include 20-week SMA expansion and acute spike (>=30 within prior 8 weeks or >=50% above 20-week SMA). Cross-check CBOE with FRED VIXCLS.
+
+
+## 2026-12-08 Theory 3 — weekly VIX expansion exit overlay
+
+- **Status: EXCLUDED in tested form.** Candidate A unchanged.
+- CBOE VIX daily primary and FRED VIXCLS secondary matched exactly over 9,332 observations (max absolute difference 0.0); no missing CBOE VIX on 5,012 XNYS sessions 2007-01-03–2026-12-03. 34 CBOE dates after warmup not present in SPY session calendar were excluded from weekly bars.
+- Primary trigger: weekly VIX 3-week change >25% with weekly close >=18. Exit-only; latch until Candidate A defensive.
+- Event study: VIX close AUC .510, p=.455; 3-week change AUC .470, p=.644; percent above 20w SMA AUC .590, p=.136. Primary trigger before 2/14 exits vs13/124 controls, precision13.3%, recall14.3%, FPR10.5%, p=.467. Acute spike 4/14 vs20/124 controls, p=.207. No compelling signal.
+- Portfolio: control $886,913.76; overlay $429,659.47; CAGR 11.58% vs7.59%; max DD identical -17.31%; vol 12.28% vs10.27%; Sharpe .955 vs.766; 3,018 defensive sessions vs1,880. Reduced ending wealth $457,254 (51.56%) with no max-DD benefit. Exclude; no tuning.
+- Report: research/VIX_EXPANSION_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/volatility_expansion_exit_overlay.py. Successful run 48108330552; artifact 16189036801; SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
+- Next: relative-strength slope via RSP/SPY adjusted-close ratio, 20- and 60-session changes; event study only, compare with breadth descriptively. No preexisting threshold/trading rule; don't invent one.
