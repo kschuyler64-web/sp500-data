@@ -298,3 +298,14 @@
 ### QQQ special-distribution follow-up — 2026-12-08
 
 The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely duplicate is withdrawn. Multiple independent histories list both 2010-06-18 ($0.0893) and 2010-06-25 ($0.089) as distinct events; DRIPCalc reports a 2010-06-30 payment for the latter. Multiple independent histories also list 2011-12-27 ($0.049), with DRIPCalc reporting 2011-12-29 payment. These are provisionally corroborated events omitted by the current Invesco API ledger, not assumed duplicates. Keep them as separate, explicitly sourced events pending official issuer/SEC confirmation. References: Finabase QQQ dividend history; DRIPCalc QQQ distributions; StocksPriceHistory QQQ event history. No final cashflow ledger has yet been adopted.
+
+
+## 2026-12-08 — Audit accounting policy and synthetic primitive tests
+
+- Added `research/audit/EXPLICIT_CASHFLOW_ACCOUNTING_POLICY.md`. It specifies actual-price execution reconstruction from split-adjusted source OHLC, 5-bps costs on every buy/sell including initial entry, ex-date receivables based on prior-close shares, payable-date cash receipt and reinvestment at close into the current target allocation with a 5-bps purchase cost, fractional shares, and daily NAV reconciliation.
+- Important split correction: canonical source OHLC is split-adjusted. For actual as-traded XLU execution prices, multiply pre-2025-12-05 OHLC by 2; double actual XLU share count on the 2-for-1 split date. Keep split-adjusted signal series and reconstructed as-traded execution series separate.
+- The frozen signal convention remains unchanged: Candidate A's 10-month ratio lookback begins in-sample at Jan 2007; first valid signal 2007-11-30, executed 2007-12-03. Original two-year RSI warm-up is preserved; full-history RSI is diagnostic only.
+- Added `research/audit/audit_accounting_core.py` and `test_audit_accounting_core.py`. Eight synthetic primitive tests passed in GitHub Actions run `48133494584` (commit `44a9182662d2452f5e63a51a17f8545eec9c6965`). These tests validate isolated primitives, not the full daily historical engine.
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are independently corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory; treat them as distinct provisional distributions, not duplicates. Added a 83-event provisional reconciled QQQ ledger (81 Invesco API rows + 2 secondary-corroborated rows), SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Direct issuer/SEC confirmation remains open.
+- Including these two provisional events reduces the QQQ daily total-return vs Yahoo adjusted-close maximum mismatch from 19.63 bps to 14.55 bps, now on 2020-09-21 because the Invesco $0.38824 event is missing from Yahoo's action field.
+- The full explicit-cashflow daily engine and its end-to-end tests remain to be built. Do not report audited portfolio performance yet.
