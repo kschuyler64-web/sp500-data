@@ -220,12 +220,12 @@ Using official issuer distributions converted to the same split-adjusted share b
 | ETF | Mean absolute daily return difference | Maximum absolute daily return difference | Date of maximum |
 |---|---:|---:|---|
 | SPY | 0.000205 bps | 0.0736 bps | 2021-12-17 |
-| QQQ | 0.0092 bps | 19.63 bps | 2010-06-25 |
+| QQQ | 0.0035 bps | 14.55 bps | 2020-09-21 |
 | IEF | 0.0078 bps | 33.37 bps | 2026-12-01 |
 | XLU | 0.0009 bps | 0.17 bps | 2010-12-17 |
 | XLP | 0.0066 bps | 29.24 bps | 2009-12-18 |
 
-The largest daily discrepancies are consistent with the event/amount exceptions above. These are not merely cosmetic source differences: they affect the daily total-return series used to build indicators or portfolio returns. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
+The largest daily discrepancies are consistent with the event/amount exceptions above. Adding the two independently corroborated 2010-06-25 and 2011-12-27 QQQ distributions reduces QQQ's maximum adjusted-close mismatch from 19.63 bps to 14.55 bps; the remaining largest difference is the Invesco 2020-09-21 $0.38824 distribution missing from Yahoo's action field. These are not merely cosmetic source differences: they affect the daily total-return series used to build indicators or portfolio returns. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
 
 ### QQQ unresolved events
 
@@ -253,3 +253,23 @@ Corroborating references for the QQQ exception investigation:
 - `phase1b_manifest.json`
 
 The extracted price snapshot is currently retained in the 90-day Actions artifact. Permanent archival of the extracted CSV, snapshot manifest, calendar validation, and split event file is still an open task.
+
+
+### QQQ provisional distribution ledger
+
+A provisional reconciled QQQ ledger has now been created with 83 events in the portfolio window: 81 Invesco API records plus two separately labeled secondary-corroborated events:
+- 2010-06-25: $0.089 per share, payable 2010-06-30.
+- 2011-12-27: $0.049 per share, payable 2011-12-29.
+
+Both events appear independently in Yahoo Finance, Finabase, DRIPCalc, and StocksPriceHistory. They are treated as distinct distributions, not duplicates. They remain flagged as provisional because direct issuer/SEC confirmation has not yet been obtained. The ledger is `research/audit/QQQ_provisional_reconciled_distribution_ledger.csv`, SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Updated QQQ total-return diagnostic file is preserved in Phase 1B outputs. The maximum daily QQQ total-return versus Yahoo adjusted-close difference is now 14.55 bps on 2020-09-21, reflecting the $0.38824 Invesco distribution absent from Yahoo's action field.
+
+### Accounting implementation
+
+A proposed explicit-cashflow accounting policy is preserved at `research/audit/EXPLICIT_CASHFLOW_ACCOUNTING_POLICY.md`. It defines:
+- Reconstructed as-traded execution prices (the source OHLC is split-adjusted; pre-split XLU OHLC must be multiplied by 2 before the 2025-12-05 split, with actual share count doubled on split date).
+- Initial 100% SPY purchase at the 2007-01-03 open, with a 5-bps fee and first-session open-to-close return included.
+- Ex-date dividend receivable based on prior-close shares; payable-date cash receipt; reinvestment at close into the then-current target allocation with a 5-bps purchase cost.
+- Separate cash/receivable ledgers, fractional shares, gross buys/sells, and daily NAV bridge.
+- Frozen Candidate A 10-month in-sample lookback and original two-year RSI warm-up; full-history RSI is diagnostic only.
+
+Eight synthetic accounting primitive tests passed in GitHub Actions run `48133494584`. These validate isolated mechanics only; they do not constitute a full historical engine validation or portfolio backtest.
