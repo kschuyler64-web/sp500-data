@@ -199,3 +199,10 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - CSV, raw response, manifest, and probe ZIP preserved in Library /Investment_Research/.
 - Added reproducible full-ledger retrieval/normalization script research/spy_ssga_official_distribution_audit.py (commit 93df8627800ff78c364f833a4095b3bb816b7d29) and manual workflow .github/workflows/spy_ssga_official_distribution_audit.yml (commit 4ff0337053c633632a1e45921212c5edba69c708). This new workflow has not yet been dispatched; the ledger currently derives from the successful raw schema-probe artifact.
 - Required next step: compare the issuer ledger to canonical Parquet SPY dividend events and independently reconcile the 1995+ test window before explicit-cashflow backtesting.
+
+
+## Combined SPY/QQQ issuer-to-Parquet reconciliation workflow (2026-12-08)
+
+- Added research/spy_qqq_issuer_parquet_reconciliation.py (commit ec0bb4bd34a9d0c809443097ba1193cc5171d56a) and manual workflow .github/workflows/spy_qqq_issuer_parquet_reconciliation.yml (commit 9fee9013c9827e39396f147655f8111ac86c92ce).
+- Workflow reruns both issuer-ledger retrievals, downloads the canonical Parquet release via GitHub-hosted runner, extracts SPY/QQQ dividend and split action rows with DuckDB, and writes per-ticker event/date/amount comparisons plus split metadata and input hash. It does not run a portfolio backtest.
+- **Pending manual dispatch.** Run https://github.com/kschuyler64-web/sp500-data/actions/workflows/spy_qqq_issuer_parquet_reconciliation.yml and inspect the artifact before using either ledger in explicit cashflow testing. Amount differences are diagnostic only; do not auto-correct or assume split basis.
