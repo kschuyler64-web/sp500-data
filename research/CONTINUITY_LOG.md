@@ -266,3 +266,16 @@
 - Output package saved in Library at `/Investment_Research/SPY_5BPS_BENCHMARK_CORRECTION_2026-12-08/`.
 - **No strategy changes, no new theory test, and no optimization.** User's holding pattern remains in force.
 
+
+
+## 2026-12-08 — Independent audit opened: Leading Candidate A with 100% QQQ overlay
+
+- User authorized a formal audit limited to frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay. The 5-bps-per-traded-side assumption applies to every trade, including the initial purchase. Higher-cost sensitivity tests, alternate models, indicators, and parameter optimization are explicitly out of scope.
+- The combined model is the audit subject: Candidate A's monthly SPY/XLU 10-month ratio determines risk-on versus defensive; in risk-on periods, QQQ's 14-month monthly Wilder RSI must be strictly greater than SPY's to hold 100% QQQ; otherwise hold 100% SPY; defensive state remains 75% IEF / 25% XLP.
+- Opened audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`.
+- Inspected the original sizing diagnostic script and artifact: run `48073029405`, artifact `16173965560`, ZIP SHA-256 `c116d5b11ad01f18412288dd22c02b37d38bdd62709a0c602371d9ca1a303fb2`. Independently recomputed the 100% QQQ summary statistics from its saved daily-equity output; they match the report to displayed precision. This does not independently validate source prices or the old return engine.
+- Confirmed audit defects in the exploratory run: adjusted-open proxy rather than explicit position-level cashflows; no initial 5-bps SPY purchase fee; no share/cash/receivable/trade/fee ledger; turnover field labeled one-way when it contains gross buys plus sells; partial December 2026 signal label despite source prices ending December 3; and two-year RSI warm-up not compared with full-history initialization.
+- Phase 1 distribution reconciliation was performed using preserved source extracts and issuer ledgers. SPY: 79/79 event dates match, with one amount conflict on 2021-12-17 ($1.633 Yahoo vs $1.636431 SSGA). XLU: 79/79 dates match after applying a 0.5 share-basis factor to pre-2025-12-05 distributions for its 2-for-1 split; maximum remaining amount difference $0.000415. IEF: 239 issuer events vs 238 Yahoo events; Yahoo omits the 2026-12-01 $0.305785 distribution. XLP: 79/79 dates match, with a 2009-12-18 amount conflict ($0.249 Yahoo vs $0.171410 SSGA). QQQ: 81 issuer events in the portfolio period are inventoried, but QQQ Yahoo price/action and split-basis reconciliation remains pending.
+- Phase 1 files and hashes are preserved under `research/audit/`: summary CSV, event-level reconciliation CSV, and manifest.
+- Next audit stages: create one immutable five-ETF OHLC/action snapshot with source hash; finish QQQ corporate-action/distribution reconciliation; implement and synthetic-test an explicit-cashflow position ledger; verify signals with full-history RSI initialization and no partial month; then independently rerun the frozen combined model and its unchanged Candidate A control.
+- The old exploratory performance results remain historical and are not audit-passed. No model rule or allocation has been changed.
