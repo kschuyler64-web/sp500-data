@@ -309,3 +309,20 @@ The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely dupl
 - QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are independently corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory; treat them as distinct provisional distributions, not duplicates. Added a 83-event provisional reconciled QQQ ledger (81 Invesco API rows + 2 secondary-corroborated rows), SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Direct issuer/SEC confirmation remains open.
 - Including these two provisional events reduces the QQQ daily total-return vs Yahoo adjusted-close maximum mismatch from 19.63 bps to 14.55 bps, now on 2020-09-21 because the Invesco $0.38824 event is missing from Yahoo's action field.
 - The full explicit-cashflow daily engine and its end-to-end tests remain to be built. Do not report audited portfolio performance yet.
+
+
+## 2026-12-08 — Phase 2A preliminary explicit-cashflow audit completed under user-approved Rule A
+
+- User selected **Rule A**: rebalance only when the discrete allocation state changes among 100% SPY, 100% QQQ, and defensive 75% IEF / 25% XLP. Same-state month-end signals do not trigger trades; existing holdings drift naturally. No calendar rebalancing.
+- Distribution cash is settled at the close of the first XNYS session on/after payable date and reinvested at the close into the current state target with a 5-bps buy fee. This invests new cash without resetting existing holdings. Temporary cash/receivables earn zero interest.
+- Updated the portable audit engine to enforce Rule A and added a state-transition integration test. Successful GitHub Actions run: `48135891025`; artifact `16202026866`; ZIP SHA-256 `d402276dbffb5623bf041b0064655d25be545a0b6db184f5b186f8b81d1ce72e`.
+- Signal reproduction: 239 overlapping completed months; 0 base-signal mismatches; 0 QQQ RSI-lead mismatches; no partial December 2026 signal. Two-year pre-start RSI warm-up preserved. Last completed signal November 30, 2026; next-session execution December 1.
+- Preliminary results, 2007-01-03 through 2026-12-03, 5,012 sessions, $100,000 initial, 5 bps per side:
+  - Candidate A control: ending $857,791.36; CAGR 11.3956%; max DD -17.3169%; volatility 12.2568%; Sharpe 0.9462; 30 state changes; fees $10,822.22.
+  - Candidate A + 100% QQQ overlay: ending $993,160.75; CAGR 12.2182%; max DD -19.2323%; volatility 14.1697%; Sharpe 0.8883; 43 state changes; fees $19,461.81.
+  - Overlay ends $135,369.39 (15.78%) above the control, but has deeper drawdown, higher volatility, and lower Sharpe. These are preliminary audit results, not a final audited conclusion or model adoption.
+- Mechanical checks: max NAV bridge residual approximately $2e-10; zero rows over $1e-6; trade-ledger fees reconcile to summary within about $3e-11; terminal unpaid receivables $0 for both portfolios.
+- Drawdown periods: Candidate A control peak 2011-04-29 / trough 2011-08-08 / recovery 2012-08-06; QQQ overlay peak 2021-11-19 / trough 2022-10-20 / recovery 2023-12-08.
+- The final audit artifact, daily ledger, trade/event ledger, distribution-entitlement ledger, monthly signals, summary, signal check, and run manifest are archived at `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
+- Remaining work: direct issuer/SEC confirmation or formal qualification of the two secondary-corroborated QQQ distributions; independent reconstruction of performance from archived ledgers; end-to-end test of payable-date settlement when the payable date coincides with a state-transition open; final discrepancy register and audit sign-off.
+- The prior exploratory QQQ result near $1.025M is not comparable as the same methodology: it did not implement Rule A and used an adjusted-open proxy without the audited cashflow ledger. Do not substitute it for the Phase 2A result.
