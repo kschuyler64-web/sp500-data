@@ -228,3 +228,13 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - Build uses research/breadth_v21/build_sp500_breadth_v21.py with --membership-mode point-in-time; one primary source per ticker, supplemental patch/splice records merged; duplicate date/ticker and overlapping membership interval checks; SPY session calendar; split-adjusted dividend-excluded technical prices.
 - Quality: 5,012 sessions 2007-01-03–2026-12-03; active universe 498–508; minimum 50d coverage 98.80%, 200d coverage 98.41%; both metric flags pass all sessions. Volume coverage only 84.14%, so do not use historical volume breadth as a complete series without a separate validated source/coverage solution.
 - Workflow run 48106082874, artifact 16189120206, artifact ZIP SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9. Preserve exact hashes and artifact ID.
+
+
+## 2026-12-08 — VIX source reconciliation and calendar handling
+
+- CBOE official daily VIX history used as primary source; FRED VIXCLS used as independent cross-check. 9,332 overlapping observations matched exactly (maximum absolute difference 0.0; no values differed by >0.01).
+- CBOE history contains 34 observations after the 2005 indicator warmup on dates absent from the canonical SPY calendar (mostly US equity holidays). Do not treat these as SPY trading sessions or create weekly bars from them. Filter CBOE history to actual SPY Parquet dates before computing weekly VIX.
+- exchange_calendars XNYS calendar in the runner starts 2006-12-08, insufficient for the full pre-2007 weekly-indicator warmup. Use actual SPY Parquet dates for the 2005+ warmup calendar, then independently validate the 2007-2026 test window against exchange_calendars.
+- GitHub Actions gh release download hit unauthenticated GitHub API rate limit (HTTP 403). Use direct public release URL with curl -fL: https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet.
+- VIX input hashes: CBOE ed206c6bbe61fbb2fb21c634110d6da2914536db1855611ca3ffb1f08f44402a; FRED 03fa53d5fd67a71b5da09d9d00ad3168bbdb7c3cf75ca0ab7c02d1a2a96db3f4. Canonical price hash 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d.
+- Successful workflow run 48108330552; artifact 16189036801; ZIP SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
