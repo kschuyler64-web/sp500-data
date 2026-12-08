@@ -106,24 +106,23 @@ The GitHub fork is the durable version-controlled project record; the Library is
 
 Full report: research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md. Specification: research/QQQ_RSI_RESTORE_POINT_TEST_SPEC_2026-12-07.md. The engine uses the existing adjusted-open approximation, not a fully reconciled explicit distribution cashflow ledger.
 
-## 9. Current authorized research step — QQQ sizing diagnostic (2026-12-08)
+## 9. Completed challenger — QQQ RSI sizing diagnostic (2026-12-08)
 
-**Status: PREPARED / EXECUTION PENDING.** The only current experiment is a fixed sizing comparison of the completed QQQ monthly-RSI leadership challenger. Candidate A remains frozen.
+**Status: CALCULATED exploratory challenger; no adoption. Leading Candidate A remains frozen.**
 
-Prespecified variants, all using the same QQQ>SPY 14-month monthly Wilder RSI leadership state and the same unchanged Candidate A base signal:
-- Candidate A control: 100% SPY during risk-on; 75% IEF / 25% XLP defensive.
-- Existing Restore Point reproduction: 100% QQQ during risk-on QQQ leadership.
-- Sizing challenger 1: 50% QQQ / 50% SPY during risk-on QQQ leadership.
-- Sizing challenger 2: 25% QQQ / 75% SPY during risk-on QQQ leadership.
-- If QQQ does not lead, 100% SPY; if Candidate A is defensive, 75% IEF / 25% XLP.
+The diagnostic compared the unchanged Candidate A control, 100% QQQ, 50% QQQ / 50% SPY, and 25% QQQ / 75% SPY during exactly the same risk-on months when QQQ's 14-month monthly Wilder RSI was strictly above SPY's. When QQQ did not lead, the portfolio held 100% SPY; Candidate A's defensive 75% IEF / 25% XLP allocation always overrode the overlay. Completed month-end signals executed next common XNYS session open.
 
-All signals remain completed month-end, executed next common XNYS session open; $100,000 initial capital; 5 bps per traded side. No other QQQ weights are to be optimized in this experiment.
+- Successful run: [48073029405](https://github.com/kschuyler64-web/sp500-data/actions/runs/48073029405); artifact `16173965560`, name `qqq-rsi-sizing-diagnostic`, 479,083 bytes, SHA-256 `c116d5b11ad01f18412288dd22c02b37d38bdd62709a0c602371d9ca1a303fb2`.
+- Script fix commit: `6600442d56bb140f41e6b9bdfa26bfe96a858815`; current script blob SHA `3d48c10e3e737a83e15dff3f7e93d69b2c36eedc`. Initial run `48072566012` failed only during JSON serialization of tuple-keyed methodology metadata; no artifact was created. Fix stringifies the source-count keys.
+- All five output-file hashes were independently verified against the artifact manifest. Data checks passed: 5,012 common XNYS sessions, 2007-01-03–2026-12-03, for SPY, XLU, QQQ, IEF, XLP; duplicate date/ticker, null/nonpositive price, missing-session, and extra-session checks passed.
+- Candidate A control exactly reproduced established ending value $886,913.76, CAGR 11.5825%, and max DD -17.3093%. Full control stats: volatility 12.2837%, Sharpe rf=0 0.9553, turnover 60, 30 allocation changes.
+- 100% QQQ: $1,024,723.30 ending; 12.3947% CAGR; -19.0680% max DD; 14.1878% volatility; Sharpe 0.8961; turnover 86; 43 allocation changes.
+- 50% QQQ / 50% SPY: $960,378.61; 12.0293% CAGR; -17.1934% max DD; 13.0086% volatility; Sharpe 0.9399; turnover 73; 43 changes.
+- 25% QQQ / 75% SPY: $924,614.77; 11.8160% CAGR; -16.5447% max DD; 12.5833% volatility; Sharpe 0.9522; turnover 66.5; 43 changes.
+- Relative to A: 100% QQQ adds $137,809.54 (+15.54%) and +0.8122 pp CAGR, but max DD worsens 1.7587 pp, volatility +1.9041 pp, Sharpe -0.0592. 50% QQQ adds $73,464.85 (+8.28%) and +0.4468 pp CAGR; max DD is only 0.1159 pp shallower, volatility +0.7249 pp, Sharpe -0.0154. 25% QQQ adds $37,701.01 (+4.25%) and +0.2335 pp CAGR; max DD is 0.7646 pp shallower, volatility +0.2996 pp, Sharpe -0.0031.
+- 140 valid risk-on month-end observations; QQQ RSI led in 98 (70%). Defensive allocation remained unchanged, 37.51% of sessions. Both partial-size variants beat A in two of 11 reviewed correction windows, lagged in three, and were unchanged in six. They were worse in 2018 Q4 and 2022, but losses were materially less than the 100% QQQ variant.
+- Interpretation: 100% QQQ is not a risk-adjusted improvement. 50% QQQ provides more growth but essentially no max-DD improvement. 25% QQQ is the most balanced challenger in this fixed comparison: modest wealth/CAGR gain, 0.76 pp shallower max DD, modestly higher volatility, and nearly unchanged Sharpe. The advantage is small and historical only.
+- Accounting caveat: adjusted-open proxy (raw open × adjusted close / raw close), not a fully reconciled explicit distribution cashflow ledger. The final monthly signal export includes a partial December 2026 label although the dataset ends Dec 3; it creates no trade inside the tested window but should be dropped or marked incomplete in future exports.
+- Decision: no adoption, no baseline modification, and no further QQQ weight optimization on this sample. Keep 25% QQQ as the strongest challenger from this experiment and 50% as a secondary comparator. Any future promotion requires explicit user authorization and stronger validation, including explicit distribution accounting and out-of-sample or forward paper tracking.
 
-Prepared files on main:
-- `research/qqq_rsi_sizing_diagnostic.py`
-- `research/QQQ_RSI_SIZING_DIAGNOSTIC_SPEC_2026-12-08.md`
-- `.github/workflows/qqq_rsi_sizing_diagnostic.yml`
-
-Dedicated workflow is manual-dispatch only: https://github.com/kschuyler64-web/sp500-data/actions/workflows/qqq_rsi_sizing_diagnostic.yml. Defaults: 2007-01-01 to 2026-12-03, 5 bps. The broad legacy XLU research workflow no longer auto-runs on pushes to main; it remains manually dispatchable to avoid running archived research jobs on ordinary commits.
-
-Do not report results until the workflow has been manually run, its job logs and artifact inspected, output hashes recorded, and the Candidate A control reproduces the established 5-bps result. The existing adjusted-open proxy limitation remains. The exact canonical prices.parquet file is present in Library and its SHA-256 was reverified as `d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395`.
+Full report: `research/QQQ_RSI_SIZING_DIAGNOSTIC_REPORT_2026-12-08.md`.
