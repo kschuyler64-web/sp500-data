@@ -1,7 +1,7 @@
 # Independent Audit Readiness — Leading Candidate A with 100% QQQ Overlay
 
 **Audit opened:** 2026-12-08  
-**Status:** Phase 1 completed in part; audit is not yet passed  
+**Status:** Phase 2A preliminary explicit-cashflow run completed under user-approved Rule A; audit is not yet passed  
 **Subject:** Frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay  
 **Portfolio window:** 2007-01-03 through 2026-12-03  
 **Initial capital:** $100,000  
@@ -29,7 +29,9 @@ The audit subject is the combined model, not a replacement baseline.
 ### Execution and costs
 - Signals use completed month-end observations only.
 - Execute allocation changes at the next common XNYS trading-session open.
-- Apply 5 bps to each side of every transaction.
+- User-approved Rule A: rebalance only when the discrete state changes among 100% SPY, 100% QQQ, and 75% IEF / 25% XLP. If a new month-end signal selects the same state, make no trade and let holdings drift naturally.
+- Distribution cash is settled at the close of the first XNYS session on or after its payable date and reinvested into the current state's target holdings; this invests new cash but does not reset existing holdings.
+- Apply 5 bps to each side of every transaction, including initial purchase and distribution reinvestment.
 - No terminal liquidation fee is applied because the final portfolio is marked to market.
 - No higher-cost scenarios are in scope.
 
@@ -99,16 +101,16 @@ The manifest records source-file and output-file SHA-256 hashes. Existing price 
 
 | ID | Severity | Finding | Required disposition |
 |---|---|---|---|
-| A-001 | Critical | Existing backtest uses `adjusted_open = raw_open * adjusted_close / raw_close`, not an actual-price position-level execution and cashflow ledger. | Replace for audited rerun. |
-| A-002 | High | Existing engine starts with 100% SPY but charges no initial purchase cost. First daily return is set to zero. | Rebuild initial entry at first session open, charge 5 bps, and include first-session price movement. |
-| A-003 | High | The original QQQ output artifact omitted its exact five-ETF input snapshot. | Partially remediated: a single 35,199-row snapshot and source Parquet SHA-256 are now captured in workflow artifact 16199848517. Permanently archive the extracted CSV and manifest before the 90-day artifact expires. |
-| A-004 | High | Daily output contains equity and target weights but no auditable share, cash, receivable, trade, distribution, and fee ledgers. | Produce position-level daily and transaction ledgers. |
-| A-005 | High | QQQ reconciliation reveals one issuer-only event, two Yahoo-only events, and one amount conflict. | Obtain issuer evidence for the 2011-12-27 $0.049 event and resolve the 2010-06-25 apparent duplicate before finalizing the QQQ cashflow ledger. |
+| A-001 | Critical | The original exploratory backtest used an adjusted-open proxy rather than a position-level execution and cashflow ledger. | Remediated in the Phase 2A Rule A engine using reconstructed as-traded opening/closing prices and explicit share, cash, receivable, trade, and fee ledgers. |
+| A-002 | High | Original exploratory engine omitted the initial purchase fee and first-session price movement. | Remediated: initial 100% SPY purchase is executed at the 2007-01-03 open, charged 5 bps, and first-session movement is included. |
+| A-003 | High | The original QQQ output artifact omitted its exact five-ETF input snapshot. | Remediated: the 35,199-row snapshot is archived in the Library and included in the Phase 2A workflow artifact; source and extract hashes are recorded. |
+| A-004 | High | Original daily output lacked position-level ledgers. | Remediated for the preliminary run: daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, signal ledger, and run manifest have been produced and archived. |
+| A-005 | High | QQQ has two secondary-corroborated events absent from the current Invesco API, one issuer-only event versus Yahoo, and one amount conflict. | Partially resolved: 2010-06-25 $0.089 and 2011-12-27 $0.049 are included as separately sourced provisional events; 2020-09-21 $0.38824 issuer event is included. Direct issuer/SEC confirmation remains open. |
 | A-006 | Medium | SPY, QQQ, XLP, and IEF have issuer-versus-Yahoo amount or event discrepancies. | Preserve source values separately; resolve material exceptions and use issuer records where supported. |
 | A-007 | Medium | XLU issuer distribution values require a 0.5 pre-split share-basis factor for the 2025-12-05 2-for-1 split. | Apply and test the dated factor. |
 | A-008 | Medium | The reported `one_way_turnover` is actually gross buys plus sells (sum of absolute weight changes). | Relabel gross turnover and report one-way turnover as half of gross. Cost calculation itself uses gross traded notional and 5 bps per side. |
-| A-009 | Medium | Monthly signal export contains a December 31, 2026 observation despite source prices ending December 3. | Exclude or mark incomplete final month; it must never generate a signal or trade. |
-| A-010 | Medium | RSI uses a two-year pre-start warm-up without a documented comparison to full available history. | Recalculate RSI from full available history and verify all in-sample leadership decisions. |
+| A-009 | Medium | Original exploratory signal export contained a partial December 2026 observation. | Remediated in the audit signal ledger: final completed signal is November 30, 2026; no December signal is emitted. |
+| A-010 | Medium | RSI initialization needed reconciliation to the archived exploratory decisions. | Remediated for decision reproducibility: the original two-year pre-start warm-up is preserved; all 239 overlapping completed months reproduce both base and QQQ-lead decisions with zero mismatches. |
 
 ## 5. Required audited data and accounting design
 
@@ -145,19 +147,19 @@ The distribution recognition and reinvestment convention must be written down an
 ### Signal reproduction
 - Rebuild the monthly SPY/XLU ratio and 10-month comparison from the frozen specification.
 - Rebuild 14-month Wilder RSI for QQQ and SPY.
-- Use full available history for RSI initialization; retain the original Candidate A in-sample warm-up convention unless the user separately authorizes a change.
+- Preserve the original two-year pre-start RSI warm-up; full-history initialization is not substituted.
 - Export only completed month-end signals and their next-session execution dates.
 - Verify that no signal uses a partial month or data dated after its execution.
 
 ## 6. Audit sequence and acceptance gates
 
-1. **Data snapshot and XNYS calendar validation** — captured and passed for all five ETFs; issuer distribution exceptions remain open.
-2. **Explicit distribution and position-level accounting engine** — pending.
-3. **Synthetic accounting tests** — pending; these validate mechanics only.
-4. **Independent signal implementation and look-ahead checks** — pending.
-5. **Full historical rerun of this model and its unchanged Candidate A control** — pending.
-6. **Independent reconstruction of portfolio statistics from the daily ledger** — pending.
-7. **Final audit report and discrepancy register** — pending.
+1. **Data snapshot and XNYS calendar validation** — passed for all five ETFs.
+2. **Explicit distribution and position-level accounting engine** — implemented for a preliminary run; independent final sign-off remains open.
+3. **Synthetic accounting tests** — eight accounting-core primitive tests passed previously; Rule A integration test passed in the Phase 2A workflow.
+4. **Signal reproduction and partial-month/look-ahead checks** — passed: 239 overlapping completed months, zero base-signal mismatches, zero QQQ-lead mismatches, no partial December signal.
+5. **Full historical rerun of this model and unchanged Candidate A control** — completed preliminarily under Rule A.
+6. **Daily NAV and fee reconciliation** — passed mechanical checks: maximum NAV bridge residual approximately $0.0000000002; zero rows above $0.000001; trade-ledger fees reconcile to summary fees within floating-point tolerance.
+7. **Final audit report and discrepancy register** — pending resolution/qualification of remaining issuer-data exceptions and independent final review.
 
 A stage is not passed merely because a workflow succeeds. Every unresolved difference must be explained, corrected, or clearly qualified. Historical performance claims will remain exploratory until the raw-data rerun and independent reconciliation pass.
 
@@ -169,7 +171,7 @@ A stage is not passed merely because a workflow succeeds. Every unresolved diffe
 - No CNN Fear & Greed or GDELT work.
 - No change to Candidate A's signal, 75% IEF / 25% XLP defensive allocation, or QQQ RSI overlay rules.
 
-**Current conclusion:** The five-ETF price snapshot and calendar coverage are now pinned and pass the first integrity checks. Distribution exceptions remain open, and the underlying execution/accounting engine has not yet been independently rebuilt. The saved exploratory performance statistics are reproducible from the saved daily output only; no audited performance conclusion is being made.
+**Current conclusion:** The five-ETF price snapshot is pinned; the Rule A position-level engine has completed a preliminary full-period run; and signal, NAV, and fee checks pass. Distribution exceptions remain documented, so this is not yet an audit-passed performance conclusion.
 
 
 ## 8. Phase 1B — pinned five-ETF price snapshot and full-period reconciliation (2026-12-08)
@@ -289,3 +291,87 @@ References:
 - QQQ: https://www.mutualfund.com/etf/qqq/dividends ; https://finabase.io/symbol/qqq/dividends
 - IEF: https://stockanalysis.com/etf/ief/dividend/ ; https://digital.fidelity.com/prgw/digital/research/quote?symbols=IEF ; https://finabase.io/symbol/ief/dividends
 - XLP: https://etfiq.com/funds/xlp/dividends ; https://www.mutualfund.com/etf/xlp/dividends
+
+
+## 9. Phase 2A — user-approved Rule A and preliminary explicit-cashflow rerun (2026-12-08)
+
+### Rule A is now frozen
+
+The user selected **A: rebalance only when the model changes allocation states**.
+
+- The only discrete states are 100% SPY, 100% QQQ, and defensive 75% IEF / 25% XLP.
+- If the completed month-end signal selects the state already held, no trade occurs.
+- Existing holdings drift naturally within a continuing state. There is no monthly or calendar-based weight restoration.
+- At a state transition, the portfolio is moved to the new state's target allocation.
+- Distributions are credited to shares held at the prior close on the ex-date. Cash is settled at the close of the first XNYS session on/after payable date and reinvested at the close into the current state's target holdings. This invests new cash but does not reset existing positions.
+- Every buy and sell, including the initial purchase and distribution reinvestment, is charged 5 bps per traded side.
+- Temporary distribution cash and receivables earn zero interest. No cash proxy is introduced.
+- XLU is a signal input only and is never held in the portfolio.
+
+This replaces any earlier implication that the defensive sleeve should be rebalanced to exact 75/25 weights at every month-end.
+
+### Successful workflow and artifacts
+
+- GitHub Actions run: `48135891025`; conclusion: success.
+- Rule A integration test: passed.
+- Audit artifact: `16202026866`; ZIP SHA-256: `d402276dbffb5623bf041b0064655d25be545a0b6db184f5b186f8b81d1ce72e`.
+- The artifact contains the pinned five-ETF input snapshot, daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, monthly signal ledger, signal-reproduction check, summary, and run manifest.
+- Permanent Library archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
+- The audit engine and Rule A integration test are in `research/audit/audit_backtest_explicit_cashflow_portable.py` and `research/audit/test_rule_a_state_transition.py`.
+
+### Signal reproduction
+
+The audit reconstructed point-in-time monthly total-return indices from issuer distribution ledgers and preserved the original two-year pre-start RSI warm-up.
+
+- 239 overlapping completed months compared with the archived exploratory signal export.
+- Base Candidate A decisions: **0 mismatches**.
+- QQQ-versus-SPY RSI leadership decisions: **0 mismatches**.
+- Maximum absolute RSI difference: SPY 0.0009392; QQQ 0.1688423.
+- No partial December 2026 signal was emitted. The last completed signal is November 30, 2026, with next-session execution December 1, 2026.
+
+### Preliminary full-period results
+
+These are the first position-level explicit-cashflow results using Rule A, 5 bps per traded side, $100,000 initial capital, and the same 5,012-session window. They are preliminary, not an audit-passed or adopted model result.
+
+| Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
+|---|---:|---:|
+| Ending value | $857,791.36 | $993,160.75 |
+| CAGR | 11.3956% | 12.2182% |
+| Maximum drawdown | -17.3169% | -19.2323% |
+| Annualized volatility | 12.2568% | 14.1697% |
+| Sharpe, risk-free rate = 0 | 0.9462 | 0.8883 |
+| Allocation-state changes | 30 | 43 |
+| Total transaction fees | $10,822.22 | $19,461.81 |
+| Gross buys + sells | $21.64 million | $38.92 million |
+
+The QQQ overlay ends with $135,369.39 more wealth than the unchanged Candidate A control, a 15.78% difference in terminal value and approximately 0.823 percentage points of additional CAGR. It also has a deeper maximum drawdown, higher volatility, and lower Sharpe in this preliminary run.
+
+Maximum drawdown dates:
+- Candidate A control: peak April 29, 2011; trough August 8, 2011; recovered August 6, 2012.
+- QQQ overlay: peak November 19, 2021; trough October 20, 2022; recovered December 8, 2023.
+
+Average portfolio weights:
+- Candidate A control: SPY 62.38%, IEF 28.27%, XLP 9.21%.
+- QQQ overlay: SPY 21.28%, QQQ 41.15%, IEF 28.28%, XLP 9.21%.
+
+### Mechanical accounting checks
+
+- Initial 2007-01-03 SPY purchase charged $49.9750, corresponding to 5 bps of purchase notional.
+- All trades and distribution reinvestments use 5 bps per traded side.
+- Trade/event-ledger fee sums reconcile to summary fees within approximately $0.00000000003 for both portfolios.
+- Expected transaction fees equal 5 bps times gross buys plus gross sells.
+- Maximum absolute daily NAV bridge residual is approximately $0.0000000002; zero daily rows exceed $0.000001.
+- Terminal unpaid distribution receivables: $0 for both portfolios.
+- The daily portfolio ledger, trade/event ledger, and distribution-entitlement ledger are retained separately.
+
+### Interpretation and remaining limitations
+
+The new result is materially different from the earlier exploratory $1.025 million QQQ-overlay result because the preliminary audit engine uses Rule A rather than repeated monthly rebalancing, charges the initial purchase, explicitly accounts for distributions and their reinvestment, and applies a position-level NAV bridge. Do not compare the two as if they were identical methodologies.
+
+Remaining audit work:
+1. Resolve or formally qualify the two provisionally corroborated QQQ distributions (2010-06-25 $0.089 and 2011-12-27 $0.049) and retain the 2020-09-21 Invesco issuer-only event evidence.
+2. Independently reproduce the performance statistics from the archived ledgers and recheck all fee/cashflow mechanics.
+3. Complete the end-to-end distribution timing tests, including a payable date that coincides with a state-transition execution date.
+4. Complete the final audit discrepancy register and sign-off.
+
+**Disposition:** Rule A is frozen for this audit. The combined model has a successful preliminary full-period run, but the result remains provisional and does not itself authorize replacing Leading Candidate A as the active model.
