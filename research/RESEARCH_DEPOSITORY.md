@@ -37,3 +37,14 @@ Separate reported results from reproduced calculations and verified input data. 
 - Reproducible script: `research/short_term_relative_momentum_event_study.py`.
 - Event data: `research/short_term_relative_momentum_events_2026-12-08.csv`; metrics: `research/short_term_relative_momentum_metrics_2026-12-08.csv`.
 - User must decide whether to retain this theory before Theory 2 begins. See latest continuity log entry.
+
+
+## 2026-12-08 Theory 1 — short-term relative-momentum exit overlay (final initial portfolio test)
+
+- **Status: EXCLUDED in the tested form.** The initial event study suggested provisional exit-warning value, but the subsequent matched historical portfolio test showed substantial opportunity cost under the agreed no-reentry latch rule.
+- Test: negative one-month SPY/XLU adjusted-close ratio return at completed month-end exits risk-on Candidate A to 75% IEF / 25% XLP at next common XNYS open. Remain defensive until Candidate A itself signals defensive; later Candidate A risk-on signal reenters. Overlay cannot reenter.
+- Matched sample 2007-01-03–2026-12-03, 5,012 sessions, $100k start, 5 bps/traded side. Control reproduced exactly: $886,913.76. Overlay: $370,002.36; CAGR 6.79% vs 11.58%; max DD -17.12% vs -17.31%; vol 8.20% vs 12.28%; Sharpe 0.844 vs 0.955. Overlay fired 13 times, latched for 100 monthly decisions, defensive sessions 4,233 vs 1,880.
+- Decision: no strategy change; exclude this trigger/latch implementation. No parameter variants or reentry tests authorized.
+- Report: research/SHORT_TERM_RELATIVE_MOMENTUM_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/short_term_relative_momentum_exit_overlay.py. Run 48103612368; artifact 16188195515; SHA-256 30022de26c91ffe773aaf1eed9afa71f82be8cc8d12c7042aaf32fe0b8e3bb3e.
+- Full artifact and report are stored in Library under /Investment_Research/.
+- Next candidate: Theory 2, market-breadth deterioration, only after user confirms proceeding.
