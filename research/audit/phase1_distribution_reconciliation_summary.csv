@@ -1,0 +1,6 @@
+ticker,official_source,official_events_in_period,yahoo_events_in_period,matched_event_dates,issuer_only_events,yahoo_only_events,max_abs_amount_difference_usd,mean_abs_amount_difference_usd,matched_events_over_0_001,first_official_ex_date,last_official_ex_date,status
+SPY,State Street SSGA API,79,79.0,79.0,0.0,0.0,0.003430999999999962,0.00028444303797468167,1.0,2007-03-16,2026-09-18,
+XLU,State Street SSGA workbook,79,79.0,79.0,0.0,0.0,0.0004149999999999987,0.00013917721518987136,0.0,2007-03-16,2026-09-21,
+IEF,iShares/BlackRock official ledger,239,238.0,238.0,1.0,0.0,0.0005000000000000004,0.00024922689075630207,0.0,2007-02-01,2026-12-01,
+XLP,State Street SSGA workbook,79,79.0,79.0,0.0,0.0,0.07758999999999999,0.0012080379746835452,1.0,2007-03-16,2026-09-21,
+QQQ,Invesco official API,81,,,,,,,,2007-03-16,2026-09-21,OFFICIAL_LEDGER_INVENTORIED; PRICE/ACTION_RECONCILIATION_PENDING
