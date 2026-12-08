@@ -71,7 +71,7 @@ def main():
         raise RuntimeError("Null or nonpositive required price field.")
     if set(df.ticker.unique()) != set(TICKERS):
         raise RuntimeError(f"Ticker set mismatch: {sorted(df.ticker.unique())}")
-    cal = xc.get_calendar("XNYS")
+    cal = xc.get_calendar("XNYS", start=DATA_START, end=DATA_END)
     calendar_rows = []
     for ticker in TICKERS:
         x = df[df.ticker == ticker].sort_values("date")
