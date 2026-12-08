@@ -1,0 +1,38 @@
+name: Short-term relative momentum exit overlay (isolated)
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/short-term-relative-momentum-exit-overlay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy exchange-calendars
+      - name: Run matched control and exit-only overlay
+        run: |
+          python research/short_term_relative_momentum_exit_overlay.py --start 2007-01-01 --end 2026-12-03 --cost-bps 5 --out exit_overlay_output
+      - name: Upload reproducible results
+        uses: actions/upload-artifact@v4
+        with:
+          name: short-term-relative-momentum-exit-overlay-2026-12-08
+          path: |
+            exit_overlay_output/summary.csv
+            exit_overlay_output/daily_equity.csv
+            exit_overlay_output/monthly_decisions.csv
+            exit_overlay_output/event_windows.csv
+            exit_overlay_output/methodology.json
+            exit_overlay_output/output_hashes.json
+          if-no-files-found: error
