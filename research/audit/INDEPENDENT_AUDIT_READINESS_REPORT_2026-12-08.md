@@ -504,9 +504,9 @@ The first successful workflow run used a provisional QQQ ledger that included tw
 
 ### Official-only GitHub reproduction and test results
 
-The full audit workflow completed successfully on 2026-12-08:
-- Workflow run: `48138021515`.
-- Artifact: `16201888057`, ZIP SHA-256 `f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b`.
+The latest full audit workflow completed successfully on 2026-12-08:
+- Workflow run: `48139757056`.
+- Artifact: `16203302133`, ZIP SHA-256 `12f0cc3962b2d4a40070195ef3e01e19e1465812ad9892ac968562b4f052df0f`.
 - Input hashes: canonical Parquet `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`; extracted price CSV `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`; normalized official-only distribution input `08bfa62b8558937a38e822b18e68c11b87d56b97c846a9779cb17f8b87fd5c46); reference signal artifact `c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757`.
 - Eight synthetic accounting primitive tests passed.
 - Two Rule A end-to-end state-transition/payable-date integration tests passed.
@@ -531,3 +531,52 @@ A row-level audit found that an intermediate version of the trade/event ledger u
 The official-only input excludes the two secondary-only QQQ claims. This produces the authoritative preliminary overlay result of **$991,100.52**, not the earlier provisional-event result of $993,160.75. The earlier provisional-event run is retained only for provenance and is superseded.
 
 The independent reconstruction is saved in `research/audit/INDEPENDENT_RECONSTRUCTION_RULE_A_2026-12-08.md` and in the Library archive. It recalculates the summary from saved ledgers without calling the backtest engine. All 14 independent checks pass. The independent reconstruction is not a second full portfolio simulation from raw data; source-exception disposition and final audit sign-off remain open.
+
+
+## 10. Phase 3 — independent second implementation
+
+A second engine was built independently in `research/audit/independent_second_implementation.py`. It does not import or call the primary engine. It uses a separate monthly signal construction path and a bisection-based transaction-cost solver rather than the primary engine's iterative solver.
+
+The second engine independently reconstructs:
+- Monthly SPY/XLU total-return ratio signals.
+- 14-month Wilder RSI for SPY and QQQ.
+- Next-session execution dates.
+- Initial SPY purchase and 5-bps cost.
+- Allocation transitions only when the target state changes.
+- Ex-date distribution entitlement, payable-date cash, and reinvestment.
+- Position shares, daily cash, receivables, daily NAV, and event-window returns.
+
+### Independent reconciliation results
+
+| Comparison | Result |
+|---|---:|
+| Completed monthly signals compared | 239 |
+| Base-signal mismatches | 0 |
+| QQQ leadership mismatches | 0 |
+| Base-signal missingness mismatches | 0 |
+| Daily portfolio rows compared | 10,024 |
+| Maximum daily NAV difference | $0.0000000091 |
+| Trade rows compared | 1,883 |
+| Missing/extra trade keys | 0 |
+| Maximum trade-notional difference | $0.0000000087 |
+| Maximum trade-fee difference | $0.0000000000024 |
+| Distribution entitlement rows compared | 1,114 |
+| Missing/extra distribution keys | 0 |
+| Payable-date/payment-session mismatches | 0 |
+| Event-window rows compared | 22 |
+| Event-window key mismatches | 0 |
+| Maximum peak-to-trough return difference | Less than (5\times10^{-16}) |
+
+The second engine's ending values, CAGR, drawdowns, recovery dates, volatility, Sharpe ratios, state-change counts, and fees match the primary engine within floating-point tolerance. Individual share balances differ by less than (4\times10^{-11}) shares. The final GitHub Actions artifact contains both engines' ledgers and the full reconciliation JSON.
+
+This is a genuinely separate implementation and a strong internal cross-check. It is not an external third-party review, and both implementations still share the same frozen source data and written model specification.
+
+### Current audit conclusion
+
+The historical official-only results are now reproducible from pinned inputs in two separate implementations. The full automated workflow also passes the eight synthetic accounting primitive tests and two Rule A end-to-end integration tests.
+
+The remaining work is narrower:
+1. Expand synthetic edge-case coverage for multiple simultaneous distributions, split/ex-date interactions, and terminal unpaid receivables.
+2. Prepare the complete evidence package for an independent reviewer to inspect the source hierarchy, written specification, code, assumptions, and outputs.
+
+Do not describe this as a third-party audit opinion or as evidence of guaranteed future performance.
