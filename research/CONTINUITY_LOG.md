@@ -462,3 +462,19 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 
 
 - Methodology clarification: inspected `research/xlu_ratio_momentum.py` on branch `xlu-research-test`. Its signal input is filtered to `date >= start` before monthly resampling and before the 10-month ratio lookback is calculated. Therefore the timing diagnostic intentionally applies the same 2007-01-01 in-sample cutoff before daily/weekly momentum calculations; pre-2007 data is not used to warm up the signal. The preliminary 29 monthly transitions and the reported frequency comparison use this frozen-backtest convention. A separate pre-start-warmup calculation was exploratory only and is not the active diagnostic.
+
+
+## 2026-12-08 — Portfolio-level daily/weekly timing comparison completed
+
+- Completed the predeclared portfolio comparison: frozen monthly Candidate A vs daily 5-consecutive-session confirmation and weekly 2-consecutive-completed-week confirmation of the same SPY/XLU 10-calendar-month ratio condition.
+- Sample: 2007-01-03–2026-12-03, 5,012 common XNYS sessions, $100,000 start, 5 bps per traded side, next-session-open execution, adjusted-open proxy.
+- Monthly control reproduced Candidate A: ending $886,913.76; CAGR 11.5825%; max DD -17.3093%; volatility 12.2825%; Sharpe .9552; turnover 60; 30 allocation changes.
+- Daily 5-session challenger: ending $573,694.39; CAGR 9.1681%; max DD -22.6390%; volatility 12.2576%; Sharpe .7782; turnover 96; 48 changes.
+- Weekly 2-week challenger: ending $518,722.75; CAGR 8.6173%; max DD -27.2871%; volatility 12.5244%; Sharpe .7238; turnover 80; 40 changes.
+- Neither timing variant improved the portfolio. Daily ended $313,219 (35.32%) below control; weekly ended $368,191 (41.51%) below control. Both had deeper drawdowns and lower Sharpe. Both captured slightly less upside and slightly more downside than control.
+- Important data-date correction: weekly bars now retain the actual last XNYS session of each W-FRI week, not the calendar Friday label, and the incomplete final week is excluded. The frequency counts remain the same; weekly raw mean lead is 16.857 days. Corrected transition ledger preserved in Library.
+- Confirmed the in-sample warm-up convention by inspecting `research/xlu_ratio_momentum.py` on `xlu-research-test`: start-date filter is applied before signal lookback. The diagnostic and portfolio comparison follow that same 2007-01-01 cutoff; no pre-start warm-up is used.
+- Portfolio report: `research/DAILY_WEEKLY_TIMING_PORTFOLIO_COMPARISON_2026-12-08.md`; GitHub commit `a12c7951df5cb4392a07fadc27e572c9305e8062`.
+- Reproducible script: `research/daily_weekly_ratio_timing_portfolio_test.py`; commit `c50aeed9e117f91dbc3334105747926f4a29ba59`.
+- Outputs and reports saved in Library `/Investment_Research/Daily_Weekly_Timing_Diagnostic_2026-12-08/`, including portfolio summary, daily equity ledger, corrected transition ledger, and corrected frequency summary.
+- Conclusion: do not modify Candidate A. Higher-frequency observation of the same ratio condition did not improve results. No parameter optimization was performed; no model adoption or rule change authorized.
