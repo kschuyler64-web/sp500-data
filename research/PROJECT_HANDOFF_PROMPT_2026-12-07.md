@@ -229,3 +229,12 @@ Overlay ends 15.78% higher than control, but with deeper drawdown, higher volati
 - Full GitHub Actions audit workflow now pins the source Parquet hash, extracts the data, fetches the archived signal reference, runs the engine, and verifies signal decisions, no partial month, initial cost, state-transition-only trading, 22 event-window rows, and NAV bridge residuals.
 - The preliminary results are not final audit sign-off. Outstanding: successful reproduction of the latest exact run in GitHub Actions, official/SEC confirmation or explicit exception approval for the two provisional QQQ special distributions, a genuinely independent second implementation, fuller end-to-end synthetic tests, and external independent review.
 - Do not report the model as independently audited or validated for live investment use.
+
+
+### 2026-12-08 audit update — full GitHub reproduction passed
+
+- Full workflow run `48136196527` succeeded; artifact `16203205115`; ZIP SHA-256 `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`.
+- GitHub Actions independently downloaded the pinned Parquet source, verified its expected SHA-256, extracted all five ETFs, downloaded the archived original signal reference, ran the explicit-cashflow engine, and passed all acceptance checks.
+- Local and GitHub outputs match byte-for-byte for daily portfolio ledger, distribution entitlement ledger, event-window returns, monthly signal ledger, summary JSON, and trade/event ledger. The signal reproduction JSON differs only in the literal local-vs-workflow reference path; all numerical results are identical.
+- Workflow checks passed: Rule A state-transition integration, 239 completed months, zero base and QQQ-lead signal mismatches, no partial December signal, $49.975 initial fee, 30/43 transition-only allocation changes, 22 fixed event-window rows, and daily NAV bridge residual under $1e-6.
+- Remaining audit gates are now only: official/SEC confirmation or explicit exception approval for QQQ 2010-06-25 and 2011-12-27 special distributions; a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review.
