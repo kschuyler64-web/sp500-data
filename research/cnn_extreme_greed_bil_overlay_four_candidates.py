@@ -148,7 +148,10 @@ def simulate(label, base_weights, opn, close, cnn_score, overlay):
         gap=0.0
         for k in ALL_TICKERS:
             if eff[k]:
-                gap += eff[k]*(opn.loc[dt,k]/close.loc[prev,k]-1.0)
+                if k=="BIL":
+                    gap += eff[k]*((opn.loc[dt,k]+bil_distribution.loc[dt])/close.loc[prev,k]-1.0)
+                else:
+                    gap += eff[k]*(opn.loc[dt,k]/close.loc[prev,k]-1.0)
         # Intraday return uses target holdings after all signals execute at open.
         intraday=0.0
         for k in ALL_TICKERS:
@@ -187,8 +190,12 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--parquet",required=True)
     ap.add_argument("--cnn-csv",required=True)
+    ap.add_argument("--bil-csv",required=True)
+    ap.add_argument("--bil-distributions",required=True)
     ap.add_argument("--prices-sha256",default="")
     ap.add_argument("--cnn-sha256",default="")
+    ap.add_argument("--bil-sha256",default="")
+    ap.add_argument("--bil-dist-sha256",default="")
     ap.add_argument("--out",default="cnn_extreme_greed_bil_overlay_output")
     a=ap.parse_args()
     os.makedirs(a.out,exist_ok=True)
@@ -197,7 +204,7 @@ def main():
     raw=con.execute(f"""
         SELECT CAST(date AS DATE) AS date,ticker,open,close,adj_close,source
         FROM read_parquet('{a.parquet}')
-        WHERE ticker IN ('SPY','XLU','QQQ','IEF','XLP','BIL')
+        WHERE ticker IN ('SPY','XLU','QQQ','IEF','XLP')
           AND date >= DATE '2005-01-01'
           AND date <= DATE '{END.date()}'
         ORDER BY date,ticker
@@ -212,11 +219,34 @@ def main():
     if (raw[["open","close","adj_close"]] <= 0).any().any():
         raise RuntimeError("Nonpositive price")
     found=set(raw.ticker.unique())
-    if found != set(ALL_TICKERS):
-        raise RuntimeError(f"Ticker coverage mismatch: {sorted(found)}")
+    if found != set(CORE):
+        raise RuntimeError(f"Core ticker coverage mismatch: {sorted(found)}")
     raw["adj_open"]=raw["open"]*raw["adj_close"]/raw["close"]
     close=raw.pivot(index="date",columns="ticker",values="adj_close").sort_index()
     opn=raw.pivot(index="date",columns="ticker",values="adj_open").sort_index()
+
+    # BIL is not in the S&P constituent Parquet. Reuse the user's preserved
+    # daily BIL OHLC file and official SSGA distributions. All observations
+    # are post-2017 reverse split, so no historical share-basis conversion
+    # is required for this CNN-overlap sample.
+    bil=pd.read_csv(a.bil_csv)
+    bil["date"]=pd.to_datetime(bil["date"])
+    bil=bil.loc[(bil["date"]>=START)&(bil["date"]<=END)].copy()
+    if bil["date"].duplicated().any():
+        raise RuntimeError("Duplicate BIL dates")
+    dist=pd.read_csv(a.bil_distributions)
+    dist["EX-DATE"]=pd.to_datetime(dist["EX-DATE"])
+    dist["total_cash_distribution_raw"]=pd.to_numeric(dist["total_cash_distribution_raw"],errors="coerce").fillna(0.0)
+    dist_map=dist.groupby("EX-DATE")["total_cash_distribution_raw"].sum()
+    bil=bil.set_index("date").sort_index()
+    bil_dist=dist_map.reindex(bil.index).fillna(0.0)
+    bil_open=pd.to_numeric(bil["open"],errors="coerce")
+    bil_close=pd.to_numeric(bil["close"],errors="coerce")
+    if bil_open.isna().any() or bil_close.isna().any() or (bil_open<=0).any() or (bil_close<=0).any():
+        raise RuntimeError("Invalid BIL OHLC values")
+    close["BIL"]=bil_close.reindex(close.index)
+    opn["BIL"]=bil_open.reindex(opn.index)
+    bil_distribution=bil_dist.reindex(close.index).fillna(0.0)
 
     core_dates=close[CORE].dropna().index.intersection(opn[CORE].dropna().index)
     core_dates=core_dates[core_dates <= END]
@@ -224,13 +254,18 @@ def main():
     cal=xc.get_calendar("XNYS")
     expected=cal.sessions_in_range(START,END)
     expected=pd.DatetimeIndex(expected).tz_localize(None)
-    for ticker in ALL_TICKERS:
+    for ticker in CORE:
         observed=pd.DatetimeIndex(raw.loc[(raw.ticker==ticker)&
             (raw.date>=START)&(raw.date<=END),"date"].sort_values().unique())
         missing=expected.difference(observed)
         extra=observed.difference(expected)
         if len(missing) or len(extra):
             raise RuntimeError(f"{ticker} CNN-period calendar mismatch: missing={list(missing[:5])}, extra={list(extra[:5])}")
+    observed_bil=pd.DatetimeIndex(bil.index)
+    missing_bil=expected.difference(observed_bil)
+    extra_bil=observed_bil.difference(expected)
+    if len(missing_bil) or len(extra_bil):
+        raise RuntimeError(f"BIL CNN-period calendar mismatch: missing={list(missing_bil[:5])}, extra={list(extra_bil[:5])}")
     if START not in core_dates or END not in core_dates:
         raise RuntimeError("CNN overlap endpoints not present in core common calendar")
     test_dates=expected
@@ -328,6 +363,10 @@ def main():
         "transaction_cost_bps_per_traded_side":COST_BPS,
         "CNN_source_url":CNN_URL,"CNN_input_sha256":a.cnn_sha256,
         "prices_source_url":PRICE_URL,"prices_input_sha256":a.prices_sha256,
+        "BIL_daily_input":"User Library BIL_day_adj_2007-05-30_2026-12-04.csv, filtered to CNN overlap",
+        "BIL_daily_input_sha256":a.bil_sha256,
+        "BIL_official_distribution_input":"User Library BIL_official_SSGA_distribution_ledger_2007-2026.csv, filtered to 2021-2026",
+        "BIL_distribution_input_sha256":a.bil_dist_sha256,
         "CNN_raw_first_date":str(cnn.index.min().date()),"CNN_raw_last_date":str(cnn.index.max().date()),
         "CNN_first_available_score":float(cnn["Fear Greed"].iloc[0]),
         "CNN_exit_trigger":"Fear Greed score >=75 (Extreme Greed), signal observed after close, execute next XNYS session open",
@@ -336,8 +375,8 @@ def main():
         "state_logic":"One 10% BIL sleeve only; no repeated trims while active; it remains in BIL through Greed, Fear, and Extreme Fear until Neutral is observed.",
         "candidate_rules":"Unmodified monthly SPY/XLU 10-month ratio regime; QQQ RSI sizing candidates use 14-month monthly Wilder RSI leadership. Monthly candidate changes still execute next common XNYS open.",
         "execution":"Gap return uses prior-close effective holdings; base model and CNN overlay target changes execute at current-session open; intraday return uses new target weights. adjusted_open = raw_open * adjusted_close / raw_close. Costs apply to absolute portfolio-weight turnover.",
-        "accounting":"Adjusted-open proxy using canonical Parquet adjusted_close; no explicit issuer cashflow ledger. User authorized ignoring minor data inconsistencies for this exploratory test.",
-        "data_handling":"CNN observations are carried forward only from the most recent published observation to the next XNYS session; no look-ahead. No missing price observations are forward-filled.",
+        "accounting":"Core ETF returns use adjusted-open proxy from canonical Parquet. BIL uses user-preserved daily OHLC plus official SSGA cash distributions credited to prior-close BIL holders on ex-date before the open; BIL intraday return uses raw open-to-close. This is an exploratory mixed-source proxy, not a fully reconciled all-assets explicit-cashflow engine.",
+        "data_handling":"CNN observations are carried forward only from the most recent published observation to the next XNYS session; no look-ahead. No missing core/BIL price observations are forward-filled. BIL ex-date cash distributions are sourced from the official SSGA ledger.",
         "price_validation":"All six ETFs checked against the independent XNYS calendar for every session in the CNN overlap period.",
         "variants":[{"candidate":x[1],"qqq_weight_when_leading":x[0]} for x in variants],
         "caveats":["CNN series begins 2021-02-01, so this is an overlap-period test, not a 2007 full-sample result.",
@@ -353,7 +392,8 @@ def main():
         path=os.path.join(a.out,fn)
         with open(path,"rb") as f: blob=f.read()
         manifest[fn]={"bytes":len(blob),"sha256":hashlib.sha256(blob).hexdigest()}
-    manifest["inputs"]={"prices_sha256":a.prices_sha256,"cnn_sha256":a.cnn_sha256}
+    manifest["inputs"]={"prices_sha256":a.prices_sha256,"cnn_sha256":a.cnn_sha256,
+        "bil_daily_sha256":a.bil_sha256,"bil_distributions_sha256":a.bil_dist_sha256}
     with open(os.path.join(a.out,"output_hashes.json"),"w") as f:
         json.dump(manifest,f,indent=2)
     print("\nPAIRED OVERLAY COMPARISON\n",delta.to_string(index=False))
