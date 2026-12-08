@@ -181,8 +181,9 @@ def main():
     # historical calendar. exchange_calendars' bundled XNYS schedule starts in 2006,
     # which is too short for our indicator warmup; the SPY series supplies 2005+ sessions.
     spy_calendar=pd.DatetimeIndex(raw.loc[raw.ticker=="SPY","date"].sort_values())
-    non_spy=cboe_history.index.difference(spy_calendar)
-    vix=cboe_history.reindex(spy_calendar).dropna()
+    cboe_feature_history=cboe_history[cboe_history.index>=pd.Timestamp(warm)]
+    non_spy=cboe_feature_history.index.difference(spy_calendar)
+    vix=cboe_feature_history.reindex(spy_calendar).dropna()
     vix_test=vix[(vix.index>=start)&(vix.index<=end)]
     missing=expected.difference(vix_test.index)
     if len(missing): raise RuntimeError(f"CBOE VIX missing XNYS sessions: {list(missing[:5])}")
@@ -255,7 +256,7 @@ def main():
     for f in ["summary.csv","daily_equity.csv","monthly_decisions.csv","event_windows.csv","event_study_metrics.csv","event_study_events.csv","vix_weekly.csv","vix_daily_cboe.csv","vix_cboe_fred_crosscheck.csv","methodology.json"]:
         bb=Path(a.out,f).read_bytes(); out_hash[f]={"bytes":len(bb),"sha256":hashlib.sha256(bb).hexdigest()}
     Path(os.path.join(a.out,"output_hashes.json")).write_text(json.dumps(out_hash,indent=2))
-    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()),"CBOE non-XNYS rows dropped:",len(non_spy))
+    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()),"CBOE non-SPY rows dropped after warmup:",len(non_spy))
     print("Event study counts:",eventcounts); print(metrics.to_string(index=False)); print(pd.DataFrame(summaries).to_string(index=False))
     print("XNYS sessions validated:",len(expected))
     if abs(summaries[0]["ending_value_100k"]-886913.76)>2:
