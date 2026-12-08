@@ -394,3 +394,18 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Official-only results: Candidate A control $857,791.36 ending value, 11.3956% CAGR, -17.3169% max drawdown; QQQ overlay $991,100.52, 12.2065% CAGR, -19.2323% max drawdown. The overlay's ending value is 15.54% higher, but max drawdown is 1.915 percentage points deeper and Sharpe is lower.
 - Current audit manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`. The earlier provisional-input run manifest is marked superseded.
 - Remaining gates: genuinely independent second implementation; expanded end-to-end synthetic coverage; external independent review. Do not describe the work as third-party audited.
+
+
+## 11.3. Final official-only Rule A audit status (2026-12-08)
+
+The user-approved Rule A convention is frozen: rebalance only when the discrete model state changes among 100% SPY, 100% QQQ, and 75% IEF / 25% XLP. Same-state month-end signals do not trade; holdings drift. Distribution cash is settled and reinvested at payable-date close, without resetting existing holdings. All trades, including initial purchase and distribution reinvestment, cost 5 bps per side.
+
+Final workflow `48138440255`; artifact `16203620629`; ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`. Eight accounting primitive tests and two Rule A integration tests passed. Independent ledger reconstruction passed all 14 checks. A second independent full-period engine reproduced the daily portfolio paths within numerical precision, with zero state mismatches.
+
+Official-only final results: Candidate A control ends at $857,791.36 (11.3956% CAGR, -17.3169% max DD); Candidate A + 100% QQQ ends at $991,100.52 (12.2065% CAGR, -19.2323% max DD). The overlay has greater terminal wealth but deeper drawdown, higher volatility, and lower Sharpe. This is not a model adoption decision.
+
+Two secondary-only QQQ claims from 2010-06-25 and 2011-12-27 are excluded from audited signal and cashflow inputs and retained in the exception register. The 2020-09-21 Invesco issuer event is included. The final normalized QQQ input has 87 rows: 81 in the portfolio period and 6 in the RSI warm-up.
+
+An intermediate trade ledger's row-level fee allocation was malformed; the final engine fix uses the execution-date scalar and validates each trade's fee as 5 bps of its notional. The final artifact and all independent comparison files are archived at `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
+
+Remaining work is final source-exception review and audit sign-off. Do not change the model rules, introduce other strategies or indicators, or treat this audit as authorization to replace the active Candidate A baseline.
