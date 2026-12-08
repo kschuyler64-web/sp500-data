@@ -478,3 +478,5 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Reproducible script: `research/daily_weekly_ratio_timing_portfolio_test.py`; commit `c50aeed9e117f91dbc3334105747926f4a29ba59`.
 - Outputs and reports saved in Library `/Investment_Research/Daily_Weekly_Timing_Diagnostic_2026-12-08/`, including portfolio summary, daily equity ledger, corrected transition ledger, and corrected frequency summary.
 - Conclusion: do not modify Candidate A. Higher-frequency observation of the same ratio condition did not improve results. No parameter optimization was performed; no model adoption or rule change authorized.
+
+- Final reproducibility/weekly-date correction commits: diagnostic script `c947bc136106feb1fb5a33762e3df5b3a0dfc352`; diagnostic report `5391ae6bf66fcb7594cef17be2a0bec26d9299c1`. The weekly series uses actual final session dates and excludes the incomplete final week.
