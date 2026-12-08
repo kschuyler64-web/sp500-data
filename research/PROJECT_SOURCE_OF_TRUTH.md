@@ -105,3 +105,25 @@ The GitHub fork is the durable version-controlled project record; the Library is
 - Conclusion: higher growth in this sample, but not improved risk-adjusted performance or drawdown protection. Keep as a challenger; do not alter Candidate A without explicit user authorization.
 
 Full report: research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md. Specification: research/QQQ_RSI_RESTORE_POINT_TEST_SPEC_2026-12-07.md. The engine uses the existing adjusted-open approximation, not a fully reconciled explicit distribution cashflow ledger.
+
+## 9. Current authorized research step — QQQ sizing diagnostic (2026-12-08)
+
+**Status: PREPARED / EXECUTION PENDING.** The only current experiment is a fixed sizing comparison of the completed QQQ monthly-RSI leadership challenger. Candidate A remains frozen.
+
+Prespecified variants, all using the same QQQ>SPY 14-month monthly Wilder RSI leadership state and the same unchanged Candidate A base signal:
+- Candidate A control: 100% SPY during risk-on; 75% IEF / 25% XLP defensive.
+- Existing Restore Point reproduction: 100% QQQ during risk-on QQQ leadership.
+- Sizing challenger 1: 50% QQQ / 50% SPY during risk-on QQQ leadership.
+- Sizing challenger 2: 25% QQQ / 75% SPY during risk-on QQQ leadership.
+- If QQQ does not lead, 100% SPY; if Candidate A is defensive, 75% IEF / 25% XLP.
+
+All signals remain completed month-end, executed next common XNYS session open; $100,000 initial capital; 5 bps per traded side. No other QQQ weights are to be optimized in this experiment.
+
+Prepared files on main:
+- `research/qqq_rsi_sizing_diagnostic.py`
+- `research/QQQ_RSI_SIZING_DIAGNOSTIC_SPEC_2026-12-08.md`
+- `.github/workflows/qqq_rsi_sizing_diagnostic.yml`
+
+Dedicated workflow is manual-dispatch only: https://github.com/kschuyler64-web/sp500-data/actions/workflows/qqq_rsi_sizing_diagnostic.yml. Defaults: 2007-01-01 to 2026-12-03, 5 bps. The broad legacy XLU research workflow no longer auto-runs on pushes to main; it remains manually dispatchable to avoid running archived research jobs on ordinary commits.
+
+Do not report results until the workflow has been manually run, its job logs and artifact inspected, output hashes recorded, and the Candidate A control reproduces the established 5-bps result. The existing adjusted-open proxy limitation remains. The exact canonical prices.parquet file is present in Library and its SHA-256 was reverified as `d078a56d7b1c36ebe5119023adc65dbce778eabf29304529607d8be417e6b395`.
