@@ -5,7 +5,7 @@ on:
     paths:
       - ".github/workflows/candidate_a_qqq_full_audit.yml"
       - "research/audit/extract_five_etf_snapshot.py"
-      - "research/audit/audit_backtest_explicit_cashflow_run1.py"
+      - "research/audit/audit_backtest_explicit_cashflow_portable.py"
       - "research/audit/official_distributions_normalized.csv"
       - "research/audit/reference_monthly_signals_original_exploratory.csv"
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
         run: python research/audit/extract_five_etf_snapshot.py
       - name: Run position-level explicit-cashflow audit
         run: >-
-          python research/audit/audit_backtest_explicit_cashflow_run1.py
+          python research/audit/audit_backtest_explicit_cashflow_portable.py
           --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
           --distributions research/audit/official_distributions_normalized.csv
           --reference-signals research/audit/reference_monthly_signals_original_exploratory.csv
