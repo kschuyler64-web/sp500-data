@@ -58,6 +58,10 @@ jobs:
               assert abs(row["initial_fee"] - 49.9750124937) < 1e-6, row
           trades=pd.read_csv(out/"trade_and_event_ledger.csv")
           assert (trades.event == "INITIAL_PURCHASE").sum() == 2
+          assert pd.api.types.is_numeric_dtype(trades.fee), trades.dtypes
+          actual_trades=trades[trades.event.isin(["INITIAL_PURCHASE","REBALANCE","DIVIDEND_REINVESTMENT"])]
+          for strategy, group in actual_trades.groupby("strategy"):
+              assert (group.fee - 0.0005*group.notional).abs().max() < 1e-6, (strategy, group.head())
           events=pd.read_csv(out/"event_window_returns.csv")
           assert len(events) == 22
           print("Completed-month, state-transition, initial-cost, event-window, and daily NAV bridge checks passed.")
