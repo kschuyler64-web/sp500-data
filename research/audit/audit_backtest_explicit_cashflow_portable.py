@@ -134,10 +134,6 @@ def target_weights(base_risk_on, qqq_leads, overlay=True):
     if overlay and bool(qqq_leads): return {'SPY':0.0,'QQQ':1.0,'IEF':0.0,'XLP':0.0}
     return {'SPY':1.0,'QQQ':0.0,'IEF':0.0,'XLP':0.0}
 
-def same_allocation_state(current, desired, tolerance=1e-12):
-    """True when the discrete target state is unchanged; Rule A then makes no trade."""
-    return all(abs(float(current.get(t,0.0))-float(desired.get(t,0.0))) <= tolerance for t in TICKERS)
-
 def rebalance(shares,cash,open_px,weights):
     tickers=TICKERS
     cur={t:shares.get(t,0.0)*open_px[t] for t in tickers}
@@ -195,7 +191,7 @@ def run_one(prices,ledgers,sig,overlay=True):
             if ex not in session_set: raise ValueError(f'Ex-date not a trading session {t} {ex}')
             pay_sess=next((d for d in dates if d>=pay),None)
             # distribution amount on actual as-traded share basis. XLU source values are original pre/post-split units.
-            item={'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
+            item={'ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
             pay_map.setdefault(pay_sess,[])
             if pay_sess is not None: pay_map[pay_sess].append(item)
             dist_events.append({**item,'entitled_shares':None,'receivable':None,'paid_session':pay_sess})
@@ -229,12 +225,16 @@ def run_one(prices,ledgers,sig,overlay=True):
             trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'DIVIDEND_ACCRUAL','ticker':ev['ticker'],'shares_delta':0.0,'price':raw_open.loc[dt,ev['ticker']],'notional':rec,'fee':0.0,'note':f"{ent:.10f} shares x {ev['amount']:.8f}"})
         # Opening NAV of investable positions; receivables are not spendable.
         open_nav_invested=sum(shares[t]*raw_open.loc[dt,t] for t in TICKERS)+cash
-        # Rule A: act only when the discrete model state changes. If the signal
-        # repeats the state already held, do not resize positions; let weights drift.
+        # Apply scheduled signal at next common session open.
         if dt in executions:
             tw=executions[dt]
-            if not same_allocation_state(target, tw):
-                old_shares=shares.copy()
+            prior_state=allocation_state(target)
+            next_state=allocation_state(tw)
+            # Match the frozen strategy implementation: trade only when the
+            # target allocation state changes; do not monthly rebalance drifted
+            # positions when the signal remains in the same state.
+            if next_state != prior_state:
+                old_shares=shares.copy(); old_cash=cash
                 shares,cash,buys,sells,fee,pre,post=rebalance(shares,cash,raw_open.loc[dt].to_dict(),tw)
                 fees_total+=fee; rebalance_fee_today+=fee; gross_buys_total+=buys; gross_sells_total+=sells
                 allocation_state_changes += 1
@@ -243,7 +243,7 @@ def run_one(prices,ledgers,sig,overlay=True):
                 for t in TICKERS:
                     delta=shares[t]-old_shares[t]
                     if abs(delta)>1e-10:
-                        trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open.loc[dt,t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}; Rule A state transition'})
+                        trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open[t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}'})
         # Opening market values after rebalance; receivables remain separate.
         open_holdings=sum(shares[t]*raw_open.loc[dt,t] for t in TICKERS)
         open_nav=open_holdings+cash+sum(r['amount'] for r in receivables)
