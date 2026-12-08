@@ -169,3 +169,19 @@
 - Workflow: .github/workflows/volatility-expansion-exit-overlay.yml (direct release URL update commit 75e3f17285ce8d659384b900d5a1c70aace4ea1f).
 - Successful run 48108330552; artifact 16189036801; ZIP SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a; 515,991 bytes; expires 2027-03-08.
 - Next theory in approved order: relative-strength slope using RSP/SPY adjusted-close ratio; measure 20- and 60-trading-session changes. Rising = broadening equal-weight leadership; falling = narrowing/concentration; stabilizing = deterioration stopping but not yet broadening. No exact threshold/trading rule was specified; perform event study only first. Also compare descriptively with 50d/200d breadth to assess redundancy. Do not invent an automatic portfolio trigger without further authorization.
+
+
+## 2026-12-08 — Theory 4 event study: RSP/SPY relative-strength slope
+
+- Tested the previously discussed RSP adjusted-close / SPY adjusted-close ratio using 20- and 60-XNYS-session percentage changes. Rising = equal-weight leadership broadening; falling = narrowing/concentration; stabilizing = 60-session change negative while 20-session change is nonnegative.
+- For Candidate A signal month M, all features were measured at prior completed month-end M-1. No threshold/trading rule had been specified, so this was an event study only; no portfolio overlay was run.
+- Reused the same 14 exit events, 15 entry events, 124 continuing-risk-on controls, and 75 continuing-defensive controls. 20d ratio return exit AUC .537 (p=.325), entry .557 (p=.244). 60d exit AUC .516 (p=.426), entry .478 (p=.607).
+- Persistent deterioration (both 20d and 60d negative) occurred before 8/14 exits vs42/124 controls (57.1% vs33.9%; precision16.0%, recall57.1%, FPR33.9%, OR2.60, Fisher p=.0793). Persistent improvement 5/15 entries vs21/75 controls (p=.447); stabilizing 3/15 entries vs14/75 controls (p=.575).
+- Seven comparisons; none met Bonferroni .00714. AUCs near .5.
+- Breadth redundancy on 260 monthly observations: Spearman rho 20d RSP/SPY vs50d breadth .344 (p=1.19e-8); vs200d breadth .211 (p=.000629); 60d vs50d .214 (p=.000525); 60d vs200d .287 (p=.00000254). Moderate positive overlap; not independent of breadth.
+- Decision: EXCLUDE as an automatic exit/reentry signal. No portfolio overlay, no threshold optimization, no automatic rule. Candidate A unchanged.
+- Inputs: prices SHA-256 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d; membership SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa; monthly breadth sidecar SHA-256 c1d2b3d28900e350522acec0e5b7cf99aa845d072a62d790817af48ecdf6d7ed.
+- Report research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md (commit 9444b3b2c887ab41e95b186911c3f8c1362a6aab).
+- Script research/relative_strength_slope_event_study.py (commit 168e64b497c35333f18e2944f46c235bce99f75e); workflow .github/workflows/relative-strength-slope-event-study.yml (commit 71918b6ee42e7683827a2b52251d86d8b57f98f7).
+- Successful run 48109432941; artifact 16190955065; ZIP SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe; 493,839 bytes; expires 2027-03-08.
+- Next theory in the approved sequence: weekly 14-period SPY RSI persistence/rollover. Test previously discussed patterns without threshold optimization: (A) RSI >65 for 3 consecutive weeks then 2 consecutive weekly declines; (B) RSI reaches 65 then falls >=10 points from preceding 8-week high; (C) RSI >60 for 3 weeks then crosses below 50. Reentry diagnostic only: RSI crosses above 40 from below and is rising. These are exploratory patterns, not approved rules; use event study first, no portfolio overlay unless evidence is compelling and user authorizes.
