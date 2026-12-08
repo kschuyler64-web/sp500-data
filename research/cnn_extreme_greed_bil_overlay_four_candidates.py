@@ -365,6 +365,7 @@ def main():
         "overlap_sessions":len(test_dates),"initial_capital":INITIAL_CAPITAL,
         "transaction_cost_bps_per_traded_side":COST_BPS,
         "CNN_source_url":CNN_URL,"CNN_input_sha256":a.cnn_sha256,
+        "CNN_pre_2021_provenance":"Frozen third-party archive from 2011-01-03 through 2021-01-29, compiled from HackingtheMarkets and OpenStockAlert; 2021-02-01 onward is the direct CNN endpoint series.",
         "prices_source_url":PRICE_URL,"prices_input_sha256":a.prices_sha256,
         "BIL_daily_input":"Yahoo Finance BIL daily OHLC downloaded by workflow, auto_adjust=False; Yahoo OHLC is split-adjusted and dividend-excluded",
         "BIL_daily_input_sha256":a.bil_sha256,
@@ -383,7 +384,7 @@ def main():
         "price_validation":"All five core ETFs and BIL checked against the independent XNYS calendar for every session from 2011-01-03 through the test end.",
         "variants":[{"candidate":x[1],"qqq_weight_when_leading":x[0]} for x in variants],
         "caveats":["Pre-2021 Fear & Greed observations are reconstructed from third-party historical archives, not direct CNN endpoint observations; scores are used as supplied without interpolation of missing archive dates beyond carrying the last published observation to the next XNYS session.",
-                   "BIL return uses adjusted-open proxy rather than fully reconciled explicit distribution cashflows.",
+                   "Core ETF adjusted-open returns remain a proxy. BIL uses split-adjusted Yahoo OHLC plus the reconciled SSGA distribution ledger; the overall portfolio remains a mixed-source proxy rather than a fully reconciled all-assets explicit-cashflow engine.",
                    "The 10% reduction is applied pro-rata to the candidate's then-current allocation, preserving its relative holdings in the remaining 90%.",
                    "No candidate signal, allocation, or monthly decision rule is modified."]
     }
