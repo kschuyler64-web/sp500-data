@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/volatility-expansion-exit-overlay.yml"
+      - "research/volatility_expansion_exit_overlay.py"
   workflow_dispatch:
 permissions:
   contents: read
