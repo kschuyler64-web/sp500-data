@@ -5,8 +5,7 @@ on:
     branches: [main]
     paths:
       - "research/cnn_extreme_greed_bil_overlay_four_candidates.py"
-      - "data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv"
-      - "data/research_inputs/BIL_official_distributions_2021-2026.csv"
+      - "data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv"
       - ".github/workflows/cnn-extreme-greed-bil-overlay.yml"
   workflow_dispatch:
 
@@ -25,7 +24,7 @@ jobs:
       - name: Install research dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy duckdb exchange-calendars
+          pip install pandas numpy duckdb exchange-calendars yfinance
       - name: Download canonical prices snapshot
         run: |
           mkdir -p data/cnn_greed_overlay
@@ -33,23 +32,42 @@ jobs:
             "https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet" \
             -o data/cnn_greed_overlay/prices.parquet
           sha256sum data/cnn_greed_overlay/prices.parquet | tee data/cnn_greed_overlay/prices.sha256
-      - name: Download CNN Fear & Greed history
+      - name: Download full historical CNN Fear & Greed archive
         run: |
           curl -fL --retry 4 --retry-delay 3 \
-            "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/datasets/cnn_fear_greed.csv" \
+            "https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/main/fear-greed.csv" \
             -o data/cnn_greed_overlay/cnn_fear_greed.csv
           sha256sum data/cnn_greed_overlay/cnn_fear_greed.csv | tee data/cnn_greed_overlay/cnn_fear_greed.sha256
+      - name: Download BIL daily OHLC history
+        run: |
+          python - <<'PY'
+          import yfinance as yf
+          import pandas as pd
+          df = yf.download("BIL", start="2007-05-30", end="2026-12-04",
+                           auto_adjust=False, actions=False, progress=False,
+                           threads=False)
+          if df.empty:
+              raise SystemExit("Yahoo returned no BIL history")
+          if isinstance(df.columns, pd.MultiIndex):
+              df.columns = df.columns.get_level_values(0)
+          out = df[["Open", "Close"]].rename(
+              columns={"Open":"open", "Close":"close"})
+          out.index.name = "date"
+          out.to_csv("data/cnn_greed_overlay/BIL_daily_yahoo_split_adjusted.csv")
+          print("BIL rows:", len(out), "range:", out.index.min(), out.index.max())
+          PY
+          sha256sum data/cnn_greed_overlay/BIL_daily_yahoo_split_adjusted.csv | tee data/cnn_greed_overlay/bil_daily.sha256
       - name: Run four-candidate overlay backtest
         run: |
           PRICE_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/prices.sha256)
           CNN_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/cnn_fear_greed.sha256)
-          BIL_SHA=$(sha256sum data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv | cut -d' ' -f1)
-          BIL_DIST_SHA=$(sha256sum data/research_inputs/BIL_official_distributions_2021-2026.csv | cut -d' ' -f1)
+          BIL_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/bil_daily.sha256)
+          BIL_DIST_SHA=$(sha256sum data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv | cut -d' ' -f1)
           python research/cnn_extreme_greed_bil_overlay_four_candidates.py \
             --parquet data/cnn_greed_overlay/prices.parquet \
             --cnn-csv data/cnn_greed_overlay/cnn_fear_greed.csv \
-            --bil-csv data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv \
-            --bil-distributions data/research_inputs/BIL_official_distributions_2021-2026.csv \
+            --bil-csv data/cnn_greed_overlay/BIL_daily_yahoo_split_adjusted.csv \
+            --bil-distributions data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv \
             --prices-sha256 "$PRICE_SHA" \
             --cnn-sha256 "$CNN_SHA" \
             --bil-sha256 "$BIL_SHA" \
@@ -58,7 +76,7 @@ jobs:
       - name: Upload full research artifact
         uses: actions/upload-artifact@v4
         with:
-          name: cnn-extreme-greed-bil-overlay-four-candidates
+          name: cnn-extreme-greed-bil-overlay-four-candidates-2011-forward
           path: |
             output/cnn_extreme_greed_bil_overlay/
             data/cnn_greed_overlay/*.sha256
