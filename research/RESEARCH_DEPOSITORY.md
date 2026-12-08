@@ -100,3 +100,14 @@ Separate reported results from reproduced calculations and verified input data. 
 - Eight comparisons; no result meets Bonferroni .00625. Exclude; no parameter or threshold variants.
 - Report research/WEEKLY_SPY_MACD_HISTOGRAM_EVENT_STUDY_2026-12-08.md. Script research/weekly_macd_histogram_event_study.py. Run 48110827617; artifact 16191420223; SHA-256 512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9.
 - The currently pre-agreed six-theory sequence is complete. Wait for user direction before adding more theories.
+
+
+
+## 2026-12-08 — CNN Extreme Greed 10% BIL overlay test
+
+- Report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026-12-08.md.
+- Script: research/cnn_extreme_greed_bil_overlay_four_candidates.py.
+- Workflow: .github/workflows/cnn-extreme-greed-bil-overlay.yml.
+- Inputs: CNN Fear & Greed daily CSV; canonical SPY/XLU/QQQ/IEF/XLP Parquet; preserved BIL daily OHLC slice and official SSGA distribution slice in data/research_inputs/.
+- Run 48116845176; artifact 16193343180; ZIP SHA-256 5f946977f841e4f10d0dccb7280fb6ca49b9588a0f56090f934a072fbc83f3fa.
+- Status: completed; overlay excluded. Details and hashes in the report and DATA_WORKAROUND_REGISTER.md.
