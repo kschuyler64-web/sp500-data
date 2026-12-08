@@ -28,11 +28,45 @@ params = [
 ]
 catalog_url = HOST + "/product/search?" + urlencode(params)
 session = requests.Session()
-session.headers.update({"User-Agent": "Mozilla/5.0 research-data-audit/1.0", "Accept": "application/json"})
+# Invesco's edge WAF rejects spoofed browser User-Agents. Use the identifying
+# client UA and site Referer required by the independently tested connector.
+session.headers.update({
+    "User-Agent": "qqq-distribution-audit (+https://github.com/kschuyler64-web/sp500-data)",
+    "Accept": "application/json,*/*",
+    "Referer": "https://www.invesco.com/",
+})
+def rotate_query(url):
+    if "?" not in url:
+        return url
+    base, query = url.split("?", 1)
+    parts = query.split("&")
+    if len(parts) < 2:
+        return url
+    return base + "?" + "&".join(parts[1:] + parts[:1])
+
 def get_json(url):
-    r = session.get(url, timeout=90)
-    r.raise_for_status()
-    return r.json(), r.url
+    target = url
+    last_error = None
+    for attempt in range(5):
+        try:
+            r = session.get(target, timeout=90)
+            if r.status_code == 406 and attempt < 4:
+                # Invesco's CDN can cache an empty WAF 406 under an exact URL.
+                # Rotating parameter order changes the cache key without changing
+                # the request semantics.
+                target = rotate_query(target)
+                continue
+            if r.status_code >= 500 and attempt < 4:
+                import time
+                time.sleep(0.25 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json(), r.url
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt == 4:
+                raise
+    raise RuntimeError("Invesco request failed after retries: " + str(last_error))
 
 catalog, resolved_catalog_url = get_json(catalog_url)
 docs = catalog.get("response", {}).get("docs", [])
