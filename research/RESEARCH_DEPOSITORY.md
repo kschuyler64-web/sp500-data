@@ -70,3 +70,13 @@ Separate reported results from reproduced calculations and verified input data. 
 - Portfolio: control $886,913.76; overlay $429,659.47; CAGR 11.58% vs7.59%; max DD identical -17.31%; vol 12.28% vs10.27%; Sharpe .955 vs.766; 3,018 defensive sessions vs1,880. Reduced ending wealth $457,254 (51.56%) with no max-DD benefit. Exclude; no tuning.
 - Report: research/VIX_EXPANSION_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/volatility_expansion_exit_overlay.py. Successful run 48108330552; artifact 16189036801; SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
 - Next: relative-strength slope via RSP/SPY adjusted-close ratio, 20- and 60-session changes; event study only, compare with breadth descriptively. No preexisting threshold/trading rule; don't invent one.
+
+
+## 2026-12-08 Theory 4 — RSP/SPY relative-strength slope event study
+
+- **Status: EXCLUDED as an automatic exit/reentry signal.** Candidate A unchanged; no portfolio overlay run.
+- Definition: RSP adjusted-close / SPY adjusted-close ratio; 20- and 60-XNYS-session percentage changes; features at prior completed month-end before each Candidate A transition.
+- 14 exits/124 controls, 15 entries/75 controls. 20d exit AUC .537 p=.325; 60d exit AUC .516 p=.426. Persistent deterioration 8/14 exits vs42/124 controls (precision16%, recall57%, FPR34%, Fisher p=.0793). Persistent improvement and stabilization were weak. Seven comparisons; none meet Bonferroni .00714.
+- Moderate overlap with breadth: 20d ratio vs50d breadth rho .344; 60d vs200d rho .287. Not clearly independent.
+- Report: research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md. Script: research/relative_strength_slope_event_study.py. Run 48109432941; artifact 16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
+- Next: weekly SPY 14-period RSI persistence/rollover. Previously discussed exploratory patterns: >65 for 3 weeks then 2 consecutive declines; reaches65 then falls >=10 points from preceding 8-week high; >60 for 3 weeks then crosses below50. Reentry diagnostic: crosses above40 from below and rising. Event study first; no threshold mining.
