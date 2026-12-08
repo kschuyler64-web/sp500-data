@@ -156,3 +156,11 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - The two-year pre-start data window is used only to initialize the 14-month Wilder RSI. Do not use that pre-start window to initialize the frozen Candidate A SPY/XLU 10-month signal; its in-sample warm-up begins at portfolio start, with first valid signal month-end 2007-11-30.
 - The challenger shares the Candidate A adjusted-open proxy limitation: adjusted_open = raw_open * adjusted_close / raw_close. It is not a fully reconciled explicit distribution cashflow ledger. Keep this caveat attached to reported results.
 - Corrected paired outputs are included in artifact 16108861549; QQQ RSI Restore Point report in research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md.
+
+
+## QQQ issuer distribution retrieval workaround (2026-12-08)
+
+- Invesco's official product page exposes a distribution table with ex-date, record date, pay date, $/share, and distribution character. The page has a "View since inception" control; browser-rendered text showed recent rows but not the complete dynamic history.
+- A public open-source connector documents Invesco's keyless JSON API host `https://dng-api.invesco.com`: `/product/search` resolves ticker to CUSIP; the per-fund endpoint is `/cache/v1/accounts/en_US/shareclasses/{CUSIP}/distribution?idType=cusip&productType=ETF&loadType=initial`. Its parser identifies `distributions[]` with `exDate`, `recordDate`, `payDate`, `distributionAmountPerUnit`, `ordinaryIncomeDistribution`, `shortTermCapitalGainsDistribution`, `longTermCapitalGainsDistribution`, and `returnOfCapitalDistribution` fields. This is a documented third-party connector implementation of Invesco's public API, not an issuer API specification.
+- Added a no-secret GitHub Actions extraction workflow and script to capture the raw JSON, normalized per-share CSV, date/duplicate/null checks, and hashes. The workflow is manual-dispatch only and remains unrun. Do not treat the source as verified until the artifact is retrieved and checked against Invesco's published page and an independent history.
+- Files: `research/qqq_invesco_distribution_audit.py`; `.github/workflows/qqq_invesco_distribution_audit.yml`. Commits `85f0ad756179bc2663c184a140b019850dd016b6` and `29c8c85fb182b924e701fc2bfbc0a4af83d192db`.
