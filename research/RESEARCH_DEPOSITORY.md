@@ -90,3 +90,13 @@ Separate reported results from reproduced calculations and verified input data. 
 - Eight comparisons; no result meets Bonferroni .00625. Exclude; no threshold tuning. Older daily RSI+A/D arm not part of this test.
 - Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md. Script research/weekly_rsi_persistence_rollover_event_study.py. Run 48110235642; artifact 16188533702; SHA-256 565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
 - Next: weekly SPY MACD histogram zero-cross study; use actual last SPY session of week; histogram = MACD line minus signal line; bearish cross >=0 to <0, bullish <=0 to >0. 12,26,9 was a prior backtester default, not a user-approved rule; label clearly.
+
+
+## 2026-12-08 Theory 6 — weekly SPY MACD histogram event study
+
+- **Status: EXCLUDED as an automatic exit/reentry signal.** Candidate A unchanged; no portfolio overlay.
+- Weekly SPY adjusted close; EMA12-EMA26 MACD line, EMA9 signal line, histogram line-signal. 12,26,9 is prior backtester default/reference, not explicit user-approved rule. Weekly bars use actual last SPY session of week; features at prior completed month-end M-1.
+- Same 14 exits/124 controls, 15 entries/75 controls. Histogram level exit AUC .584 p=.154; histogram 2-week change exit AUC .468 p=.655. Bearish zero-cross before 0/14 exits vs5/124 controls; bullish zero-cross before 1/15 entries vs2/75 controls. Histogram below zero 8/14 exits vs51/124 controls, but FPR41.1%, p=.194.
+- Eight comparisons; no result meets Bonferroni .00625. Exclude; no parameter or threshold variants.
+- Report research/WEEKLY_SPY_MACD_HISTOGRAM_EVENT_STUDY_2026-12-08.md. Script research/weekly_macd_histogram_event_study.py. Run 48110827617; artifact 16191420223; SHA-256 512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9.
+- The currently pre-agreed six-theory sequence is complete. Wait for user direction before adding more theories.
