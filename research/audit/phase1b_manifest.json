@@ -244,15 +244,17 @@
     "sha256_repository_at_official_only_run": "08bfa62b8558937a38e822b18e68c11b87d56b97c846a9779cb17f8b87fd5c46",
     "bytes_repository_at_official_only_run": 91306,
     "sha256_library_working_copy": "54622ce63f11e8b38a84aa4cb491471bf911d48282493564e49d08444fa16fca",
-    "note": "Official-only normalized input. The local Library working copy has different formatting/line endings; the GitHub Actions run manifest is authoritative for the exact repository input hash."
+    "note": "Official-only normalized input. The local Library working copy has different formatting/line endings; the GitHub Actions run manifest is authoritative for the exact repository input hash.",
+    "qqq_rows": 87
   },
   "qqq_distribution_source_of_truth": {
     "path": "research/audit/QQQ_official_distribution_ledger.csv",
     "rows_total": 89,
     "rows_in_portfolio_window": 81,
-    "rows_in_two_year_RSI_warmup": 8,
+    "rows_in_two_year_RSI_warmup": 6,
     "sha256": "50b1b322981d7846eb544a707eff817e38f2152731dce1d21de083bce4210ed3",
-    "note": "Invesco issuer API records only; no secondary-only events included."
+    "note": "Invesco issuer API records only; no secondary-only events included.",
+    "rows_before_rsi_warmup": 2
   },
   "qqq_secondary_unverified_exceptions": {
     "path": "research/audit/QQQ_secondary_unverified_distribution_exceptions.csv",
