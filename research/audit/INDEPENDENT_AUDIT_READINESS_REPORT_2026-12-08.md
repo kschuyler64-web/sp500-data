@@ -219,7 +219,7 @@ Using official issuer distributions converted to the same split-adjusted share b
 
 | ETF | Mean absolute daily return difference | Maximum absolute daily return difference | Date of maximum |
 |---|---:|---:|---|
-| SPY | 0.0000021 bps | 0.0736 bps | 2021-12-17 |
+| SPY | 0.000205 bps | 0.0736 bps | 2021-12-17 |
 | QQQ | 0.0092 bps | 19.63 bps | 2010-06-25 |
 | IEF | 0.0078 bps | 33.37 bps | 2026-12-01 |
 | XLU | 0.0009 bps | 0.17 bps | 2010-12-17 |
