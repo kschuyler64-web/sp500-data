@@ -1,0 +1,614 @@
+ticker,ex_date,payable_date,amount_as_traded,share_basis_factor_to_split_adjusted,amount_split_adjusted,evidence_status,source,audit_note
+IEF,2005-02-01,2005-02-07,0.26127100,1.00000000,0.26127100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-03-01,2005-03-07,0.23085300,1.00000000,0.23085300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-04-01,2005-04-07,0.27911900,1.00000000,0.27911900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-05-02,2005-05-06,0.26747800,1.00000000,0.26747800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-06-01,2005-06-07,0.26356600,1.00000000,0.26356600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-07-01,2005-07-08,0.26351100,1.00000000,0.26351100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-08-01,2005-08-05,0.27057400,1.00000000,0.27057400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-09-01,2005-09-08,0.27439300,1.00000000,0.27439300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-10-03,2005-10-07,0.27718800,1.00000000,0.27718800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-11-01,2005-11-07,0.28771600,1.00000000,0.28771600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-12-01,2005-12-07,0.28348000,1.00000000,0.28348000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2005-12-28,2006-01-06,0.29187200,1.00000000,0.29187200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-02-01,2006-02-07,0.26352000,1.00000000,0.26352000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-03-01,2006-03-07,0.26707300,1.00000000,0.26707300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-04-03,2006-04-07,0.26025800,1.00000000,0.26025800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-05-01,2006-05-05,0.29398800,1.00000000,0.29398800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-06-01,2006-06-07,0.29428800,1.00000000,0.29428800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-07-03,2006-07-10,0.31217300,1.00000000,0.31217300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-08-01,2006-08-07,0.31934400,1.00000000,0.31934400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-09-01,2006-09-08,0.31158500,1.00000000,0.31158500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-10-02,2006-10-06,0.31566600,1.00000000,0.31566600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-11-01,2006-11-07,0.30835400,1.00000000,0.30835400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-12-01,2006-12-07,0.30414200,1.00000000,0.30414200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2006-12-27,2007-01-05,0.23929700,1.00000000,0.23929700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-02-01,2007-02-07,0.31109100,1.00000000,0.31109100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-03-01,2007-03-07,0.27474600,1.00000000,0.27474600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-04-02,2007-04-09,0.32191900,1.00000000,0.32191900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-05-01,2007-05-07,0.31445100,1.00000000,0.31445100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-06-01,2007-06-07,0.32922600,1.00000000,0.32922600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-07-02,2007-07-09,0.31332100,1.00000000,0.31332100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-08-01,2007-08-07,0.32209800,1.00000000,0.32209800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-09-04,2007-09-10,0.33360200,1.00000000,0.33360200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-10-01,2007-10-05,0.31013000,1.00000000,0.31013000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-11-01,2007-11-07,0.29653400,1.00000000,0.29653400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-12-03,2007-12-07,0.29534600,1.00000000,0.29534600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2007-12-27,2008-01-03,0.31316900,1.00000000,0.31316900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-02-01,2008-02-07,0.28064300,1.00000000,0.28064300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-03-03,2008-03-07,0.28006300,1.00000000,0.28006300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-04-01,2008-04-07,0.31087200,1.00000000,0.31087200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-05-01,2008-05-07,0.27999700,1.00000000,0.27999700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-06-02,2008-06-06,0.30716700,1.00000000,0.30716700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-07-01,2008-07-08,0.29182700,1.00000000,0.29182700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-08-01,2008-08-07,0.30437100,1.00000000,0.30437100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-09-02,2008-09-08,0.29540400,1.00000000,0.29540400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-10-01,2008-10-07,0.30500000,1.00000000,0.30500000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-11-03,2008-11-07,0.32000000,1.00000000,0.32000000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-12-01,2008-12-05,0.31250000,1.00000000,0.31250000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2008-12-29,2009-01-02,0.36900800,1.00000000,0.36900800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-02-02,2009-02-06,0.26625000,1.00000000,0.26625000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-03-02,2009-03-06,0.24750000,1.00000000,0.24750000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-04-01,2009-04-07,0.27624400,1.00000000,0.27624400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-05-01,2009-05-07,0.28034000,1.00000000,0.28034000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-06-01,2009-06-05,0.27219000,1.00000000,0.27219000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-07-01,2009-07-08,0.25158600,1.00000000,0.25158600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-08-03,2009-08-07,0.26387700,1.00000000,0.26387700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-09-01,2009-09-08,0.25749800,1.00000000,0.25749800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-10-01,2009-10-07,0.25336700,1.00000000,0.25336700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-11-02,2009-11-06,0.76990900,1.00000000,0.76990900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-12-01,2009-12-07,0.20784000,1.00000000,0.20784000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2009-12-29,2010-01-05,0.16422900,1.00000000,0.16422900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-02-01,2010-02-05,0.29950000,1.00000000,0.29950000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-03-01,2010-03-05,0.24354000,1.00000000,0.24354000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-04-01,2010-04-08,0.25495100,1.00000000,0.25495100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-05-03,2010-05-07,0.27331700,1.00000000,0.27331700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-06-01,2010-06-07,0.25984200,1.00000000,0.25984200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-07-01,2010-07-08,0.24823000,1.00000000,0.24823000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-08-02,2010-08-06,0.25328500,1.00000000,0.25328500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-09-01,2010-09-08,0.24717900,1.00000000,0.24717900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-10-01,2010-10-07,0.23335400,1.00000000,0.23335400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-11-01,2010-11-05,0.23465300,1.00000000,0.23465300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-12-01,2010-12-07,0.23939200,1.00000000,0.23939200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2010-12-28,2011-01-04,0.24837600,1.00000000,0.24837600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-02-01,2011-02-07,0.23535300,1.00000000,0.23535300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-03-01,2011-03-07,0.21646900,1.00000000,0.21646900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-04-01,2011-04-07,0.24825300,1.00000000,0.24825300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-05-02,2011-05-06,0.24140000,1.00000000,0.24140000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-06-01,2011-06-07,0.24443700,1.00000000,0.24443700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-07-01,2011-07-08,0.23064000,1.00000000,0.23064000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-08-01,2011-08-05,0.23818600,1.00000000,0.23818600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-09-01,2011-09-08,0.22907300,1.00000000,0.22907300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-10-03,2011-10-07,0.21138800,1.00000000,0.21138800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-11-01,2011-11-07,0.20929100,1.00000000,0.20929100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-12-01,2011-12-07,0.20025500,1.00000000,0.20025500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2011-12-27,2012-01-04,0.18930300,1.00000000,0.18930300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-02-01,2012-02-07,0.19082000,1.00000000,0.19082000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-03-01,2012-03-07,0.16960400,1.00000000,0.16960400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-04-02,2012-04-09,0.17731700,1.00000000,0.17731700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-05-01,2012-05-07,0.16825300,1.00000000,0.16825300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-06-01,2012-06-07,0.17072900,1.00000000,0.17072900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-07-02,2012-07-09,0.16012100,1.00000000,0.16012100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-08-01,2012-08-07,0.16220800,1.00000000,0.16220800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-09-04,2012-09-10,0.15078200,1.00000000,0.15078200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-10-01,2012-10-05,0.14127900,1.00000000,0.14127900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-11-01,2012-11-07,0.14527800,1.00000000,0.14527800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-12-03,2012-12-07,0.13679200,1.00000000,0.13679200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2012-12-26,2013-01-02,0.15058900,1.00000000,0.15058900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-02-01,2013-02-07,0.14007300,1.00000000,0.14007300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-03-01,2013-03-07,0.12674900,1.00000000,0.12674900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-04-01,2013-04-05,0.14461200,1.00000000,0.14461200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-05-01,2013-05-07,0.13493300,1.00000000,0.13493300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-06-03,2013-06-07,0.14156200,1.00000000,0.14156200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-07-01,2013-07-08,0.13928000,1.00000000,0.13928000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-08-01,2013-08-07,0.14074700,1.00000000,0.14074700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-09-03,2013-09-09,0.15088000,1.00000000,0.15088000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-10-01,2013-10-07,0.15332800,1.00000000,0.15332800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-11-01,2013-11-07,0.16145900,1.00000000,0.16145900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-12-02,2013-12-06,0.16407700,1.00000000,0.16407700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2013-12-26,2014-01-02,0.16380300,1.00000000,0.16380300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-02-03,2014-02-07,0.17524900,1.00000000,0.17524900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-03-03,2014-03-07,0.16579600,1.00000000,0.16579600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-04-01,2014-04-07,0.18960700,1.00000000,0.18960700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-05-01,2014-05-07,0.19407800,1.00000000,0.19407800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-06-02,2014-06-06,0.17542500,1.00000000,0.17542500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-07-01,2014-07-08,0.19213600,1.00000000,0.19213600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-08-01,2014-08-07,0.19557300,1.00000000,0.19557300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-09-02,2014-09-08,0.18095100,1.00000000,0.18095100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-10-01,2014-10-07,0.18893100,1.00000000,0.18893100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-11-03,2014-11-07,0.18052000,1.00000000,0.18052000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-12-01,2014-12-05,0.17998300,1.00000000,0.17998300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2014-12-24,2014-12-31,0.15554400,1.00000000,0.15554400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-02-02,2015-02-06,0.18193300,1.00000000,0.18193300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-03-02,2015-03-06,0.17006400,1.00000000,0.17006400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-04-01,2015-04-08,0.17482700,1.00000000,0.17482700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-05-01,2015-05-07,0.16323500,1.00000000,0.16323500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-06-01,2015-06-05,0.16908800,1.00000000,0.16908800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-07-01,2015-07-08,0.16246600,1.00000000,0.16246600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-08-03,2015-08-07,0.16420900,1.00000000,0.16420900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-09-01,2015-09-08,0.16710500,1.00000000,0.16710500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-10-01,2015-10-07,0.16430000,1.00000000,0.16430000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-11-02,2015-11-06,0.16300800,1.00000000,0.16300800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-12-01,2015-12-07,0.16502000,1.00000000,0.16502000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2015-12-24,2015-12-31,0.16357400,1.00000000,0.16357400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-02-01,2016-02-05,0.15916600,1.00000000,0.15916600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-03-01,2016-03-07,0.15736800,1.00000000,0.15736800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-04-01,2016-04-07,0.16833600,1.00000000,0.16833600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-05-02,2016-05-06,0.16117000,1.00000000,0.16117000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-06-01,2016-06-07,0.16344300,1.00000000,0.16344300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-07-01,2016-07-08,0.15750900,1.00000000,0.15750900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-08-01,2016-08-05,0.15831300,1.00000000,0.15831300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-09-01,2016-09-08,0.15545200,1.00000000,0.15545200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-10-03,2016-10-07,0.14990500,1.00000000,0.14990500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-11-01,2016-11-07,0.15370900,1.00000000,0.15370900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-12-01,2016-12-07,0.14940800,1.00000000,0.14940800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2016-12-22,2016-12-29,0.16472500,1.00000000,0.16472500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-02-01,2017-02-07,0.15928200,1.00000000,0.15928200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-03-01,2017-03-07,0.14483400,1.00000000,0.14483400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-04-03,2017-04-07,0.15869600,1.00000000,0.15869600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-05-01,2017-05-05,0.16028900,1.00000000,0.16028900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-06-01,2017-06-07,0.16364500,1.00000000,0.16364500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-07-03,2017-07-10,0.15928200,1.00000000,0.15928200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-08-01,2017-08-07,0.16525600,1.00000000,0.16525600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-09-01,2017-09-08,0.16245500,1.00000000,0.16245500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-10-02,2017-10-06,0.15885200,1.00000000,0.15885200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-11-01,2017-11-07,0.16430500,1.00000000,0.16430500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-12-01,2017-12-07,0.15969100,1.00000000,0.15969100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2017-12-21,2017-12-28,0.16414100,1.00000000,0.16414100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-02-01,2018-02-07,0.16774100,1.00000000,0.16774100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-03-01,2018-03-07,0.15931800,1.00000000,0.15931800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-04-02,2018-04-06,0.17503500,1.00000000,0.17503500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-05-01,2018-05-07,0.19118100,1.00000000,0.19118100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-06-01,2018-06-07,0.20230000,1.00000000,0.20230000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-07-02,2018-07-09,0.18965800,1.00000000,0.18965800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-08-01,2018-08-07,0.19990500,1.00000000,0.19990500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-09-04,2018-09-10,0.20572800,1.00000000,0.20572800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-10-01,2018-10-05,0.20422700,1.00000000,0.20422700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-11-01,2018-11-07,0.21613600,1.00000000,0.21613600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-12-03,2018-12-07,0.21230900,1.00000000,0.21230900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2018-12-18,2018-12-24,0.21260200,1.00000000,0.21260200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-02-01,2019-02-07,0.22008300,1.00000000,0.22008300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-03-01,2019-03-07,0.19905300,1.00000000,0.19905300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-04-01,2019-04-05,0.21785400,1.00000000,0.21785400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-05-01,2019-05-07,0.21151200,1.00000000,0.21151200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-06-03,2019-06-07,0.21251700,1.00000000,0.21251700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-07-01,2019-07-08,0.19228800,1.00000000,0.19228800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-08-01,2019-08-07,0.19354200,1.00000000,0.19354200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-09-03,2019-09-09,0.19027300,1.00000000,0.19027300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-10-01,2019-10-07,0.17072700,1.00000000,0.17072700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-11-01,2019-11-07,0.16807100,1.00000000,0.16807100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-12-02,2019-12-06,0.16015700,1.00000000,0.16015700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2019-12-19,2019-12-26,0.15640600,1.00000000,0.15640600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-02-03,2020-02-07,0.15329200,1.00000000,0.15329200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-03-02,2020-03-06,0.14028900,1.00000000,0.14028900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-04-01,2020-04-07,0.14401600,1.00000000,0.14401600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-05-01,2020-05-07,0.12798300,1.00000000,0.12798300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-06-01,2020-06-05,0.12221900,1.00000000,0.12221900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-07-01,2020-07-08,0.11005200,1.00000000,0.11005200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-08-03,2020-08-07,0.09987600,1.00000000,0.09987600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-09-01,2020-09-08,0.08800800,1.00000000,0.08800800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-10-01,2020-10-07,0.07925600,1.00000000,0.07925600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-11-02,2020-11-06,0.07594300,1.00000000,0.07594300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-12-01,2020-12-07,0.07975100,1.00000000,0.07975100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2020-12-17,2020-12-23,0.07253500,1.00000000,0.07253500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-02-01,2021-02-05,0.07755300,1.00000000,0.07755300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-03-01,2021-03-05,0.06987100,1.00000000,0.06987100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-04-01,2021-04-08,0.06971200,1.00000000,0.06971200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-05-03,2021-05-07,0.07447100,1.00000000,0.07447100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-06-01,2021-06-07,0.07861500,1.00000000,0.07861500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-07-01,2021-07-08,0.07673200,1.00000000,0.07673200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-08-02,2021-08-06,0.07611900,1.00000000,0.07611900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-09-01,2021-09-08,0.08041100,1.00000000,0.08041100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-10-01,2021-10-07,0.08019800,1.00000000,0.08019800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-11-01,2021-11-05,0.08143600,1.00000000,0.08143600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-12-01,2021-12-07,0.08770500,1.00000000,0.08770500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2021-12-16,2021-12-22,0.10585700,1.00000000,0.10585700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-02-01,2022-02-07,0.10812600,1.00000000,0.10812600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-03-01,2022-03-07,0.10099900,1.00000000,0.10099900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-04-01,2022-04-07,0.12144200,1.00000000,0.12144200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-05-02,2022-05-06,0.12511400,1.00000000,0.12511400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-06-01,2022-06-07,0.12926400,1.00000000,0.12926400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-07-01,2022-07-08,0.15536800,1.00000000,0.15536800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-08-01,2022-08-05,0.18405100,1.00000000,0.18405100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-09-01,2022-09-08,0.17902600,1.00000000,0.17902600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-10-03,2022-10-07,0.18656600,1.00000000,0.18656600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-11-01,2022-11-07,0.20277500,1.00000000,0.20277500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-12-01,2022-12-07,0.19402800,1.00000000,0.19402800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2022-12-15,2022-12-21,0.19181700,1.00000000,0.19181700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-02-01,2023-02-07,0.21217800,1.00000000,0.21217800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-03-01,2023-03-07,0.19620700,1.00000000,0.19620700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-04-03,2023-04-07,0.19598300,1.00000000,0.19598300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-05-01,2023-05-05,0.23858900,1.00000000,0.23858900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-06-01,2023-06-07,0.23159500,1.00000000,0.23159500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-07-03,2023-07-10,0.23185400,1.00000000,0.23185400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-08-01,2023-08-07,0.24154000,1.00000000,0.24154000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-09-01,2023-09-08,0.24175200,1.00000000,0.24175200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-10-02,2023-10-06,0.23892200,1.00000000,0.23892200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-11-01,2023-11-07,0.24877600,1.00000000,0.24877600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-12-01,2023-12-07,0.24894800,1.00000000,0.24894800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2023-12-14,2023-12-20,0.28160600,1.00000000,0.28160600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-02-01,2024-02-07,0.23588300,1.00000000,0.23588300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-03-01,2024-03-07,0.24925400,1.00000000,0.24925400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-04-01,2024-04-05,0.27584400,1.00000000,0.27584400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-05-01,2024-05-07,0.27086000,1.00000000,0.27086000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-06-03,2024-06-07,0.27643500,1.00000000,0.27643500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-07-01,2024-07-05,0.28507800,1.00000000,0.28507800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-08-01,2024-08-06,0.28910500,1.00000000,0.28910500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-09-03,2024-09-06,0.28819400,1.00000000,0.28819400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-10-01,2024-10-04,0.28591900,1.00000000,0.28591900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-11-01,2024-11-06,0.29158300,1.00000000,0.29158300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-12-02,2024-12-05,0.29201300,1.00000000,0.29201300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2024-12-18,2024-12-23,0.30751700,1.00000000,0.30751700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-02-03,2025-02-06,0.29635700,1.00000000,0.29635700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-03-03,2025-03-06,0.27536800,1.00000000,0.27536800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-04-01,2025-04-04,0.30367400,1.00000000,0.30367400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-05-01,2025-05-06,0.31337800,1.00000000,0.31337800,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-06-02,2025-06-05,0.31013100,1.00000000,0.31013100,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-07-01,2025-07-07,0.30321000,1.00000000,0.30321000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-08-01,2025-08-06,0.30877500,1.00000000,0.30877500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-09-02,2025-09-05,0.31413600,1.00000000,0.31413600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-10-01,2025-10-06,0.29448500,1.00000000,0.29448500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-11-03,2025-11-06,0.30379200,1.00000000,0.30379200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-12-01,2025-12-04,0.28843900,1.00000000,0.28843900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2025-12-19,2025-12-24,0.31271300,1.00000000,0.31271300,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-02-02,2026-02-05,0.31198600,1.00000000,0.31198600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-03-02,2026-03-05,0.28276000,1.00000000,0.28276000,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-04-01,2026-04-07,0.31716600,1.00000000,0.31716600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-05-01,2026-05-06,0.31247200,1.00000000,0.31247200,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-06-01,2026-06-04,0.31719700,1.00000000,0.31719700,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-07-01,2026-07-07,0.31105900,1.00000000,0.31105900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-08-03,2026-08-06,0.31754900,1.00000000,0.31754900,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-09-01,2026-09-04,0.33204400,1.00000000,0.33204400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-10-01,2026-10-06,0.30692400,1.00000000,0.30692400,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-11-02,2026-11-05,0.31146600,1.00000000,0.31146600,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+IEF,2026-12-01,2026-12-04,0.30578500,1.00000000,0.30578500,ISSUER_OFFICIAL,iShares/BlackRock official ledger,Issuer total distribution
+QQQ,2005-06-17,2005-07-29,0.03476000,1.00000000,0.03476000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2005-12-16,2005-12-30,0.10110000,1.00000000,0.10110000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2006-03-17,2006-04-28,0.02910000,1.00000000,0.02910000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2006-06-16,2006-07-31,0.02570000,1.00000000,0.02570000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2006-09-15,2006-10-31,0.02340000,1.00000000,0.02340000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2006-12-15,2006-12-29,0.05449000,1.00000000,0.05449000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2007-03-16,2007-04-30,0.02670000,1.00000000,0.02670000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2007-06-15,2007-07-31,0.03693000,1.00000000,0.03693000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2007-09-21,2007-10-31,0.02600000,1.00000000,0.02600000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2007-12-21,2007-12-31,0.05331000,1.00000000,0.05331000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2008-03-20,2008-04-30,0.03252000,1.00000000,0.03252000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2008-06-20,2008-07-31,0.03441000,1.00000000,0.03441000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2008-09-19,2008-09-30,0.02807000,1.00000000,0.02807000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2008-12-19,2008-12-31,0.04346000,1.00000000,0.04346000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2009-03-20,2009-04-30,0.04888000,1.00000000,0.04888000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2009-06-19,2009-07-31,0.04394000,1.00000000,0.04394000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2009-09-18,2009-10-30,0.04076000,1.00000000,0.04076000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2009-12-18,2009-12-31,0.07760000,1.00000000,0.07760000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2010-03-19,2010-04-30,0.05146000,1.00000000,0.05146000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2010-06-18,2010-07-30,0.08930000,1.00000000,0.08930000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2010-06-25,2010-06-30,0.08900000,1.00000000,0.08900000,PROVISIONAL_SECONDARY_CORROBORATED,Yahoo Finance; Finabase; DRIPCalc; StocksPriceHistory,Not present in current Invesco API ledger; multiple secondary histories corroborate event and amount; official confirmation pending
+QQQ,2010-09-17,2010-10-29,0.11155000,1.00000000,0.11155000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2010-12-17,2010-12-31,0.10832000,1.00000000,0.10832000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2011-03-18,2011-04-29,0.07687000,1.00000000,0.07687000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2011-06-17,2011-07-29,0.12079000,1.00000000,0.12079000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2011-09-16,2011-10-31,0.10434000,1.00000000,0.10434000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2011-12-16,2011-12-30,0.16052000,1.00000000,0.16052000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2011-12-27,2011-12-29,0.04900000,1.00000000,0.04900000,PROVISIONAL_SECONDARY_CORROBORATED,Yahoo Finance; Finabase; DRIPCalc; StocksPriceHistory,Not present in current Invesco API ledger; multiple secondary histories corroborate event and amount; official confirmation pending
+QQQ,2012-03-16,2012-04-30,0.11283000,1.00000000,0.11283000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2012-06-15,2012-07-31,0.14312000,1.00000000,0.14312000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2012-09-21,2012-10-31,0.20020000,1.00000000,0.20020000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2012-12-21,2012-12-31,0.36663000,1.00000000,0.36663000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2013-03-15,2013-04-30,0.15931000,1.00000000,0.15931000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2013-06-21,2013-07-31,0.22361000,1.00000000,0.22361000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2013-09-20,2013-10-31,0.23771000,1.00000000,0.23771000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2013-12-20,2013-12-31,0.27241000,1.00000000,0.27241000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2014-02-27,2014-03-07,0.37313000,1.00000000,0.37313000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2014-03-21,2014-04-30,0.20606000,1.00000000,0.20606000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2014-06-20,2014-07-31,0.24910000,1.00000000,0.24910000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2014-09-19,2014-10-31,0.23780000,1.00000000,0.23780000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2014-12-19,2014-12-31,0.38681000,1.00000000,0.38681000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2015-03-20,2015-04-30,0.24806000,1.00000000,0.24806000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2015-06-19,2015-07-31,0.25416000,1.00000000,0.25416000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2015-09-18,2015-10-30,0.26002000,1.00000000,0.26002000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2015-12-18,2015-12-31,0.34233000,1.00000000,0.34233000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2016-03-18,2016-04-29,0.31780000,1.00000000,0.31780000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2016-06-17,2016-07-29,0.28665000,1.00000000,0.28665000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2016-09-16,2016-10-31,0.29387000,1.00000000,0.29387000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2016-12-16,2016-12-30,0.35494000,1.00000000,0.35494000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2017-03-17,2017-04-28,0.27415000,1.00000000,0.27415000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2017-06-16,2017-07-31,0.37842000,1.00000000,0.37842000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2017-09-18,2017-10-31,0.31938000,1.00000000,0.31938000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2017-12-18,2017-12-29,0.32941000,1.00000000,0.32941000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2018-03-19,2018-04-30,0.27655000,1.00000000,0.27655000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2018-06-18,2018-07-31,0.37837000,1.00000000,0.37837000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2018-09-24,2018-10-31,0.32975000,1.00000000,0.32975000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2018-12-24,2018-12-31,0.42060000,1.00000000,0.42060000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2019-03-18,2019-04-30,0.32421000,1.00000000,0.32421000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2019-06-24,2019-07-31,0.41558000,1.00000000,0.41558000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2019-09-23,2019-10-31,0.38415000,1.00000000,0.38415000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2019-12-23,2019-12-31,0.45765000,1.00000000,0.45765000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2020-03-23,2020-04-30,0.36269000,1.00000000,0.36269000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2020-06-22,2020-07-31,0.42426000,1.00000000,0.42426000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2020-09-21,2020-10-30,0.38824000,1.00000000,0.38824000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2020-12-21,2020-12-31,0.56133000,1.00000000,0.56133000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2021-03-22,2021-04-30,0.39468000,1.00000000,0.39468000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2021-06-21,2021-07-30,0.39679000,1.00000000,0.39679000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2021-09-20,2021-10-29,0.41391000,1.00000000,0.41391000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2021-12-20,2021-12-31,0.49141000,1.00000000,0.49141000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2022-03-21,2022-04-29,0.43369000,1.00000000,0.43369000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2022-06-21,2022-07-29,0.52740000,1.00000000,0.52740000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2022-09-19,2022-10-31,0.51856000,1.00000000,0.51856000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2022-12-19,2022-12-30,0.65541000,1.00000000,0.65541000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2023-03-20,2023-04-28,0.47223000,1.00000000,0.47223000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2023-06-20,2023-07-31,0.50395000,1.00000000,0.50395000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2023-09-18,2023-10-31,0.53555000,1.00000000,0.53555000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2023-12-18,2023-12-29,0.80826000,1.00000000,0.80826000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2023-12-27,2024-01-15,0.21584000,1.00000000,0.21584000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2024-03-18,2024-04-30,0.57345000,1.00000000,0.57345000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2024-06-24,2024-07-31,0.76150000,1.00000000,0.76150000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2024-09-23,2024-10-31,0.67686000,1.00000000,0.67686000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2024-12-23,2024-12-31,0.83466000,1.00000000,0.83466000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2025-03-24,2025-04-30,0.71571000,1.00000000,0.71571000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2025-06-23,2025-07-31,0.59111000,1.00000000,0.59111000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2025-09-22,2025-10-31,0.69395000,1.00000000,0.69395000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2025-12-22,2025-12-31,0.79408000,1.00000000,0.79408000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2026-03-23,2026-03-27,0.73282000,1.00000000,0.73282000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2026-06-22,2026-07-10,0.81349000,1.00000000,0.81349000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+QQQ,2026-09-21,2026-10-08,0.75143000,1.00000000,0.75143000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
+SPY,2005-03-18,2005-04-29,0.46709000,1.00000000,0.46709000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2005-06-17,2005-07-29,0.48762000,1.00000000,0.48762000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2005-09-16,2005-10-31,0.52169000,1.00000000,0.52169000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2005-12-16,2006-01-31,0.67167000,1.00000000,0.67167000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2006-03-17,2006-04-28,0.51947000,1.00000000,0.51947000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2006-06-16,2006-06-16,0.55547000,1.00000000,0.55547000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2006-09-15,2006-10-31,0.57934000,1.00000000,0.57934000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2006-12-15,2007-01-31,0.79265000,1.00000000,0.79265000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2007-03-16,2007-04-30,0.55127000,1.00000000,0.55127000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2007-06-15,2007-07-31,0.65560000,1.00000000,0.65560000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2007-09-21,2007-10-31,0.71872000,1.00000000,0.71872000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2007-12-21,2008-01-31,0.77541000,1.00000000,0.77541000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2008-03-20,2008-04-30,0.64195000,1.00000000,0.64195000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2008-06-20,2008-07-31,0.66922000,1.00000000,0.66922000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2008-09-19,2008-10-31,0.69092000,1.00000000,0.69092000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2008-12-19,2009-01-30,0.71934000,1.00000000,0.71934000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2009-03-20,2009-04-30,0.56143000,1.00000000,0.56143000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2009-06-19,2009-07-31,0.51819000,1.00000000,0.51819000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2009-09-18,2009-10-30,0.50833000,1.00000000,0.50833000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2009-12-18,2010-01-29,0.59019000,1.00000000,0.59019000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2010-03-19,2010-04-30,0.48038000,1.00000000,0.48038000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2010-06-18,2010-07-30,0.53128000,1.00000000,0.53128000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2010-09-17,2010-10-29,0.60213000,1.00000000,0.60213000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2010-12-17,2011-01-31,0.65276000,1.00000000,0.65276000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2011-03-18,2011-04-29,0.55332000,1.00000000,0.55332000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2011-06-17,2011-07-29,0.62762000,1.00000000,0.62762000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2011-09-16,2011-10-31,0.62495400,1.00000000,0.62495400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2011-12-16,2012-01-31,0.77013000,1.00000000,0.77013000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2012-03-16,2012-04-30,0.61389000,1.00000000,0.61389000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2012-06-15,2012-07-31,0.68826000,1.00000000,0.68826000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2012-09-21,2012-10-31,0.77945000,1.00000000,0.77945000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2012-12-21,2013-01-31,1.02183000,1.00000000,1.02183000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2013-03-15,2013-04-30,0.69372000,1.00000000,0.69372000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2013-06-21,2013-07-31,0.83912000,1.00000000,0.83912000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2013-09-20,2013-10-31,0.83795000,1.00000000,0.83795000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2013-12-20,2014-01-31,0.98025000,1.00000000,0.98025000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2014-03-21,2014-04-30,0.82461000,1.00000000,0.82461000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2014-06-20,2014-07-31,0.93669000,1.00000000,0.93669000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2014-09-19,2014-10-31,0.93919000,1.00000000,0.93919000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2014-12-19,2015-01-30,1.13492000,1.00000000,1.13492000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2015-03-20,2015-04-30,0.93081000,1.00000000,0.93081000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2015-06-19,2015-07-31,1.03007000,1.00000000,1.03007000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2015-09-18,2015-10-30,1.03343000,1.00000000,1.03343000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2015-12-18,2016-01-29,1.21155000,1.00000000,1.21155000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2016-03-18,2016-04-29,1.04960400,1.00000000,1.04960400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2016-06-17,2016-07-29,1.07844200,1.00000000,1.07844200,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2016-09-16,2016-10-31,1.08206800,1.00000000,1.08206800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2016-12-16,2017-01-31,1.32893000,1.00000000,1.32893000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2017-03-17,2017-04-28,1.03311800,1.00000000,1.03311800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2017-06-16,2017-07-31,1.18310800,1.00000000,1.18310800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2017-09-15,2017-10-31,1.23457400,1.00000000,1.23457400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2017-12-15,2018-01-31,1.35133300,1.00000000,1.35133300,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2018-03-16,2018-04-30,1.09677500,1.00000000,1.09677500,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2018-06-15,2018-07-31,1.24556800,1.00000000,1.24556800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2018-09-21,2018-10-31,1.32261100,1.00000000,1.32261100,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2018-12-21,2019-01-31,1.43542900,1.00000000,1.43542900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2019-03-15,2019-04-30,1.23311900,1.00000000,1.23311900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2019-06-21,2019-07-31,1.43164000,1.00000000,1.43164000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2019-09-20,2019-10-31,1.38361900,1.00000000,1.38361900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2019-12-20,2020-01-31,1.56999200,1.00000000,1.56999200,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2020-03-20,2020-04-30,1.40555900,1.00000000,1.40555900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2020-06-19,2020-07-31,1.36624200,1.00000000,1.36624200,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2020-09-18,2020-10-30,1.33922400,1.00000000,1.33922400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2020-12-18,2021-01-29,1.58000000,1.00000000,1.58000000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2021-03-19,2021-04-30,1.27778800,1.00000000,1.27778800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2021-06-18,2021-07-30,1.37587500,1.00000000,1.37587500,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2021-09-17,2021-10-29,1.42811700,1.00000000,1.42811700,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2021-12-17,2022-01-31,1.63643100,1.00000000,1.63643100,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2022-03-18,2022-04-29,1.36600900,1.00000000,1.36600900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2022-06-17,2022-07-29,1.57687100,1.00000000,1.57687100,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2022-09-16,2022-10-31,1.59639800,1.00000000,1.59639800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2022-12-16,2023-01-31,1.78140000,1.00000000,1.78140000,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2023-03-17,2023-04-28,1.50620400,1.00000000,1.50620400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2023-06-16,2023-07-31,1.63836700,1.00000000,1.63836700,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2023-09-15,2023-10-31,1.58316900,1.00000000,1.58316900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2023-12-15,2024-01-31,1.90607300,1.00000000,1.90607300,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2024-03-15,2024-04-30,1.59493700,1.00000000,1.59493700,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2024-06-21,2024-07-31,1.75902400,1.00000000,1.75902400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2024-09-20,2024-10-31,1.74553100,1.00000000,1.74553100,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2024-12-20,2025-01-31,1.96554800,1.00000000,1.96554800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2025-03-21,2025-04-30,1.69552800,1.00000000,1.69552800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2025-06-20,2025-07-31,1.76111700,1.00000000,1.76111700,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2025-09-19,2025-10-31,1.83111400,1.00000000,1.83111400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2025-12-19,2026-01-30,1.99336800,1.00000000,1.99336800,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2026-03-20,2026-04-30,1.79699900,1.00000000,1.79699900,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2026-06-18,2026-07-31,1.90351600,1.00000000,1.90351600,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+SPY,2026-09-18,2026-10-30,1.88883400,1.00000000,1.88883400,ISSUER_OFFICIAL,State Street SSGA API,Issuer record
+XLP,2005-03-18,2005-04-29,0.09553000,1.00000000,0.09553000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2005-06-17,2005-07-29,0.11228000,1.00000000,0.11228000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2005-09-16,2005-10-31,0.11448000,1.00000000,0.11448000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2005-12-16,2006-01-31,0.12040000,1.00000000,0.12040000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2006-03-17,2006-04-28,0.12616000,1.00000000,0.12616000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2006-06-16,2006-06-28,0.12662000,1.00000000,0.12662000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2006-09-15,2006-09-27,0.13180000,1.00000000,0.13180000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2006-12-15,2006-12-27,0.13180000,1.00000000,0.13180000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2007-03-16,2007-03-28,0.12902000,1.00000000,0.12902000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2007-06-15,2007-06-27,0.16917000,1.00000000,0.16917000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2007-09-21,2007-10-03,0.15382000,1.00000000,0.15382000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2007-12-21,2008-01-04,0.14721000,1.00000000,0.14721000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2008-03-20,2008-04-02,0.14636000,1.00000000,0.14636000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2008-06-20,2008-07-02,0.11903000,1.00000000,0.11903000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2008-09-19,2008-10-01,0.18901000,1.00000000,0.18901000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2008-12-19,2008-12-31,0.20000000,1.00000000,0.20000000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2009-03-20,2009-04-01,0.12282500,1.00000000,0.12282500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2009-06-19,2009-07-01,0.17702000,1.00000000,0.17702000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2009-09-18,2009-09-30,0.17864000,1.00000000,0.17864000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2009-12-18,2009-12-30,0.17141000,1.00000000,0.17141000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2010-03-19,2010-03-31,0.11825000,1.00000000,0.11825000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2010-06-18,2010-06-30,0.19213000,1.00000000,0.19213000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2010-09-17,2010-09-29,0.19746000,1.00000000,0.19746000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2010-12-17,2010-12-29,0.25554000,1.00000000,0.25554000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2011-03-18,2011-03-30,0.16407000,1.00000000,0.16407000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2011-06-17,2011-06-29,0.21694000,1.00000000,0.21694000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2011-09-16,2011-09-28,0.21930000,1.00000000,0.21930000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2011-12-16,2011-12-28,0.28541000,1.00000000,0.28541000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2012-03-16,2012-03-28,0.17819000,1.00000000,0.17819000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2012-06-15,2012-06-27,0.23552000,1.00000000,0.23552000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2012-09-21,2012-10-03,0.25491000,1.00000000,0.25491000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2012-12-21,2013-01-03,0.39774000,1.00000000,0.39774000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2013-03-15,2013-03-25,0.19090000,1.00000000,0.19090000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2013-06-21,2013-07-01,0.25392000,1.00000000,0.25392000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2013-09-20,2013-09-30,0.26070000,1.00000000,0.26070000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2013-12-20,2013-12-31,0.32213000,1.00000000,0.32213000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2014-03-21,2014-03-31,0.21638000,1.00000000,0.21638000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2014-06-20,2014-06-30,0.31115000,1.00000000,0.31115000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2014-09-19,2014-09-29,0.28647000,1.00000000,0.28647000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2014-12-19,2014-12-30,0.35033000,1.00000000,0.35033000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2015-03-20,2015-03-30,0.29559000,1.00000000,0.29559000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2015-06-19,2015-06-29,0.30168000,1.00000000,0.30168000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2015-09-18,2015-09-28,0.30765700,1.00000000,0.30765700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2015-12-18,2015-12-29,0.36988300,1.00000000,0.36988300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2016-03-18,2016-03-29,0.27092800,1.00000000,0.27092800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2016-06-17,2016-06-27,0.32343400,1.00000000,0.32343400,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2016-09-16,2016-09-26,0.32814700,1.00000000,0.32814700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2016-12-16,2016-12-27,0.38584000,1.00000000,0.38584000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2017-03-17,2017-03-27,0.28984800,1.00000000,0.28984800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2017-06-16,2017-06-26,0.43578900,1.00000000,0.43578900,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2017-09-15,2017-09-25,0.34603900,1.00000000,0.34603900,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2017-12-15,2017-12-26,0.41770100,1.00000000,0.41770100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2018-03-16,2018-03-21,0.29855100,1.00000000,0.29855100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2018-06-15,2018-06-20,0.39381500,1.00000000,0.39381500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2018-09-21,2018-09-26,0.38849000,1.00000000,0.38849000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2018-12-21,2018-12-27,0.46398000,1.00000000,0.46398000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2019-03-15,2019-03-20,0.29765700,1.00000000,0.29765700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2019-06-21,2019-06-26,0.44850600,1.00000000,0.44850600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2019-09-20,2019-09-25,0.35778500,1.00000000,0.35778500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2019-12-20,2019-12-26,0.51280000,1.00000000,0.51280000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2020-03-23,2020-03-26,0.28738100,1.00000000,0.28738100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2020-06-22,2020-06-25,0.46077600,1.00000000,0.46077600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2020-09-21,2020-09-24,0.37662800,1.00000000,0.37662800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2020-12-21,2020-12-24,0.56440500,1.00000000,0.56440500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2021-03-22,2021-03-25,0.35694000,1.00000000,0.35694000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2021-06-21,2021-06-24,0.44362800,1.00000000,0.44362800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2021-09-20,2021-09-23,0.44200600,1.00000000,0.44200600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2021-12-20,2021-12-23,0.51173700,1.00000000,0.51173700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2022-03-21,2022-03-24,0.33492000,1.00000000,0.33492000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2022-06-21,2022-06-24,0.51286000,1.00000000,0.51286000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2022-09-19,2022-09-22,0.46053200,1.00000000,0.46053200,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2022-12-19,2022-12-22,0.53301600,1.00000000,0.53301600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2023-03-20,2023-03-23,0.34466100,1.00000000,0.34466100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2023-06-20,2023-06-23,0.52602600,1.00000000,0.52602600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2023-09-18,2023-09-21,0.48522000,1.00000000,0.48522000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2023-12-18,2023-12-21,0.53644600,1.00000000,0.53644600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2024-03-18,2024-03-21,0.55223700,1.00000000,0.55223700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2024-06-24,2024-06-26,0.58193000,1.00000000,0.58193000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2024-09-23,2024-09-25,0.43896300,1.00000000,0.43896300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2024-12-23,2024-12-26,0.60236100,1.00000000,0.60236100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2025-03-24,2025-03-26,0.41823500,1.00000000,0.41823500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2025-06-23,2025-06-25,0.55232700,1.00000000,0.55232700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2025-09-22,2025-09-24,0.54124400,1.00000000,0.54124400,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2025-12-22,2025-12-24,0.62697100,1.00000000,0.62697100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2026-03-23,2026-03-25,0.45489600,1.00000000,0.45489600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2026-06-22,2026-06-24,0.57418800,1.00000000,0.57418800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLP,2026-09-21,2026-09-23,0.54060000,1.00000000,0.54060000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLU,2005-03-18,2005-04-29,0.22165000,0.50000000,0.11082500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2005-06-17,2005-07-29,0.24929000,0.50000000,0.12464500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2005-09-16,2005-10-31,0.25097000,0.50000000,0.12548500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2005-12-16,2006-01-31,0.28831000,0.50000000,0.14415500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2006-03-17,2006-04-28,0.24239000,0.50000000,0.12119500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2006-06-16,2006-06-28,0.26932000,0.50000000,0.13466000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2006-09-15,2006-09-27,0.33627000,0.50000000,0.16813500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2006-12-15,2006-12-27,0.33627000,0.50000000,0.16813500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2007-03-16,2007-03-28,0.20845000,0.50000000,0.10422500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2007-06-15,2007-06-27,0.27560000,0.50000000,0.13780000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2007-09-21,2007-10-03,0.28447000,0.50000000,0.14223500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2007-12-21,2008-01-04,0.32718000,0.50000000,0.16359000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2008-03-20,2008-04-02,0.27099000,0.50000000,0.13549500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2008-06-20,2008-07-02,0.30513000,0.50000000,0.15256500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2008-09-19,2008-10-01,0.30034000,0.50000000,0.15017000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2008-12-19,2008-12-31,0.35911000,0.50000000,0.17955500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2009-03-20,2009-04-01,0.28172600,0.50000000,0.14086300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2009-06-19,2009-07-01,0.31690000,0.50000000,0.15845000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2009-09-18,2009-09-30,0.30537000,0.50000000,0.15268500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2009-12-18,2009-12-30,0.36909000,0.50000000,0.18454500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2010-03-19,2010-03-31,0.26657000,0.50000000,0.13328500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2010-06-18,2010-06-30,0.31661000,0.50000000,0.15830500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2010-09-17,2010-09-29,0.31712000,0.50000000,0.15856000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2010-12-17,2010-12-29,0.37048000,0.50000000,0.18524000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2011-03-18,2011-03-30,0.30252000,0.50000000,0.15126000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2011-06-17,2011-06-29,0.33442000,0.50000000,0.16721000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2011-09-16,2011-09-28,0.34325000,0.50000000,0.17162500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2011-12-16,2011-12-28,0.38808000,0.50000000,0.19404000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2012-03-16,2012-03-28,0.32192000,0.50000000,0.16096000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2012-06-15,2012-06-27,0.34246000,0.50000000,0.17123000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2012-09-21,2012-10-03,0.38120000,0.50000000,0.19060000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2012-12-21,2013-01-03,0.40017000,0.50000000,0.20008500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2013-03-15,2013-03-25,0.32898000,0.50000000,0.16449000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2013-06-21,2013-07-01,0.37048000,0.50000000,0.18524000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2013-09-20,2013-09-30,0.36542000,0.50000000,0.18271000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2013-12-20,2013-12-31,0.40056000,0.50000000,0.20028000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2014-03-21,2014-03-31,0.33495000,0.50000000,0.16747500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2014-06-20,2014-06-30,0.37383000,0.50000000,0.18691500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2014-09-19,2014-09-29,0.38043000,0.50000000,0.19021500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2014-12-19,2014-12-30,0.41686000,0.50000000,0.20843000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2015-03-20,2015-03-30,0.35091000,0.50000000,0.17545500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2015-06-19,2015-06-29,0.39265000,0.50000000,0.19632500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2015-09-18,2015-09-28,0.40089100,0.50000000,0.20044550,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2015-12-18,2015-12-29,0.44526400,0.50000000,0.22263200,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2016-03-18,2016-03-29,0.36750200,0.50000000,0.18375100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2016-06-17,2016-06-27,0.41162400,0.50000000,0.20581200,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2016-09-16,2016-09-26,0.41611900,0.50000000,0.20805950,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2016-12-16,2016-12-27,0.46313500,0.50000000,0.23156750,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2017-03-17,2017-03-27,0.38719100,0.50000000,0.19359550,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2017-06-16,2017-06-26,0.43684600,0.50000000,0.21842300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2017-09-15,2017-09-25,0.41724200,0.50000000,0.20862100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2017-12-15,2017-12-26,0.51121400,0.50000000,0.25560700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2018-03-16,2018-03-21,0.38664700,0.50000000,0.19332350,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2018-06-15,2018-06-20,0.44047900,0.50000000,0.22023950,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2018-09-21,2018-09-26,0.47492300,0.50000000,0.23746150,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2018-12-21,2018-12-27,0.45901900,0.50000000,0.22950950,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2019-03-15,2019-03-20,0.43020700,0.50000000,0.21510350,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2019-06-21,2019-06-26,0.48546200,0.50000000,0.24273100,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2019-09-20,2019-09-25,0.49214500,0.50000000,0.24607250,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2019-12-20,2019-12-26,0.50116900,0.50000000,0.25058450,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2020-03-23,2020-03-26,0.47396100,0.50000000,0.23698050,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2020-06-22,2020-06-25,0.47576100,0.50000000,0.23788050,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2020-09-21,2020-09-24,0.49858700,0.50000000,0.24929350,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2020-12-21,2020-12-24,0.52177400,0.50000000,0.26088700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2021-03-22,2021-03-25,0.46077600,0.50000000,0.23038800,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2021-06-21,2021-06-24,0.49431800,0.50000000,0.24715900,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2021-09-20,2021-09-23,0.49918300,0.50000000,0.24959150,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2021-12-20,2021-12-23,0.54556000,0.50000000,0.27278000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2022-03-21,2022-03-24,0.46949000,0.50000000,0.23474500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2022-06-21,2022-06-24,0.51539800,0.50000000,0.25769900,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2022-09-19,2022-09-22,0.50142300,0.50000000,0.25071150,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2022-12-19,2022-12-22,0.57224100,0.50000000,0.28612050,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2023-03-20,2023-03-23,0.48974600,0.50000000,0.24487300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2023-06-20,2023-06-23,0.53659800,0.50000000,0.26829900,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2023-09-18,2023-09-21,0.52159500,0.50000000,0.26079750,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2023-12-18,2023-12-21,0.59717400,0.50000000,0.29858700,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2024-03-18,2024-03-21,0.51955500,0.50000000,0.25977750,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2024-06-24,2024-06-26,0.55507500,0.50000000,0.27753750,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2024-09-23,2024-09-25,0.53948600,0.50000000,0.26974300,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2024-12-23,2024-12-26,0.62798900,0.50000000,0.31399450,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2025-03-24,2025-03-26,0.55502900,0.50000000,0.27751450,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2025-06-23,2025-06-25,0.55739700,0.50000000,0.27869850,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2025-09-22,2025-09-24,0.56782700,0.50000000,0.28391350,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Pre-split XLU amount retained on actual as-traded basis; 0.5 factor only for split-adjusted signal index
+XLU,2025-12-22,2025-12-24,0.31721000,1.00000000,0.31721000,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLU,2026-03-23,2026-03-25,0.30994200,1.00000000,0.30994200,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLU,2026-06-22,2026-06-24,0.28441500,1.00000000,0.28441500,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
+XLU,2026-09-21,2026-09-23,0.30037600,1.00000000,0.30037600,ISSUER_OFFICIAL,State Street SSGA historical distribution workbook,Issuer record
