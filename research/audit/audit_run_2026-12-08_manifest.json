@@ -30,7 +30,9 @@
       "artifact_id": 16173965560,
       "artifact_name": "qqq-rsi-sizing-diagnostic",
       "file": "monthly_signals.csv",
-      "sha256": "c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757"
+      "sha256": "c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757",
+      "library_archive_path": "/Investment_Research/Independent_Audit_2026-12-08/Original_QQQ_RSI_exploratory_reference_artifact_run_48073029405.zip",
+      "archive_status": "permanently archived in ChatGPT Library; GitHub Actions source artifact remains a 90-day temporary dependency"
     }
   },
   "execution": {
