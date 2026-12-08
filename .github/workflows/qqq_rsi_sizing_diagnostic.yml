@@ -1,0 +1,41 @@
+name: QQQ RSI sizing diagnostic on frozen Leading Candidate A
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Portfolio start date (preserve 2007-01-01 default)"
+        required: true
+        default: "2007-01-01"
+      end_date:
+        description: "Last valuation date"
+        required: true
+        default: "2026-12-03"
+      cost_bps:
+        description: "Transaction cost per traded side in basis points"
+        required: true
+        default: "5"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qqq-sizing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install isolated research dependencies
+        run: pip install duckdb pandas numpy exchange-calendars
+      - name: Run QQQ sizing diagnostic
+        run: |
+          python research/qqq_rsi_sizing_diagnostic.py --start "${{ github.event.inputs.start_date }}" --end "${{ github.event.inputs.end_date }}" --cost-bps "${{ github.event.inputs.cost_bps }}" --out qqq_sizing_output
+      - name: Upload diagnostic outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqq-rsi-sizing-diagnostic
+          path: qqq_sizing_output/
+          if-no-files-found: error
