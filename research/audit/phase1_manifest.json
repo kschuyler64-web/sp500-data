@@ -1,0 +1,113 @@
+{
+  "audit_phase": "Phase 1 - existing issuer distribution versus canonical Yahoo action-field reconciliation",
+  "portfolio_window": {
+    "start": "2007-01-03",
+    "end": "2026-12-03"
+  },
+  "data_basis": "Canonical Yahoo-source daily prices/actions previously extracted from upstream Parquet; issuer-ledger values retained separately; XLU pre-2025-12-05 official distributions converted by 0.5 for 2-for-1 split basis alignment.",
+  "input_files": {
+    "spy_xlu_price_action_extract": {
+      "path": "audit-16064529445.zip::spy_xlu_bil_source_audit.csv",
+      "sha256": "183d29aab06b7ce801715fce27c4d0efab505d128b1402ed5e252443f04095c3"
+    },
+    "ief_price_action_extract": {
+      "path": "audit-16079068690.zip::canonical_prices_actions.csv",
+      "sha256": "629e0726bbeb36665ffc53e7fb293107f1da7814a3c7facd593b091fe59157fa"
+    },
+    "xlp_price_action_extract": {
+      "path": "audit-16084574572.zip::side_test_b_inputs.csv",
+      "sha256": "ceff027fde20d2293343c88a8cebfdbdebbe988423fd7aa9a75f908ed92aa925"
+    },
+    "spy_official_distribution_csv": {
+      "path": "Library: SPY_SSGA_official_distributions.csv",
+      "sha256": "4f273344ea5f183ce460f934e1a3afa6c072a02dfb7f61e2d4e219e8509e4c94"
+    },
+    "qqq_official_distribution_csv": {
+      "path": "Library: QQQ_Invesco_official_distributions.csv",
+      "sha256": "c10b971789727aba9001831e3c053b16d6b6b7d4811574226914a6cad69cfd05"
+    },
+    "ief_official_distribution_csv": {
+      "path": "audit-16079068690.zip::IEF_official_iShares_distributions.csv",
+      "sha256": "27b680ed85dae1c8a889bd317b89c2421f9c6ce3114749a5506114ac5f9cff63"
+    },
+    "ssga_historical_workbook": {
+      "path": "audit-16084574572.zip::ssga_historical_distributions.xlsx",
+      "sha256": "8a300282cc92565346d8e0a9d0bacda343524d6c6e168fe331e8f13deb139837"
+    }
+  },
+  "limitations": [
+    "QQQ Yahoo price/action rows were not present in the previously preserved input audit artifacts; QQQ distribution date/amount reconciliation is pending.",
+    "This phase validates distribution event coverage and amount agreement only; it does not yet validate execution prices, cashflow accounting, or portfolio performance.",
+    "The source extracts are historical artifacts; a single immutable five-ETF raw OHLC/action snapshot with source release hash is still required."
+  ],
+  "summary": [
+    {
+      "ticker": "SPY",
+      "official_events_in_period": 79,
+      "yahoo_events_in_period": 79,
+      "matched_event_dates": 79,
+      "issuer_only_events": 0,
+      "yahoo_only_events": 0,
+      "max_abs_amount_difference_usd": 0.003431,
+      "matched_events_over_0_001": 1,
+      "first_official_ex_date": "2007-03-16",
+      "last_official_ex_date": "2026-09-18"
+    },
+    {
+      "ticker": "XLU",
+      "official_events_in_period": 79,
+      "yahoo_events_in_period": 79,
+      "matched_event_dates": 79,
+      "issuer_only_events": 0,
+      "yahoo_only_events": 0,
+      "max_abs_amount_difference_usd": 0.000415,
+      "matched_events_over_0_001": 0,
+      "first_official_ex_date": "2007-03-16",
+      "last_official_ex_date": "2026-09-21",
+      "share_basis_adjustment": "0.5 for pre-2025-12-05 distributions; 2-for-1 split"
+    },
+    {
+      "ticker": "IEF",
+      "official_events_in_period": 239,
+      "yahoo_events_in_period": 238,
+      "matched_event_dates": 238,
+      "issuer_only_events": 1,
+      "yahoo_only_events": 0,
+      "max_abs_amount_difference_usd": 0.0005,
+      "matched_events_over_0_001": 0,
+      "first_official_ex_date": "2007-02-01",
+      "last_official_ex_date": "2026-12-01",
+      "issuer_only_event": "2026-12-01 $0.305785"
+    },
+    {
+      "ticker": "XLP",
+      "official_events_in_period": 79,
+      "yahoo_events_in_period": 79,
+      "matched_event_dates": 79,
+      "issuer_only_events": 0,
+      "yahoo_only_events": 0,
+      "max_abs_amount_difference_usd": 0.07759,
+      "matched_events_over_0_001": 1,
+      "first_official_ex_date": "2007-03-16",
+      "last_official_ex_date": "2026-09-21",
+      "material_conflict": "2009-12-18 issuer $0.171410 vs Yahoo $0.249"
+    },
+    {
+      "ticker": "QQQ",
+      "official_events_in_period": 81,
+      "status": "Official Invesco ledger inventoried; Yahoo price/action reconciliation pending",
+      "first_official_ex_date": "2007-03-16",
+      "last_official_ex_date": "2026-09-21"
+    }
+  ],
+  "output_files": {
+    "issuer_vs_yahoo_distribution_reconciliation.csv": {
+      "bytes": 96850,
+      "sha256": "0bce6b6d7622ecfa4ee6c681efe80afe1c5d7165fb7ba67e516c09bb5c944b5a"
+    },
+    "distribution_reconciliation_summary.csv": {
+      "bytes": 887,
+      "sha256": "de5c3ddf82def90b94b6c184618a85a97c224d0ea2c4c9dcb24a19241445bb6f"
+    }
+  }
+}
