@@ -300,3 +300,32 @@ Audit outputs:
 The QQQ sizing diagnostic code uses `adjusted_open = raw_open * adjusted_close / raw_close`, not an explicit position-level execution/cashflow ledger. It starts with 100% SPY but does not charge the initial 5-bps purchase; the first daily return is hard-coded to zero. Its `one_way_turnover` field is the sum of absolute weight changes (gross buys plus sells); true one-way turnover is half that figure. The daily output has no shares, cash, receivables, transaction-level trade ledger, or separate fee ledger. The output also contains a partial December 2026 monthly signal label even though prices end December 3.
 
 Do not treat the old performance run as audit-passed. Replace the proxy engine with a position-level explicit-cashflow engine, charge the initial trade, preserve a full input snapshot and ledger, and independently reconstruct all results before making an audited performance claim.
+
+
+## 6. Independent audit Phase 1B — pinned five-ETF source snapshot (2026-12-08)
+
+### Canonical price snapshot
+
+- Source URL: `https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet`
+- Source Parquet SHA-256: `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`
+- Source bytes: 236,489,492; ETag `"0x8DF5504173FCC6A"`; Last-Modified `Tue, 08 Dec 2026 08:20:16 GMT`
+- Retrieved: 2026-12-08 18:35:04 UTC.
+- GitHub Actions run `48131883038`; artifact `16199848517`; ZIP SHA-256 `0701801bf819f9ed65e4d48d58e16df8a2a2db891ca7f55f14bbee71ba4afffc`.
+- Extracted five-ETF OHLC/action CSV: 35,199 rows; 4,857,148 bytes; SHA-256 `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`.
+- All five ETFs have 5,012 expected XNYS sessions in 2007-01-03–2026-12-03, with no missing or extra sessions. The OHLC source is already split-adjusted and dividend-excluded; split factors must not be applied to these prices again.
+- QQQ split: 2-for-1 on 2000-03-20, before the portfolio window and before the first Invesco ledger event.
+- XLU split: 2-for-1 on 2025-12-05; multiply pre-split issuer distributions by 0.5 to align with the already split-adjusted OHLC price basis.
+
+### Distribution and total-return exceptions
+
+- SPY: 79 issuer / 79 Yahoo events, all dates match. 2021-12-17 amount: SSGA $1.636431 vs Yahoo $1.633.
+- QQQ: 81 issuer / 82 Yahoo events; 80 dates match. Invesco-only 2020-09-21 $0.38824; Yahoo-only 2010-06-25 $0.089 (likely duplicate of 2010-06-18 issuer $0.08930); Yahoo-only 2011-12-27 $0.049 (third-party corroboration, issuer confirmation pending). 2009-12-18: Invesco $0.07760 vs Yahoo $0.073.
+- IEF: 239 issuer / 238 Yahoo events; Yahoo omits 2026-12-01 $0.305785.
+- XLU: 79 / 79 dates match after applying the pre-2025-12-05 0.5 share-basis factor; maximum amount difference $0.000415.
+- XLP: 79 / 79 dates match; 2009-12-18 SSGA $0.171410 vs Yahoo $0.249.
+
+Using official distributions, maximum daily total-return differences versus Yahoo adjusted-close returns in the portfolio window are QQQ 19.63 bps, IEF 33.37 bps, and XLP 29.24 bps. These differences are material enough that the final indicator and portfolio series must be reconstructed from reconciled issuer distributions rather than blindly using Yahoo adjusted close.
+
+### Audit implementation caution
+
+The downloaded OHLC is on a split-adjusted, dividend-excluded share basis. It is suitable for an internally consistent historical share ledger if all issuer distribution amounts are converted to the same basis. It is not the original unadjusted as-traded share denomination; document that normalized basis explicitly. The extracted CSV is currently held in a 90-day GitHub Actions artifact; archive it permanently before relying on it as a long-term research input.
