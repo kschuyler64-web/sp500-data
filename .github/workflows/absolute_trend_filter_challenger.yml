@@ -1,0 +1,46 @@
+name: Absolute trend filter challenger comparison
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Portfolio start date"
+        required: true
+        default: "2007-01-01"
+      end_date:
+        description: "Last valuation date"
+        required: true
+        default: "2026-12-03"
+      cost_bps:
+        description: "Transaction cost per traded side in basis points"
+        required: true
+        default: "5"
+  push:
+    branches: [main]
+    paths:
+      - "research/absolute_trend_filter_challenger.py"
+      - ".github/workflows/absolute_trend_filter_challenger.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  absolute-trend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install isolated research dependencies
+        run: pip install duckdb pandas numpy exchange-calendars
+      - name: Run controlled comparison
+        run: |
+          python research/absolute_trend_filter_challenger.py --start "${{ github.event.inputs.start_date || '2007-01-01' }}" --end "${{ github.event.inputs.end_date || '2026-12-03' }}" --cost-bps "${{ github.event.inputs.cost_bps || '5' }}" --out absolute_trend_output
+      - name: Upload comparison outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: absolute-trend-filter-challenger
+          path: absolute_trend_output/
+          if-no-files-found: error
