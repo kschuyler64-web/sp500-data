@@ -139,3 +139,8 @@ The preliminary 25% QQQ sizing comparison still uses the adjusted-open proxy and
 - SPY's official State Street distribution reconciliation remains outstanding. Existing SPY Yahoo action data is a fallback/cross-check only until reconciled.
 
 Next authorized work remains narrowly scoped: retrieve and audit QQQ and SPY distributions; construct explicit-cashflow daily inputs for SPY, QQQ, IEF, XLP; reproduce frozen Candidate A; rerun only Candidate A versus the fixed 25% QQQ challenger; update research records. Do not optimize further QQQ weights or alter Candidate A.
+
+
+### QQQ Invesco distribution workflow failure and correction (2026-12-08)
+
+The first two dispatches (`48075758477`, `48075798753`) both failed at `/product/search` with HTTP 406. The API request used a spoofed Chrome-like User-Agent and omitted the required Invesco Referer. The independently maintained connector confirms that Invesco's edge WAF rejects browser UA strings and may cache 406 responses by URL. Updated the script to use an identifying non-browser User-Agent, `Referer: https://www.invesco.com/`, JSON Accept header, rotate query parameter order on 406, and retry transient 5xx. Fix commit `74acd55b2cf3040c857dcc138a63d234bae6f917`. The fix is untested until the user reruns the workflow. No issuer ledger has been produced.
