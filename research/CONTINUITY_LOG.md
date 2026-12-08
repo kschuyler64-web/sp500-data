@@ -419,3 +419,21 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Official-only results: Candidate A control $857,791.36 ending value, 11.3956% CAGR, -17.3169% max drawdown; QQQ overlay $991,100.52, 12.2065% CAGR, -19.2323% max drawdown. The overlay's ending value is 15.54% higher, but max drawdown is 1.915 percentage points deeper and Sharpe is lower.
 - Current audit manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`. The earlier provisional-input run manifest is marked superseded.
 - Remaining gates: genuinely independent second implementation; expanded end-to-end synthetic coverage; external independent review. Do not describe the work as third-party audited.
+
+
+## 2026-12-08 — Phase 2B final official-only audit status (supersedes earlier provisional QQQ notes)
+
+- Final official-only GitHub Actions run: `48138440255`; artifact `16203620629`; ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`.
+- Eight accounting primitive tests and two Rule A integration tests passed. Full-run workflow checks include signal reproduction, no partial month, NAV bridge, initial purchase cost, and per-trade fee assertions.
+- A row-level fee allocation bug was found in an intermediate ledger: a price-column vector was used instead of the execution-date scalar. Portfolio-level costs and NAV were unaffected, but row-level rebalance fee cells were malformed. It was corrected; the final run verifies each initial purchase, rebalance, and distribution-reinvestment fee equals 5 bps of its own notional. Maximum per-row difference is approximately $1.14e-11.
+- Official-only normalized distribution input contains 611 issuer records, including 87 QQQ records (81 portfolio-period and 6 RSI warm-up). The raw Invesco ledger has 89 events; two before the warm-up are omitted from the normalized audit input.
+- The two secondary-only QQQ claims (2010-06-25 $0.089 and 2011-12-27 $0.049) are excluded from the audited signal and cashflow inputs and remain in `QQQ_secondary_unverified_distribution_exceptions.csv`. The 2020-09-21 $0.38824 Invesco issuer event absent from Yahoo is included. Do not describe the two secondary-only claims as included provisional distributions.
+- Final official-only results, 2007-01-03–2026-12-03, 5,012 sessions, $100,000 initial, 5 bps per side:
+  - Candidate A control: ending $857,791.36; CAGR 11.3956%; max DD -17.3169%; volatility 12.2568%; Sharpe 0.9462; 30 state changes; fees $10,822.22.
+  - Candidate A + 100% QQQ: ending $991,100.52; CAGR 12.2065%; max DD -19.2323%; volatility 14.1699%; Sharpe 0.8876; 43 state changes; fees $19,422.35.
+  - Overlay ends $133,309.16 (15.54%) above control, but has deeper drawdown, higher volatility, and lower Sharpe.
+- Independent ledger reconstruction: all 14 checks passed, including ending value, CAGR, max DD, volatility, Sharpe, gross buys/sells, 5-bps fee totals, state changes, NAV bridge, distribution settlement, signal reproduction, and no partial month.
+- A second independent full-period engine using the same pinned OHLC/action snapshot and official-only distribution ledger matched the primary daily equity curves within $0.00000000524, daily returns within 5e-11, daily fees within 5.82e-11, shares within 5.01e-11, and had zero state mismatches. 229 valid base-signal months and all 239 QQQ-lead decisions matched.
+- Second-engine validation bundle SHA-256: `dab9df4031c74ebbe1b2938a623383b783f27634a7b4bc5f2655d3f6b45470e8`; independent engine source SHA-256 `cd4a58b3ebcb97c4e4912e023d74b572688f44066356a3595adbaad019142c5e`.
+- All final artifacts are archived at `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
+- The model remains the audit subject only; no strategy adoption or replacement of Leading Candidate A has been authorized. Remaining step is final review/disposition of documented source exceptions and audit sign-off.
