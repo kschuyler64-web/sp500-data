@@ -216,3 +216,15 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - Canonical source URL: `https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet`. Required symbols SPY, XLU, QQQ, IEF, XLP. All five passed exact XNYS session equality for 5,012 portfolio sessions (2007-01-03–2026-12-03); duplicate date/ticker, null/nonpositive price, and required ticker checks passed.
 - Execution uses the established adjusted-open proxy, raw open × adjusted close / raw close. This remains a proxy, not issuer cashflow-based total-return accounting. Do not treat this experiment as the outstanding explicit-distribution audit.
 - Output hashes are recorded in `research/CHALLENGER_4_ABSOLUTE_TREND_FILTER_REPORT_2026-12-08.md` and artifact `output_hashes.json`.
+
+
+## 2026-12-08 — Point-in-time breadth source refresh and reproducibility
+
+- The prior stored breadth dataset from 2026-12-05 was generated with prices Parquet SHA-256 6ef9671e9fed082d9614ffb83fe8696e3b1ce4229b4eeeeeccbba76708a7142e and membership intervals SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa. Its point-in-time membership and breadth coverage were valid, but the price snapshot was no longer the current published release.
+- Rebuild using the upstream public release assets in GitHub Actions (hosted runner + DuckDB; do not retry local Parquet reader installation):
+  - prices SHA-256: 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d
+  - membership intervals SHA-256: bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa
+  - rebuilt breadth CSV SHA-256: fb451988f0b1784f2ff5f1741d31c02903ec600b8fe2f8cd930fda7af5930d1e
+- Build uses research/breadth_v21/build_sp500_breadth_v21.py with --membership-mode point-in-time; one primary source per ticker, supplemental patch/splice records merged; duplicate date/ticker and overlapping membership interval checks; SPY session calendar; split-adjusted dividend-excluded technical prices.
+- Quality: 5,012 sessions 2007-01-03–2026-12-03; active universe 498–508; minimum 50d coverage 98.80%, 200d coverage 98.41%; both metric flags pass all sessions. Volume coverage only 84.14%, so do not use historical volume breadth as a complete series without a separate validated source/coverage solution.
+- Workflow run 48106082874, artifact 16189120206, artifact ZIP SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9. Preserve exact hashes and artifact ID.
