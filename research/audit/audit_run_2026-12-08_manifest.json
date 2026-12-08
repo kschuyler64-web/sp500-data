@@ -1,7 +1,7 @@
 {
   "audit_id": "CANDIDATE_A_QQQ_OVERLAY_AUDIT_2026-12-08_RUN1",
   "subject": "Frozen Leading Candidate A with 100% QQQ-when-leading overlay; unchanged Leading Candidate A control",
-  "status": "Reproducible self-audit run; not independent third-party sign-off",
+  "status": "SUPERSEDED",
   "scope": {
     "portfolio_start": "2007-01-03",
     "portfolio_end": "2026-12-03",
@@ -102,5 +102,11 @@
     "Build a genuinely independent second implementation and reconcile all signals, trades, daily NAVs, and summary statistics.",
     "Expand synthetic tests to cover the complete event-driven portfolio lifecycle, including distribution entitlement, split, payable-date reinvestment, and terminal receivables.",
     "Obtain an external independent review of source data, assumptions, code, and outputs."
-  ]
+  ],
+  "superseded_reason": "Used provisional QQQ secondary-only distribution claims for 2010-06-25 and 2011-12-27; official-only input is now authoritative.",
+  "superseded_by": {
+    "workflow_run_id": 48138021515,
+    "artifact_id": 16201888057,
+    "artifact_zip_sha256": "f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b"
+  }
 }
