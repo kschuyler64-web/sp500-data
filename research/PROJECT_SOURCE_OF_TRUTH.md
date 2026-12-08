@@ -212,3 +212,13 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - No evidence to promote; no portfolio overlay or parameter variants. Exclude; Candidate A unchanged.
 - Report research/WEEKLY_SPY_MACD_HISTOGRAM_EVENT_STUDY_2026-12-08.md; run 48110827617; artifact 16191420223; SHA-256 512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9.
 - The six-theory sequential research list is complete; do not add further indicator theories without user instruction.
+
+
+## 10. Latest status update — 2026-12-08
+
+- The QQQ RSI sizing diagnostic compares unchanged Candidate A with 100% QQQ, 50% QQQ/50% SPY, and 25% QQQ/75% SPY during Candidate A risk-on months when QQQ's 14-month monthly Wilder RSI strictly leads SPY; otherwise risk-on allocation is 100% SPY. Candidate A defensive 75% IEF/25% XLP always overrides. Next common XNYS open; 5 bps per traded side; $100,000; 5,012 sessions 2007-01-03–2026-12-03.
+- Latest diagnostic: A $886,913.76 / 11.5825% CAGR / -17.3093% max DD; 100% QQQ $1,024,723.30 / 12.3947% / -19.0680%; 50% QQQ $960,378.61 / 12.0293% / -17.1934%; 25% QQQ $924,614.77 / 11.8160% / -16.5447%. See `research/QQQ_RSI_SIZING_DIAGNOSTIC_REPORT_2026-12-08.md` for full metrics and caveats.
+- User preference: Challenger 1's additional growth makes its slightly higher drawdown palatable. This is a stated risk/return preference only; no adoption. Candidate A stays frozen and Challenger 1 remains a challenger/preferred higher-growth alternative pending explicit-cashflow and robustness validation.
+- All four strategies exceeded the reported SPY B&H ending value $749,938.50 in the sample, but SPY B&H was 0-bps while strategies use 5 bps per traded side. Adjusted-open proxy accounting remains a caveat.
+- Six sequential supplemental theories are complete and excluded in tested forms. Challenger 4 absolute trend filter was rejected and is not to be resumed. Do not add new indicator theories without user direction.
+- Master handoff refreshed: `research/MASTER_HANDOFF_PROMPT_2026-12-08.md`. Continuity log updated. Permanent source architecture remains GitHub fork + ChatGPT Library; both must be updated and verified each substantive session.
