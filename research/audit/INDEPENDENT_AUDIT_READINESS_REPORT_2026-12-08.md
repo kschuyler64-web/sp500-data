@@ -375,3 +375,75 @@ Remaining audit work:
 4. Complete the final audit discrepancy register and sign-off.
 
 **Disposition:** Rule A is frozen for this audit. The combined model has a successful preliminary full-period run, but the result remains provisional and does not itself authorize replacing Leading Candidate A as the active model.
+
+
+## 9. Phase 2 — first explicit-cashflow engine run (2026-12-08)
+
+### Important correction before the accepted run
+
+An initial engine prototype rebalanced to target weights at every month-end signal, even when the allocation state had not changed. The archived original strategy implementation only trades when the target allocation changes. This was detected by a Rule A state-transition integration test. The monthly-rebalance prototype results ($861,137.57 for Candidate A and $997,027.35 for the overlay) are superseded and must not be cited as audit results.
+
+The corrected engine trades only on state transitions. It allows portfolio weights to drift while the target state remains unchanged, matching the original model logic. The original target-state change counts are reproduced: 30 transitions for Candidate A and 43 for the QQQ overlay.
+
+### Signal reproduction
+
+The issuer-ledger-derived, point-in-time total-return signal series was compared with the archived exploratory signal export over 239 overlapping completed months (January 2007 through November 2026):
+
+- Candidate A SPY/XLU base-signal mismatches: **0**.
+- QQQ-versus-SPY RSI leadership decision mismatches: **0**.
+- Maximum absolute monthly RSI difference: SPY **0.00094** RSI points; QQQ **0.16884** RSI points.
+- First valid Candidate A signal: **2007-11-30**; first execution: **2007-12-03**.
+- Partial December 2026 signal: **not emitted**.
+- Every signal execution occurs after its signal observation date.
+
+The small RSI numeric differences reflect using the issuer-reconciled distribution series rather than the provider adjusted-close series. They did not change any monthly discrete allocation decisions over the overlap.
+
+### Preliminary position-level performance
+
+The first transition-only explicit-cashflow run uses $100,000 initial capital, an initial 100% SPY purchase at the 2007-01-03 open, 5 bps on that initial purchase, 5 bps on every allocation buy/sell, and 5 bps on every dividend-reinvestment purchase at payable-date close.
+
+| Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
+|---|---:|---:|
+| Ending value | $857,791.36 | $993,160.75 |
+| CAGR | 11.3956% | 12.2182% |
+| Maximum drawdown | -17.3169% | -19.2323% |
+| Annualized volatility | 12.0385% | 13.7574% |
+| Sharpe (zero risk-free rate) | 0.9462 | 0.8883 |
+| Total trading costs | $10,822.22 | $19,461.81 |
+| Allocation state changes | 30 | 43 |
+| Open rebalance events | 30 | 43 |
+| Average QQQ weight | 0.00% | 41.15% |
+
+The QQQ overlay ends with $135,369.39 more wealth than the Candidate A control (+15.78%) and has a 0.823 percentage-point higher CAGR in this preliminary run. It also has a 1.915 percentage-point deeper maximum drawdown, higher volatility, and a lower zero-rate Sharpe ratio. This is a historical trade-off, not a conclusion that the overlay is superior on every risk measure.
+
+Maximum drawdown episodes:
+- Candidate A control: 2011-04-29 peak, 2011-08-08 trough, recovery 2012-08-06.
+- QQQ overlay: 2021-12-27 peak, 2022-10-20 trough, recovery 2023-12-08.
+
+The 11 frozen market-event windows have been recalculated from the new daily equity ledgers and are preserved in `event_window_returns.csv`. Selected peak-to-trough comparisons:
+- Great Recession: Candidate A -3.99%; overlay -3.99%.
+- 2015 correction: Candidate A -11.86%; overlay -11.09%.
+- 2015–16 correction: Candidate A -1.02%; overlay -1.15%.
+- 2018 Q4: Candidate A -7.17%; overlay -7.89%.
+- 2022 bear market: Candidate A -14.06%; overlay -17.45%.
+- COVID decline: Candidate A -1.37%; overlay -1.37%.
+
+### Accounting validation
+
+- Initial purchase appears as an explicit trade in the trade ledger.
+- Initial 5-bps cost is $49.9750, deducted from the $100,000 contribution.
+- Distribution entitlement is based on prior-close shares; a sale at ex-date open does not remove an already-earned receivable.
+- Receivables are paid on payable date and reinvested at close into the then-current target allocation, with 5 bps on purchases.
+- The XLU 2025-12-05 2-for-1 split is represented by doubling actual share count; the pre-split price series is reconstructed from split-adjusted OHLC.
+- Daily NAV bridge maximum absolute residual: less than `3e-10` dollars; zero rows exceed `1e-6` dollars.
+- Eight synthetic accounting primitive tests and the Rule A state-transition integration test pass locally. GitHub Actions full audit workflow adds checks for zero signal mismatches, no partial month, initial fees, transition-only trading, 22 event-window rows, and NAV bridge residuals.
+
+### Interpretation and limitations
+
+The corrected results are lower than the earlier exploratory output:
+- Candidate A: $857,791.36 versus $886,913.76 previously (-3.28%).
+- QQQ overlay: $993,160.75 versus $1,024,723.30 previously (-3.08%).
+
+The main methodological changes are explicit initial-entry cost, explicit payable-date dividend cashflows and reinvestment purchase costs, reconstructed as-traded execution prices, issuer-ledger distributions, and the position-level share/cash/receivable ledger. The signal decisions themselves match the old export exactly over the completed-month overlap.
+
+**This is a first reproducible position-level engine run, not final independent audit sign-off.** The remaining gates are: successful GitHub Actions reproduction of this exact run; official/SEC confirmation or explicit exception approval for the two provisional QQQ special distributions; independent second implementation; fuller end-to-end synthetic tests; and independent review of the data and accounting bridge. Do not use these preliminary results as audited performance until those gates are closed.
