@@ -10,7 +10,7 @@
 Can the same SPY/XLU 10-month relative-strength condition provide earlier entry/exit information if observed daily or weekly, without changing the frozen monthly control?
 
 ## Diagnostic definitions
-- Monthly control: month-end SPY/XLU adjusted-close ratio versus the ratio 10 completed calendar months earlier.
+- Monthly control: month-end SPY/XLU adjusted-close ratio versus the ratio 10 completed calendar months earlier. The signal history is filtered to the same 2007-01-01 in-sample start used by the frozen Candidate A backtest before calculating the 10-month lookback; no pre-start signal warm-up is introduced.
 - Daily raw: same ratio return recalculated at each daily close.
 - Daily confirmation: daily raw state must persist for five consecutive trading sessions.
 - Weekly raw: same calculation on the final SPY session of each W-FRI week.
