@@ -13,7 +13,7 @@
 
 **The earlier Phase 2A result is superseded.** It used two QQQ secondary-only entries (2010-06-25 $0.089 and 2011-12-27 $0.049) with unverified payable dates. Further reconciliation against Invesco issuer records, ETFIQ, and SEC quarterly distribution totals found no support for booking them as additional distributions. They are now excluded from both the point-in-time signal series and portfolio cashflows, and preserved only in `QQQ_secondary_unverified_distribution_exceptions.csv`.
 
-The current audited QQQ input contains only 89 Invesco issuer events across the full available history (81 in the portfolio period and 8 in the RSI warm-up). The normalized five-ETF ledger contains 611 issuer-sourced distribution records.
+The raw Invesco QQQ issuer ledger contains 89 events overall: 81 in the portfolio period, 6 in the two-year RSI warm-up, and 2 before the warm-up window. The two pre-warm-up events are not needed in the normalized audit input. The normalized five-ETF ledger contains 611 issuer-sourced distribution records, including 87 QQQ records (81 portfolio-period and 6 warm-up).
 
 ### Latest official-only run — reproduced successfully in GitHub Actions
 
@@ -29,7 +29,7 @@ The current audited QQQ input contains only 89 Invesco issuer events across the 
 
 The overlay finishes $133,309.16 higher (+15.54%) and has a 0.811 percentage-point higher CAGR, but its maximum drawdown is 1.915 percentage points deeper and its Sharpe ratio is lower. The discrete monthly signals remain unchanged versus the archived exploratory reference over 239 completed months: zero base-signal mismatches and zero QQQ-lead mismatches.
 
-The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. The official-only run was reproduced by GitHub Actions run `48138021515`, artifact `16201888057` (ZIP SHA-256 `f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b`). The local and GitHub outputs are byte-for-byte identical for the daily ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON. The signal-check JSON differs only in the reference-file path; all numerical checks match.
+The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. The final official-only run was completed by GitHub Actions run `48138440255`, artifact `16203620629` (ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`). An independent reconstruction from the saved daily, trade/event, distribution-entitlement, and signal ledgers reproduces all reported summary metrics, gross buys/sells, 5-bps fees, state changes, and NAV bridge within tolerance. This is an independent ledger reconstruction, not a second full portfolio simulation from raw market data.
 
 ## 1. Audited model definition
 
@@ -339,7 +339,7 @@ This replaces any earlier implication that the defensive sleeve should be rebala
 - Rule A integration tests: 2 passed, including payable-date/state-transition timing.
 - Final validated audit artifact: `16201103769`; ZIP SHA-256: `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`.
 - The artifact contains the pinned five-ETF input snapshot, daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, monthly signal ledger, signal-reproduction check, summary, and run manifest.
-- Permanent Library archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
+- Permanent Library archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
 - The audit engine and Rule A integration tests are in `research/audit/audit_backtest_explicit_cashflow_portable.py` and `research/audit/test_rule_a_state_transition.py`. The final validated distribution-entitlement ledger includes the strategy identifier for every event.
 
 ### Signal reproduction
@@ -364,10 +364,10 @@ These are the first position-level explicit-cashflow results using Rule A, 5 bps
 | Annualized volatility | 12.2568% | 14.1699% |
 | Sharpe, risk-free rate = 0 | 0.9462 | 0.8883 |
 | Allocation-state changes | 30 | 43 |
-| Total transaction fees | $10,822.22 | $19,461.81 |
-| Gross buys + sells | $21.64 million | $38.92 million |
+| Total transaction fees | $10,822.22 | $19,422.35 |
+| Gross buys + sells | $21.64 million | $38.84 million |
 
-The QQQ overlay ends with $135,369.39 more wealth than the unchanged Candidate A control, a 15.78% difference in terminal value and approximately 0.823 percentage points of additional CAGR. It also has a deeper maximum drawdown, higher volatility, and lower Sharpe in this preliminary run.
+The QQQ overlay ends with $133,309.16 more wealth than the unchanged Candidate A control, a 15.54% difference in terminal value and approximately 0.811 percentage points of additional CAGR. It also has a deeper maximum drawdown, higher volatility, and lower Sharpe in this preliminary run.
 
 Maximum drawdown dates:
 - Candidate A control: peak April 29, 2011; trough August 8, 2011; recovered August 6, 2012.
@@ -381,8 +381,8 @@ Average portfolio weights:
 
 - Initial 2007-01-03 SPY purchase charged $49.9750, corresponding to 5 bps of purchase notional.
 - All trades and distribution reinvestments use 5 bps per traded side.
-- Trade/event-ledger fee sums reconcile to summary fees within approximately $0.00000000003 for both portfolios.
-- Expected transaction fees equal 5 bps times gross buys plus gross sells.
+- Every trade-level fee is 5 bps of that trade's notional; the maximum per-row fee difference is approximately $0.0000000000114.
+- Trade/event-ledger fee sums independently reconcile to summary fees; total fees equal 5 bps times gross buys plus gross sells.
 - Maximum absolute daily NAV bridge residual is approximately $0.0000000002; zero daily rows exceed $0.000001.
 - Terminal unpaid distribution receivables: $0 for both portfolios.
 - The daily portfolio ledger, trade/event ledger, and distribution-entitlement ledger are retained separately.
@@ -391,12 +391,13 @@ Average portfolio weights:
 
 The new result is materially different from the earlier exploratory $1.025 million QQQ-overlay result because the preliminary audit engine uses Rule A rather than repeated monthly rebalancing, charges the initial purchase, explicitly accounts for distributions and their reinvestment, and applies a position-level NAV bridge. Do not compare the two as if they were identical methodologies.
 
-Two end-to-end Rule A integration tests have now passed in workflow `48136823980`: same-state signals do not rebalance; and a distribution payable on a state-transition date is not available to the opening rebalance, remains receivable after the ex-date holder sells, and is settled/reinvested at the close.
+Eight accounting primitive tests and two Rule A end-to-end integration tests passed in workflow `48138440255`. The integration tests verify same-state signals do not rebalance and that a distribution payable on a state-transition date is unavailable to the opening rebalance, remains receivable after the ex-date holder sells, and is settled/reinvested at the close.
+
+The independent reconstruction is documented in `research/audit/INDEPENDENT_RECONSTRUCTION_RULE_A_2026-12-08.md`; all 14 checks passed, including independent reproduction of ending value, CAGR, drawdown, volatility, Sharpe, gross buys/sells, fees, state changes, NAV bridge, distribution settlement, and signal decisions.
 
 Remaining audit work:
-1. Preserve the documented QQQ secondary-source exceptions; they remain excluded unless direct issuer/SEC evidence is later obtained. Retain the 2020-09-21 Invesco issuer event.
-2. Independently reproduce the performance statistics from the archived ledgers and recheck all fee/cashflow mechanics.
-3. Complete the final audit discrepancy register and sign-off.
+1. Retain the documented QQQ secondary-source exceptions as excluded unless direct issuer/SEC evidence is later obtained; retain the 2020-09-21 Invesco issuer event.
+2. Complete the final audit discrepancy register and sign-off.
 
 **Disposition:** Rule A is frozen for this audit. The official-only combined model has a preliminary full-period run; it is not a strategy adoption decision and does not authorize replacing Leading Candidate A as the active model.
 
@@ -514,3 +515,12 @@ The current result is now reproducible, but it is not yet an independent third-p
 2. Reconcile every monthly signal, allocation transition, trade, distribution entitlement, cashflow, daily NAV, and summary metric between the two implementations.
 3. Expand synthetic end-to-end tests around split dates, ex-date sales, payable-date transitions, multiple simultaneous distributions, and terminal receivables.
 4. Have an independent reviewer inspect the data-source hierarchy, corporate-action handling, execution assumptions, code, and outputs.
+
+
+### Phase 2B fee-ledger correction and independent reconstruction
+
+A row-level audit found that an intermediate version of the trade/event ledger used a price-column vector rather than the execution-date scalar when allocating rebalance fees to individual ETF trades. Portfolio-level fees and NAV were correct, but the affected row-level fee cells were malformed. The engine was corrected to use the execution-date price, and the final workflow now asserts that every initial purchase, rebalance trade, and distribution reinvestment has a fee equal to 5 bps of its own notional. The final run passes this assertion; the maximum per-row difference is approximately $0.0000000000114.
+
+The official-only input excludes the two secondary-only QQQ claims. This produces the authoritative preliminary overlay result of **$991,100.52**, not the earlier provisional-event result of $993,160.75. The earlier provisional-event run is retained only for provenance and is superseded.
+
+The independent reconstruction is saved in `research/audit/INDEPENDENT_RECONSTRUCTION_RULE_A_2026-12-08.md` and in the Library archive. It recalculates the summary from saved ledgers without calling the backtest engine. All 14 independent checks pass. The independent reconstruction is not a second full portfolio simulation from raw data; source-exception disposition and final audit sign-off remain open.
