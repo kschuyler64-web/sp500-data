@@ -211,3 +211,13 @@
 - Script research/weekly_macd_histogram_event_study.py (commit bac767cf4a99a8ad728dc181aded4c04bb202af9); workflow .github/workflows/weekly-macd-histogram-event-study.yml (commit a72c9eca9096ccf1dc6bb55b8977f2b734fb0b70).
 - Successful run 48110827617; artifact 16191420223; ZIP SHA-256 512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9; 79,187 bytes; expires 2027-03-08.
 - The current pre-agreed six-theory indicator sequence is complete: short-term relative momentum, market breadth, VIX expansion, RSP/SPY relative-strength slope, weekly RSI persistence/rollover, weekly MACD histogram. All six were excluded in the tested forms. Do not add new indicator theories or expand scope without the user's direction.
+
+
+## 2026-12-08 — Master handoff refreshed; Challenger 1 preference recorded
+
+- Created a self-contained master handoff at `research/MASTER_HANDOFF_PROMPT_2026-12-08.md`, including frozen Leading Candidate A, QQQ RSI sizing results, all six completed/excluded theory tests, rejected Challenger 4, data-source discrepancies and workarounds, known user-shared/downloaded Library inventory, GitHub fork/branch inventory, unresolved cashflow/out-of-sample items, and mandatory GitHub + ChatGPT Library maintenance.
+- User stated that Challenger 1's additional growth makes its slightly higher drawdown palatable. Record this as a preference for a higher-growth risk tradeoff, not as adoption or permission to modify Candidate A. Candidate A remains frozen; Challenger 1 remains a challenger.
+- QQQ sizing diagnostic remains the comparison authority for the four-row table: Candidate A $886,913.76; 100% QQQ $1,024,723.30; 50% QQQ/50% SPY $960,378.61; 25% QQQ/75% SPY $924,614.77. All exceeded reported SPY buy-and-hold $749,938.50 ending wealth, but the benchmark is 0-bps while strategies use 5 bps per traded side. All use adjusted-open proxy accounting, not fully reconciled explicit distribution cashflows.
+- No new backtest was run and no allocation/model rule changed. The six approved indicator tests remain complete and excluded; Challenger 4 remains abandoned.
+- Permanent repository reminder: GitHub fork `kschuyler64-web/sp500-data` and ChatGPT Library `/Investment_Research/` are both required durable stores. Update and independently verify both after every substantive session.
+- Handoff Library upload: `/Investment_Research/MASTER_HANDOFF_PROMPT_2026-12-08.md` (upload succeeded in this session). GitHub handoff commit: `70d682a195f71721dcbdeb3efbfce481334687e3`.
