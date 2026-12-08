@@ -158,3 +158,16 @@ The same 11 frozen market-event windows were compared. The Great Recession remai
 Reproducibility: `research/spy_5bps_cost_correction.py`. Library copy: `/Investment_Research/SPY_5BPS_BENCHMARK_CORRECTION_2026-12-08/`. The SPY distribution source remains Yahoo action-field data rather than an issuer-audited ledger; candidate curves retain the adjusted-open approximation. This correction resolves the benchmark cost mismatch only, not the broader accounting-validation work.
 
 **Current project status remains holding pattern.** Do not start further theory tests, optimize candidates, or change Leading Candidate A unless the user explicitly authorizes it.
+
+
+## 11.2. Phase 2A — Rule A preliminary explicit-cashflow audit (2026-12-08)
+
+The user approved Rule A: rebalance only when the discrete allocation state changes among 100% SPY, 100% QQQ, and defensive 75% IEF / 25% XLP. Same-state month-end signals do not trigger trades; existing holdings drift naturally. Distribution cash is settled at the close on/after payable date and reinvested into current state target weights with 5 bps cost, without resetting existing holdings.
+
+Successful workflow `48135891025`, artifact `16202026866`. Signal comparison passed across 239 completed months with zero base-signal or QQQ-lead decision mismatches and no partial December signal. NAV bridge max residual approximately $2e-10; zero rows over $1e-6; fee ledger reconciles; terminal receivables zero.
+
+Preliminary results (2007-01-03–2026-12-03, 5,012 sessions, $100k initial, 5 bps/side):
+- Candidate A control: $857,791.36 ending, 11.3956% CAGR, -17.3169% max DD, 12.2568% vol, 0.9462 Sharpe, 30 state changes, $10,822.22 fees.
+- Candidate A + 100% QQQ overlay: $993,160.75 ending, 12.2182% CAGR, -19.2323% max DD, 14.1697% vol, 0.8883 Sharpe, 43 state changes, $19,461.81 fees.
+
+Overlay ends 15.78% higher than control, but with deeper drawdown, higher volatility, and lower Sharpe. This is not a final audit-passed result or a model adoption. Remaining work: direct issuer/SEC confirmation or formal qualification of QQQ special events, independent ledger reconstruction, end-to-end payable-date/state-transition timing test, final audit sign-off. Archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
