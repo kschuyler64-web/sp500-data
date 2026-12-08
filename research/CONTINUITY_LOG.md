@@ -59,3 +59,11 @@
 - Workflow is prepared but has NOT been run. It preserves the raw issuer API response and emits a normalized CSV and SHA-256 manifest. User must manually dispatch the workflow from GitHub Actions; do not claim the ledger is retrieved or validated until its artifact is inspected.
 - Official product-page source: https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html. API implementation reference: https://github.com/Query-farm/vgi-etf-invesco (third-party connector documentation; the data endpoint itself is Invesco's public API).
 - Next: dispatch and inspect the QQQ audit artifact; reconcile its full date/amount series with the Invesco page and secondary histories; separately finish SPY official-source reconciliation; then construct and run the paired explicit-cashflow engine. Candidate A remains frozen; 25% QQQ remains a challenger only.
+
+
+## 2026-12-08 — QQQ Invesco audit first dispatch failure and fix
+
+- Manual workflow runs `48075758477` and `48075798753` both failed at the initial `/product/search` catalog request with HTTP 406; dependency setup succeeded, the distribution endpoint was never reached, and no artifact was uploaded.
+- Root cause identified from the independent connector's live client implementation: Invesco's edge WAF rejects spoofed browser User-Agents (since Nov 2026), requires an identifying non-browser User-Agent plus `Referer: https://www.invesco.com/`, and may cache 406 responses by exact URL. The first version sent a Chrome-like UA and omitted Referer.
+- Corrected `research/qqq_invesco_distribution_audit.py` to send the required identifying UA, Accept header and Referer, rotate query parameter order on 406 to bypass a poisoned CDN cache key, and retry transient 5xx responses. Fix commit `74acd55b2cf3040c857dcc138a63d234bae6f917`.
+- The corrected workflow has NOT yet been rerun. Next action: manually rerun workflow and inspect artifact; do not infer API access success from the code fix alone.
