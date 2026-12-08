@@ -89,7 +89,7 @@ def metrics(returns, equity, turnover, changes, exit_count, reentry_count,
         "BIL_sleeve_session_share": float(bil_days/max(1,len(r))),
     }
 
-def simulate(label, base_weights, opn, close, cnn_score, overlay):
+def simulate(label, base_weights, opn, close, bil_distribution, cnn_score, overlay):
     dates = base_weights.index
     start_pos = dates.get_loc(START)
     if not isinstance(start_pos, (int, np.integer)):
@@ -320,8 +320,8 @@ def main():
         bw=bw.loc[test_dates]
         base_name=base_label+" — matched base"
         overlay_name=base_label+" — CNN 10% BIL overlay"
-        base_summary,base_daily,base_events=simulate(base_name,bw,opn,close,cnn_score,False)
-        over_summary,over_daily,over_events=simulate(overlay_name,bw,opn,close,cnn_score,True)
+        base_summary,base_daily,base_events=simulate(base_name,bw,opn,close,bil_distribution,cnn_score,False)
+        over_summary,over_daily,over_events=simulate(overlay_name,bw,opn,close,bil_distribution,cnn_score,True)
         summaries.extend([base_summary,over_summary])
         daily_outputs.extend([base_daily,over_daily])
         if not over_events.empty:
