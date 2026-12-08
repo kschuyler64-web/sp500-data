@@ -192,7 +192,7 @@ def run_one(prices,ledgers,sig,overlay=True):
             if ex not in session_set: raise ValueError(f'Ex-date not a trading session {t} {ex}')
             pay_sess=next((d for d in dates if d>=pay),None)
             # distribution amount on actual as-traded share basis. XLU source values are original pre/post-split units.
-            item={'ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
+            item={'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
             pay_map.setdefault(pay_sess,[])
             if pay_sess is not None: pay_map[pay_sess].append(item)
             dist_events.append({**item,'entitled_shares':None,'receivable':None,'paid_session':pay_sess})
