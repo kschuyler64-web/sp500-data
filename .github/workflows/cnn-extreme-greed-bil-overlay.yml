@@ -41,11 +41,17 @@ jobs:
         run: |
           PRICE_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/prices.sha256)
           CNN_SHA=$(cut -d' ' -f1 data/cnn_greed_overlay/cnn_fear_greed.sha256)
+          BIL_SHA=$(sha256sum data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv | cut -d' ' -f1)
+          BIL_DIST_SHA=$(sha256sum data/research_inputs/BIL_official_distributions_2021-2026.csv | cut -d' ' -f1)
           python research/cnn_extreme_greed_bil_overlay_four_candidates.py \
             --parquet data/cnn_greed_overlay/prices.parquet \
             --cnn-csv data/cnn_greed_overlay/cnn_fear_greed.csv \
+            --bil-csv data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv \
+            --bil-distributions data/research_inputs/BIL_official_distributions_2021-2026.csv \
             --prices-sha256 "$PRICE_SHA" \
             --cnn-sha256 "$CNN_SHA" \
+            --bil-sha256 "$BIL_SHA" \
+            --bil-dist-sha256 "$BIL_DIST_SHA" \
             --out output/cnn_extreme_greed_bil_overlay
       - name: Upload full research artifact
         uses: actions/upload-artifact@v4
