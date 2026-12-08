@@ -323,7 +323,7 @@ References:
 - XLP: https://etfiq.com/funds/xlp/dividends ; https://www.mutualfund.com/etf/xlp/dividends
 
 
-## 9. Phase 2A — user-approved Rule A and preliminary explicit-cashflow rerun (2026-12-08)
+## 9. Phase 2B — user-approved Rule A and official-only explicit-cashflow audit (2026-12-08)
 
 ### Rule A is now frozen
 
@@ -342,9 +342,9 @@ This replaces any earlier implication that the defensive sleeve should be rebala
 
 ### Successful workflow and artifacts
 
-- GitHub Actions run: `48136823980`; conclusion: success.
-- Rule A integration tests: 2 passed, including payable-date/state-transition timing.
-- Final validated audit artifact: `16201103769`; ZIP SHA-256: `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`.
+- GitHub Actions run: `48138440255`; conclusion: success.
+- Eight accounting primitive tests and two Rule A integration tests passed, including payable-date/state-transition timing and per-trade 5-bps assertions.
+- Final official-only audit artifact: `16203620629`; ZIP SHA-256: `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`.
 - The artifact contains the pinned five-ETF input snapshot, daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, monthly signal ledger, signal-reproduction check, summary, and run manifest.
 - Permanent Library archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
 - The audit engine and Rule A integration tests are in `research/audit/audit_backtest_explicit_cashflow_portable.py` and `research/audit/test_rule_a_state_transition.py`. The final validated distribution-entitlement ledger includes the strategy identifier for every event.
@@ -359,9 +359,9 @@ The audit reconstructed point-in-time monthly total-return indices from issuer d
 - Maximum absolute RSI difference: SPY 0.0009392; QQQ 0.1688423.
 - No partial December 2026 signal was emitted. The last completed signal is November 30, 2026, with next-session execution December 1, 2026.
 
-### Preliminary full-period results
+### Full-period official-only results
 
-These are the first position-level explicit-cashflow results using Rule A, 5 bps per traded side, $100,000 initial capital, and the same 5,012-session window. They are preliminary, not an audit-passed or adopted model result.
+These are the final official-only position-level explicit-cashflow results under Rule A, 5 bps per traded side, $100,000 initial capital, and the same 5,012-session window. They are independently reproduced by a second full engine and by an independent ledger reconstruction. Final audit sign-off remains separate from this reproducibility result.
 
 | Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
 |---|---:|---:|
@@ -374,7 +374,7 @@ These are the first position-level explicit-cashflow results using Rule A, 5 bps
 | Total transaction fees | $10,822.22 | $19,422.35 |
 | Gross buys + sells | $21.64 million | $38.84 million |
 
-The QQQ overlay ends with $133,309.16 more wealth than the unchanged Candidate A control, a 15.54% difference in terminal value and approximately 0.811 percentage points of additional CAGR. It also has a deeper maximum drawdown, higher volatility, and lower Sharpe in this preliminary run.
+The QQQ overlay ends with $133,309.16 more wealth than the unchanged Candidate A control, a 15.54% difference in terminal value and approximately 0.811 percentage points of additional CAGR. It also has a deeper maximum drawdown, higher volatility, and lower Sharpe.
 
 Maximum drawdown dates:
 - Candidate A control: peak April 29, 2011; trough August 8, 2011; recovered August 6, 2012.
@@ -400,13 +400,13 @@ The new result is materially different from the earlier exploratory $1.025 milli
 
 Eight accounting primitive tests and two Rule A end-to-end integration tests passed in workflow `48138440255`. The integration tests verify same-state signals do not rebalance and that a distribution payable on a state-transition date is unavailable to the opening rebalance, remains receivable after the ex-date holder sells, and is settled/reinvested at the close.
 
-The independent reconstruction is documented in `research/audit/INDEPENDENT_RECONSTRUCTION_RULE_A_2026-12-08.md`; all 14 checks passed, including independent reproduction of ending value, CAGR, drawdown, volatility, Sharpe, gross buys/sells, fees, state changes, NAV bridge, distribution settlement, and signal decisions.
+The independent ledger reconstruction is documented in `research/audit/INDEPENDENT_RECONSTRUCTION_RULE_A_2026-12-08.md`; all 14 checks passed. A second full simulation using a separate engine is documented in `research/audit/INDEPENDENT_SECOND_ENGINE_REPRODUCTION_RULE_A_2026-12-08.md`; the daily equity curves match within $0.00000000524, daily returns within 5e-11, and all allocation states and monthly decisions match.
 
 Remaining audit work:
 1. Retain the documented QQQ secondary-source exceptions as excluded unless direct issuer/SEC evidence is later obtained; retain the 2020-09-21 Invesco issuer event.
 2. Complete the final audit discrepancy register and sign-off.
 
-**Disposition:** Rule A is frozen for this audit. The official-only combined model has a preliminary full-period run; it is not a strategy adoption decision and does not authorize replacing Leading Candidate A as the active model.
+**Disposition:** Rule A is frozen for this audit. The official-only combined model has passed automated accounting checks, an independent ledger reconstruction, and a second full-engine reproduction. The QQQ secondary-only claims remain excluded and documented. This is not a strategy adoption decision and does not authorize replacing Leading Candidate A as the active model.
 
 
 ## 9. Phase 2A — first explicit-cashflow engine run (superseded by official-only QQQ correction; historical results only)
