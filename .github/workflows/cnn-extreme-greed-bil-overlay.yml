@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "research/cnn_extreme_greed_bil_overlay_four_candidates.py"
+      - "data/research_inputs/BIL_daily_raw_2021-02-01_2026-12-03.csv"
+      - "data/research_inputs/BIL_official_distributions_2021-2026.csv"
       - ".github/workflows/cnn-extreme-greed-bil-overlay.yml"
   workflow_dispatch:
 
