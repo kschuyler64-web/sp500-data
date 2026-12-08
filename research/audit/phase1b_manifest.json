@@ -189,5 +189,36 @@
       "sha256": "5b0b7a3b5a9d2ae9ab854792eaa16142dceb5cba6ccd1fc6d7b9222777e40e49",
       "bytes": 548
     }
+  },
+  "price_snapshot_artifact": {
+    "workflow_run_id": 48132646705,
+    "artifact_id": 16200756137,
+    "artifact_zip_sha256": "b6509fc9f59958adc21a272425d3b0c33572781c6edfaa4009c33bfddd3c4f81",
+    "artifact_expires": "2027-03-08T18:38:35Z",
+    "sanitized_snapshot_manifest_sha256": "a44aad35d60352bf46f0c1c54264c43d2f2d8cf6360aa73cb9b71284864aea2d",
+    "source_parquet_sha256": "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d",
+    "extracted_csv_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+    "rows": 35199
+  },
+  "permanent_archive": {
+    "library_folder": "/Investment_Research/Independent_Audit_2026-12-08",
+    "snapshot_csv": "five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv",
+    "snapshot_csv_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+    "sanitized_manifest": "snapshot_manifest.json",
+    "sanitized_manifest_sha256": "a44aad35d60352bf46f0c1c54264c43d2f2d8cf6360aa73cb9b71284864aea2d",
+    "calendar_validation": "calendar_validation.csv",
+    "split_events": "split_events.csv",
+    "issuer_distribution_files": [
+      "SPY_SSGA_official_distributions.csv",
+      "QQQ_Invesco_official_distributions.csv",
+      "IEF_official_iShares_distributions.csv",
+      "SSGA_historical_distributions.xlsx"
+    ],
+    "reconciliation_outputs": [
+      "distribution_reconciliation_summary.csv",
+      "issuer_vs_yahoo_distribution_reconciliation.csv",
+      "official_total_return_vs_yahoo_adjclose_diagnostics.csv",
+      "phase1b_manifest.json"
+    ]
   }
 }
