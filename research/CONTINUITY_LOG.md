@@ -87,3 +87,10 @@
 - CSV, raw JSON, manifest, and probe ZIP uploaded to Library /Investment_Research/.
 - Added reproducible full-ledger SPY retrieval/normalization script and workflow: script commit 93df8627800ff78c364f833a4095b3bb816b7d29; workflow commit 4ff0337053c633632a1e45921212c5edba69c708. This new full-ledger workflow has not been dispatched; normalized ledger was built from the preserved raw probe response.
 - Next: compare SPY issuer distributions to canonical Parquet corporate-action rows and validate SPY/QQQ ledgers together against dividend-excluded OHLC. No explicit-cashflow backtest until date/amount/split-basis reconciliation is complete. Leading Candidate A remains frozen; 25% QQQ remains challenger only.
+
+
+## 2026-12-08 — Next paired issuer/Parquet validation queued
+
+- Added combined manual workflow .github/workflows/spy_qqq_issuer_parquet_reconciliation.yml and script research/spy_qqq_issuer_parquet_reconciliation.py. It reruns both official issuer API downloads, downloads the canonical Parquet on GitHub Actions, extracts SPY/QQQ dividend/split corporate actions using DuckDB, and emits exact date/amount comparisons, split events, and input hashes. It does not backtest.
+- Script commit ec0bb4bd34a9d0c809443097ba1193cc5171d56a; workflow commit 9fee9013c9827e39396f147655f8111ac86c92ce.
+- User must manually dispatch https://github.com/kschuyler64-web/sp500-data/actions/workflows/spy_qqq_issuer_parquet_reconciliation.yml. Next step after completion: inspect matched/missing/mismatched dates and split basis. Do not proceed to explicit cashflow engine until this audit is reconciled.
