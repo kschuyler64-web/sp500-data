@@ -172,3 +172,19 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - Root cause: Invesco edge WAF requires a non-browser identifying User-Agent and `Referer: https://www.invesco.com/`; a spoofed Chrome UA is rejected. The CDN can cache 406 responses by exact URL. This behavior and workaround are documented in Query.Farm's independently maintained connector client (`src/client.ts`).
 - Script corrected to use identifying UA + Referer + Accept, rotate query parameter order after 406, and retry transient 5xx. Commit `74acd55b2cf3040c857dcc138a63d234bae6f917`.
 - Awaiting a new manual dispatch. No QQQ ledger retrieved yet.
+
+
+## QQQ Invesco issuer distribution ledger retrieved (2026-12-08)
+
+- Corrected manual workflow succeeded twice: run #3 48076265340 and run #4 48076306870. Run #4 artifact 16173488564 (qqq-invesco-official-distribution-audit), SHA-256 069c6f0e91068810da42e14b862b8e0d2da684f12af34d24f2ee6104348900bc.
+- The Invesco public catalog resolved QQQ to CUSIP 46090E103; issuer distribution endpoint returned 89 rows, 2003-12-24 through 2026-09-21. 89 unique ex-dates, sorted chronologically; no missing ex-dates, amounts, record dates, or pay dates.
+- Normalized CSV SHA-256: c10b971789727aba9001831e3c053b16d6b6b7d4811574226914a6cad69cfd05. Raw issuer JSON SHA-256: 25807607a7def041ee754a1ba9bce47cad78197213ad115095226712cd9a9ea7. Manifest SHA-256: fd41ba12ad247a6c0bb68464c3c1ac5233d794a31a4d135bf21d2679c08c4132.
+- Preserve issuer values as USD/share; do not adjust or transform distribution amounts. One tax-character anomaly requires reconciliation: 2023-12-27 $0.21584 total distribution has ordinary income 0 and blank capital-gain/return-of-capital classifications. Do not infer a category; the total amount remains the issuer-reported distribution.
+- Files preserved in Library /Investment_Research/: QQQ_Invesco_official_distributions.csv, QQQ_Invesco_distribution_manifest.json, QQQ_Invesco_raw_distribution_response.json, and qqq-invesco-official-distribution-audit.zip.
+- Earlier HTTP 406 failures (48075758477, 48075798753) remain documented as resolved by identifying User-Agent + Invesco Referer + query rotation. Corrected script commit 74acd55b2cf3040c857dcc138a63d234bae6f917.
+
+## SPY State Street issuer endpoint probe (2026-12-08)
+
+- State Street's public historical-distributions endpoint identified from the independent SPDR data updater: https://www.ssga.com/bin/v1/ssmp/fund/dividend-distribution?country=us&language=en&role=intermediary&product=etfs&ticker=SPY.
+- Added schema-preserving probe script research/spy_ssga_distribution_probe.py and manual workflow .github/workflows/spy_ssga_distribution_probe.yml. Script commit 345bb9398f0f84712b13eef070e29d9422452004; workflow commit 1897cd8e6d8584b7b343ad09c6d0b85f970950ea.
+- Pending user dispatch. It saves the raw response and schema manifest without normalizing or assuming field names. Do not treat SPY issuer distributions as retrieved until a successful run and artifact inspection.
