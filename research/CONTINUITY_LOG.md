@@ -407,3 +407,15 @@ The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely dupl
 ## Final validated artifact pointer (2026-12-08 19:00 UTC)
 
 The final run after adding strategy identifiers to every distribution-entitlement record is GitHub Actions run `48136823980`, artifact `16201103769`, ZIP SHA-256 `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`. Two Rule A integration tests passed in that workflow. This final artifact supersedes earlier Phase 2A ZIPs and includes the strategy-tagged distribution-entitlement ledger. The summary statistics are unchanged.
+
+
+### 2026-12-08 — official-only QQQ input correction and full audit workflow passed
+
+- Two QQQ secondary-only claims (2010-06-25 $0.089 and 2011-12-27 $0.049) are now **excluded** from audited signal and cashflow inputs. Neither has a verified Invesco issuer record, record date, or payable date; quarterly totals and issuer-aligned history do not support them as additional distributions. They are preserved in `research/audit/QQQ_secondary_unverified_distribution_exceptions.csv`.
+- Current QQQ input uses 89 Invesco issuer events total: 81 in the portfolio period, 6 in the two-year RSI warm-up, and 2 before the warm-up. The normalized five-ETF distribution file has 611 records.
+- Official-only local run and GitHub Actions run match byte-for-byte for daily portfolio ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON. Signal-check JSON differs only in the literal local/workflow reference-file path.
+- Successful workflow: `48138021515`; artifact `16201888057`; ZIP SHA-256 `f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b`.
+- All workflow tests passed: 8 synthetic accounting primitive tests, 2 Rule A integration tests, pinned source hash, 239 completed-month signal reproduction with zero discrete mismatches, no partial month, 5-bps initial/trade/reinvestment fee checks, transition-only rebalancing, 22 event-window rows, and daily NAV bridge.
+- Official-only results: Candidate A control $857,791.36 ending value, 11.3956% CAGR, -17.3169% max drawdown; QQQ overlay $991,100.52, 12.2065% CAGR, -19.2323% max drawdown. The overlay's ending value is 15.54% higher, but max drawdown is 1.915 percentage points deeper and Sharpe is lower.
+- Current audit manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`. The earlier provisional-input run manifest is marked superseded.
+- Remaining gates: genuinely independent second implementation; expanded end-to-end synthetic coverage; external independent review. Do not describe the work as third-party audited.
