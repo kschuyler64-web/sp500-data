@@ -110,7 +110,7 @@ The attached reconciliation files preserve official issuer amounts and Yahoo act
 
 **XLP — 2009-12-18:** State Street reports $0.171410; Yahoo reports $0.249. ETFIQ and MutualFund.com independently report $0.171410, supporting the State Street amount. Treat the Yahoo value as an apparent vendor error and use $0.171410.
 
-**QQQ:** The Invesco API ledger contains 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco API ledger (2010-06-25, $0.089; 2011-12-27, $0.049). Further review of multiple independent dividend-history providers shows both dates as distinct events, with reported payable dates of June 30, 2010 and December 29, 2011, respectively. The 2010 event is therefore not treated as a duplicate of the June 18 issuer event. The two 2010/2011 events remain provisionally included pending issuer/SEC confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
+**QQQ:** The Invesco API ledger contains 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco API ledger (2010-06-25, $0.089; 2011-12-27, $0.049). Further review of multiple independent dividend-history providers shows both dates as distinct events, with reported payable dates of June 30, 2010 and December 29, 2011, respectively. The 2010 event is therefore not treated as a duplicate of the June 18 issuer event. The two secondary-only 2010/2011 claims are excluded from the audited input: no issuer record, record date, or payable date was found, and quarterly totals do not support them as additional distributions. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
 
 ### Reconciliation artifacts
 
@@ -128,7 +128,7 @@ The manifest records source-file and output-file SHA-256 hashes. Existing price 
 | A-002 | High | Original exploratory engine omitted the initial purchase fee and first-session price movement. | Remediated: initial 100% SPY purchase is executed at the 2007-01-03 open, charged 5 bps, and first-session movement is included. |
 | A-003 | High | The original QQQ output artifact omitted its exact five-ETF input snapshot. | Remediated: the 35,199-row snapshot is archived in the Library and included in the Phase 2A workflow artifact; source and extract hashes are recorded. |
 | A-004 | High | Original daily output lacked position-level ledgers. | Remediated for the preliminary run: daily portfolio ledger, trade/event ledger, distribution-entitlement ledger, signal ledger, and run manifest have been produced and archived. |
-| A-005 | High | QQQ has two secondary-corroborated events absent from the current Invesco API, one issuer-only event versus Yahoo, and one amount conflict. | Partially resolved: 2010-06-25 $0.089 and 2011-12-27 $0.049 are included as separately sourced provisional events; 2020-09-21 $0.38824 issuer event is included. Direct issuer/SEC confirmation remains open. |
+| A-005 | High | QQQ has two secondary-corroborated events absent from the current Invesco API, one issuer-only event versus Yahoo, and one amount conflict. | Partially resolved: 2010-06-25 $0.089 and 2011-12-27 $0.049 are excluded and preserved in a separate secondary-source exception ledger; 2020-09-21 $0.38824 issuer event is included. Reopen only if direct issuer/SEC evidence is later obtained. |
 | A-006 | Medium | SPY, QQQ, XLP, and IEF have issuer-versus-Yahoo amount or event discrepancies. | Preserve source values separately; resolve material exceptions and use issuer records where supported. |
 | A-007 | Medium | XLU issuer distribution values require a 0.5 pre-split share-basis factor for the 2025-12-05 2-for-1 split. | Apply and test the dated factor. |
 | A-008 | Medium | The reported `one_way_turnover` is actually gross buys plus sells (sum of absolute weight changes). | Relabel gross turnover and report one-way turnover as half of gross. Cost calculation itself uses gross traded notional and 5 bps per side. |
@@ -255,8 +255,8 @@ With the two unsupported 2010-06-25 and 2011-12-27 QQQ secondary entries exclude
 ### QQQ unresolved events
 
 - **2009-12-18:** Invesco $0.07760 versus Yahoo $0.073. Third-party historical listings also show approximately $0.0776; retain the issuer amount provisionally.
-- **2010-06-25:** Yahoo-only $0.089. Multiple independent sources list this as a separate event with a June 30, 2010 payable date, in addition to the June 18 issuer event. Treat as a provisionally corroborated event, not a duplicate; obtain official issuer/SEC confirmation.
-- **2011-12-27:** Yahoo-only $0.049. Multiple independent sources list this as a distinct event with a December 29, 2011 payable date. Treat as provisionally corroborated; obtain official issuer/SEC confirmation.
+- **2010-06-25:** Yahoo-only $0.089. Multiple independent sources list this as a separate event with a June 30, 2010 payable date, in addition to the June 18 issuer event. Exclude from the audited ledger; no verified issuer, record, or payable date was found.
+- **2011-12-27:** Yahoo-only $0.049. Multiple independent sources list this as a distinct event with a December 29, 2011 payable date. Exclude from the audited ledger; no verified issuer, record, or payable date was found.
 - **2020-09-21:** Invesco $0.38824 event absent from Yahoo. Use the issuer event provisionally.
 
 Independent corroboration for the two omitted QQQ events:
@@ -307,7 +307,7 @@ Eight synthetic accounting primitive tests passed in GitHub Actions run `4813349
 - QQQ 2020-09-21: MutualFund.com and Finabase report $0.3882/$0.38824, matching Invesco's $0.38824 and confirming Yahoo's missing event.
 - IEF 2026-12-01: StockAnalysis, Fidelity, and Finabase report approximately $0.305785 and a December 4 payment, matching iShares.
 - XLP 2009-12-18: ETFIQ and MutualFund.com report $0.171410, matching SSGA rather than Yahoo's $0.249.
-- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049: Finabase, DRIPCalc, StocksPriceHistory, and Yahoo independently list these as separate events. They remain provisionally included pending direct issuer/SEC confirmation.
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049: Finabase, DRIPCalc, StocksPriceHistory, and Yahoo independently list these as separate events. They are excluded from the audited input; secondary-source mentions are preserved as exceptions only.
 
 References:
 - SPY: https://stockanalysis.com/etf/spy/dividend/ ; https://twelvedata.com/markets/568728/etf/nyse/spy/historical-data/dividends
@@ -394,14 +394,14 @@ The new result is materially different from the earlier exploratory $1.025 milli
 Two end-to-end Rule A integration tests have now passed in workflow `48136823980`: same-state signals do not rebalance; and a distribution payable on a state-transition date is not available to the opening rebalance, remains receivable after the ex-date holder sells, and is settled/reinvested at the close.
 
 Remaining audit work:
-1. Resolve or formally qualify the two provisionally corroborated QQQ distributions (2010-06-25 $0.089 and 2011-12-27 $0.049) and retain the 2020-09-21 Invesco issuer-only event evidence.
+1. Preserve the documented QQQ secondary-source exceptions; they remain excluded unless direct issuer/SEC evidence is later obtained. Retain the 2020-09-21 Invesco issuer event.
 2. Independently reproduce the performance statistics from the archived ledgers and recheck all fee/cashflow mechanics.
 3. Complete the final audit discrepancy register and sign-off.
 
 **Disposition:** Rule A is frozen for this audit. The combined model has a successful preliminary full-period run, but the result remains provisional and does not itself authorize replacing Leading Candidate A as the active model.
 
 
-## 9. Phase 2 — first explicit-cashflow engine run (2026-12-08)
+## 9. Phase 2A — first explicit-cashflow engine run (superseded by official-only QQQ correction)
 
 ### Important correction before the accepted run
 
@@ -470,7 +470,7 @@ The corrected results are lower than the earlier exploratory output:
 
 The main methodological changes are explicit initial-entry cost, explicit payable-date dividend cashflows and reinvestment purchase costs, reconstructed as-traded execution prices, issuer-ledger distributions, and the position-level share/cash/receivable ledger. The signal decisions themselves match the old export exactly over the completed-month overlap. This official-only run supersedes the previous run that had provisionally included two unsupported secondary QQQ events; excluding them changes overlay ending wealth by about $2,060, but does not change any monthly discrete signal decisions.
 
-**The first position-level engine run has now been reproduced successfully by GitHub Actions.** Workflow run `48136196527` succeeded; artifact `16203205115` (ZIP SHA-256 `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`). The daily portfolio ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON are byte-for-byte identical between the local run and the GitHub Actions run. The signal-check JSON differs only in the local versus workflow reference-file path; all 239-month counts, mismatches, and RSI-difference values are identical. All workflow checks passed: state-transition integration test, pinned source hash, calendar validation, signal reproduction, no partial month, initial fee, transition-only trading, 22 event-window rows, and daily NAV bridge.
+**The Phase 2A position-level engine run was reproduced successfully by GitHub Actions, but its QQQ input ledger was subsequently corrected and the Phase 2A performance numbers are superseded.** Workflow run `48136196527` succeeded; artifact `16203205115` (ZIP SHA-256 `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`). The daily portfolio ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON are byte-for-byte identical between the local run and the GitHub Actions run. The signal-check JSON differs only in the local versus workflow reference-file path; all 239-month counts, mismatches, and RSI-difference values are identical. All workflow checks passed: state-transition integration test, pinned source hash, calendar validation, signal reproduction, no partial month, initial fee, transition-only trading, 22 event-window rows, and daily NAV bridge.
 
 **This is reproducible self-audit evidence, not final independent audit sign-off.** Remaining gates: a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review of the data and accounting bridge. The two secondary-only QQQ claims are excluded and documented as exceptions; they do not enter the current audited input unless future issuer/SEC evidence is obtained. Do not describe the model as independently audited or validated for live investment use.
 
