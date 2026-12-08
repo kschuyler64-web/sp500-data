@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from audit_backtest_explicit_cashflow_portable import run_one, TICKERS
+from audit_backtest_explicit_cashflow_portable import run_one, TICKERS, rebalance
 
 class RuleAStateTransitionTests(unittest.TestCase):
     def test_same_state_signals_do_not_rebalance_and_transition_does(self):
