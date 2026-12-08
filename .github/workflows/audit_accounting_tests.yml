@@ -1,0 +1,22 @@
+name: Independent audit accounting synthetic tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audit_accounting_tests.yml"
+      - "research/audit/audit_accounting_core.py"
+      - "research/audit/test_audit_accounting_core.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run synthetic accounting tests
+        working-directory: research/audit
+        run: python -m unittest -v test_audit_accounting_core.py
