@@ -19,6 +19,7 @@ TICKERS=['SPY','XLU','QQQ','IEF','XLP']
 FEE=0.0005
 INITIAL=100000.0
 SPLIT_DATE=pd.Timestamp('2025-12-05')
+EVENTS=[('Great Recession','2007-10-09','2009-03-09'),('2015 correction','2015-05-21','2015-08-25'),('2015-16 correction','2015-11-03','2016-02-11'),('2018 volatility shock','2018-01-26','2018-02-08'),('2018 Q4 decline','2018-09-20','2018-12-24'),('COVID decline','2020-02-19','2020-03-23'),('2022 bear market','2022-01-03','2022-10-12'),('2023 correction','2023-07-31','2023-10-27'),('2025 correction','2025-02-19','2025-04-08'),('2026 correction 1','2026-01-27','2026-03-30'),('2026 correction 2','2026-10-06','2026-11-20')]
 
 # ---------- Distribution source loading ----------
 def load_ledgers(distribution_file):
@@ -292,6 +293,10 @@ def run_one(prices,ledgers,sig,overlay=True):
         prev_nav=end_nav
     daily=pd.DataFrame(daily)
     daily['drawdown']=daily.equity/daily.equity.cummax()-1
+    trough_idx=daily.drawdown.idxmin(); trough_date=daily.loc[trough_idx,'date']
+    peak_idx=daily.loc[:trough_idx,'equity'].idxmax(); peak_date=daily.loc[peak_idx,'date']; peak_value=daily.loc[peak_idx,'equity']
+    recovery_rows=daily[(daily.date>trough_date)&(daily.equity>=peak_value)]
+    recovery_date=recovery_rows.date.iloc[0] if len(recovery_rows) else pd.NaT
     years=(daily.date.iloc[-1]-daily.date.iloc[0]).days/365.25
     rets=daily.daily_return.iloc[1:]
     sd=rets.std(ddof=1)
@@ -299,6 +304,8 @@ def run_one(prices,ledgers,sig,overlay=True):
              'start':str(daily.date.iloc[0].date()),'end':str(daily.date.iloc[-1].date()),'observations':len(daily),
              'initial_capital':INITIAL,'initial_fee':init_fee,'ending_value':float(daily.equity.iloc[-1]),
              'CAGR':float((daily.equity.iloc[-1]/INITIAL)**(1/years)-1),'max_drawdown':float(daily.drawdown.min()),
+             'max_drawdown_peak_date':str(peak_date.date()),'max_drawdown_trough_date':str(trough_date.date()),
+             'max_drawdown_recovery_date':str(recovery_date.date()) if pd.notna(recovery_date) else None,
              'annualized_volatility':float(sd*np.sqrt(252)),'Sharpe_rf0':float(rets.mean()/sd*np.sqrt(252)) if sd else np.nan,
              'total_fees':float(fees_total),'gross_buys':float(gross_buys_total),'gross_sells':float(gross_sells_total),
              'allocation_state_changes':int(allocation_state_changes),'open_rebalance_events':int(open_rebalance_events),
@@ -351,6 +358,18 @@ def main():
     pd.concat(all_daily,ignore_index=True).to_csv(OUT/'daily_portfolio_ledger.csv',index=False,float_format='%.15g')
     pd.concat(all_trades,ignore_index=True).to_csv(OUT/'trade_and_event_ledger.csv',index=False,float_format='%.15g')
     pd.concat(all_dist,ignore_index=True).to_csv(OUT/'distribution_entitlement_ledger.csv',index=False,float_format='%.15g')
+    event_rows=[]
+    for d in all_daily:
+        indexed=d.set_index('date').sort_index()
+        for name,peak_date,trough_date in EVENTS:
+            peak=pd.Timestamp(peak_date); trough=pd.Timestamp(trough_date)
+            if peak not in indexed.index or trough not in indexed.index: raise RuntimeError(f'Missing frozen event date {name}: {peak} or {trough}')
+            window=indexed.loc[peak:trough,'equity']
+            event_rows.append({'strategy':d.strategy.iloc[0],'event':name,'peak_date':peak,'trough_date':trough,
+                'peak_value':indexed.loc[peak,'equity'],'trough_value':indexed.loc[trough,'equity'],
+                'peak_to_trough_return':indexed.loc[trough,'equity']/indexed.loc[peak,'equity']-1,
+                'worst_drawdown_within_window':float((window/window.cummax()-1).min())})
+    pd.DataFrame(event_rows).to_csv(OUT/'event_window_returns.csv',index=False,float_format='%.15g')
     manifest={'audit_engine':'position-level explicit cashflow engine v0.1','run_at_utc':pd.Timestamp.utcnow().isoformat(),
       'price_snapshot_sha256':hashlib.sha256(price_file.read_bytes()).hexdigest(),'distribution_input_sha256':hashlib.sha256(distribution_file.read_bytes()).hexdigest(),'reference_signal_sha256':hashlib.sha256(reference_file.read_bytes()).hexdigest() if reference_file.exists() else None,'portfolio_start':str(START.date()),'portfolio_end':str(END.date()),
       'fee_bps_per_side':5,'initial_capital':INITIAL,'signal_method':'Issuer-ledger point-in-time total-return indices; monthly SPY/XLU ratio versus 10 completed months; 14-month Wilder RSI QQQ vs SPY; two-year pre-start RSI warm-up; first valid base signal 2007-11-30 executed 2007-12-03.',
