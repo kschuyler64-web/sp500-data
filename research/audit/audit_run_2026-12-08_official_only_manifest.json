@@ -105,11 +105,13 @@
     "trade_and_event_ledger.csv": "068f3c7c20771816dd2cd3a59b292e8d23b96b65cc3ad491b528837eecd11e0e",
     "distribution_entitlement_ledger.csv": "852048547a332335d3cb83b73be825507042f745567cee99224e928423d9fdc5",
     "monthly_signal_ledger.csv": "341f3ece8d2cef3090e2b0113066f71d5a909df1b5b9d74fae22cf32c97fcc1a",
-    "event_window_returns.csv": "5502dd8a4b60693853c8bdae34725fbed389df2b27edc4551391be89dc46c1be"
+    "event_window_returns.csv": "5502dd8a4b60693853c8bdae34725fbed389df2b27edc4551391be89dc46c1be",
+    "signal_reproduction_check.json": "ba627c72bc02aed5bfd8dc23329417ced9d6605560559b9d0867843230154e36"
   },
   "remaining_gates": [
     "Genuinely independent second implementation.",
     "Additional end-to-end synthetic coverage for multiple simultaneous distributions, split/ex-date interactions, and terminal receivables.",
     "External independent review of data, code, assumptions, and outputs."
-  ]
+  ],
+  "audit_status_note": "GitHub Actions reproduced the official-only run byte-for-byte. This is not an independent second implementation; that remains the next major gate."
 }
