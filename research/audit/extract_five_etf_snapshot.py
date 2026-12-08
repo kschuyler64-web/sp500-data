@@ -14,6 +14,7 @@ TICKERS = ["SPY", "XLU", "QQQ", "IEF", "XLP"]
 DATA_START = "1995-01-01"
 PORTFOLIO_START = "2007-01-03"
 DATA_END = "2026-12-03"
+EXPECTED_SOURCE_SHA256 = "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d"
 OUT = pathlib.Path("independent_audit_snapshot")
 OUT.mkdir(exist_ok=True)
 PARQUET = pathlib.Path(tempfile.gettempdir()) / "canonical_prices_audit.parquet"
@@ -51,6 +52,8 @@ def download_and_hash():
 def main():
     retrieval = datetime.now(timezone.utc).isoformat()
     source = download_and_hash()
+    if source["sha256"] != EXPECTED_SOURCE_SHA256:
+        raise RuntimeError("Canonical Parquet hash changed; stop and review the new source before any audit run.")
     con = duckdb.connect()
     q = f"""
       SELECT CAST(date AS DATE) AS date, ticker, open, high, low, close, volume,
