@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install analysis dependencies
-        run: pip install duckdb pandas numpy
+        run: pip install duckdb pandas numpy scipy exchange-calendars
       - name: Download current published point-in-time data
         run: |
           mkdir -p research_input research_output
@@ -50,6 +50,14 @@ jobs:
             --min-coverage "$MIN_COVERAGE" \
             --min-volume-coverage "$MIN_VOLUME_COVERAGE" \
             --output research_output/sp500_breadth_current.csv
+      - name: Run matched Candidate A control and 200-day breadth exit overlay
+        run: |
+          python research/breadth_200d_exit_overlay.py \
+            --prices research_input/prices.parquet \
+            --breadth research_output/sp500_breadth_current.csv \
+            --start 2007-01-01 --end 2026-12-03 --cost-bps 5 \
+            --repository-commit "$(cat research_output/repository_commit.txt)" \
+            --out research_output/breadth_200d_test
       - name: Validate date coverage, membership mode, flags, and create manifest
         run: |
           python - <<'PY'
@@ -88,7 +96,7 @@ jobs:
       - name: Upload reproducible breadth snapshot and audits
         uses: actions/upload-artifact@v4
         with:
-          name: point-in-time-sp500-breadth-current-canonical-2026-12-08
+          name: point-in-time-sp500-breadth-and-exit-overlay-2026-12-08
           path: |
             research_output/sp500_breadth_current.csv
             research_output/breadth_source_selection.csv
@@ -96,4 +104,12 @@ jobs:
             research_output/input_sha256.txt
             research_output/repository_commit.txt
             research_output/quality_manifest.json
+            research_output/breadth_200d_test/summary.csv
+            research_output/breadth_200d_test/daily_equity.csv
+            research_output/breadth_200d_test/monthly_decisions.csv
+            research_output/breadth_200d_test/event_windows.csv
+            research_output/breadth_200d_test/event_study_metrics.csv
+            research_output/breadth_200d_test/event_study_events.csv
+            research_output/breadth_200d_test/methodology.json
+            research_output/breadth_200d_test/output_hashes.json
           if-no-files-found: error
