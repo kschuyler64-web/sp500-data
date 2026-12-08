@@ -185,7 +185,7 @@ def main():
     pd.DataFrame(event_rows).to_csv(os.path.join(a.out,"event_windows.csv"),index=False)
     meta={"source_url":URL,"retrieval_time_utc":datetime.now(timezone.utc).isoformat(),
         "portfolio_start":a.start,"portfolio_end":a.end,"warmup_start":str(warm),
-        "tickers":TICKERS,"source_counts":raw.groupby(["ticker","source"]).size().to_dict(),
+        "tickers":TICKERS,"source_counts":{f"{ticker}|{source}":int(count) for (ticker,source),count in raw.groupby(["ticker","source"]).size().items()},
         "rows_by_ticker":raw.groupby("ticker").size().to_dict(),
         "expected_xnys_sessions":len(expected),"calendar_check":"exact per-ticker session equality; no missing or extra dates",
         "signal":"Frozen Candidate A: month-end SPY adjusted close / XLU adjusted close versus 10 completed months earlier; strictly positive -> risk-on, otherwise 75% IEF / 25% XLP.",
