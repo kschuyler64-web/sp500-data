@@ -77,15 +77,15 @@ The attached reconciliation files preserve official issuer amounts and Yahoo act
 
 ### Specific exceptions
 
-**SPY — 2021-12-17:** Yahoo reports $1.633 per share; State Street reports $1.636431. The difference is $0.003431. Retain the issuer value as the provisional authoritative amount and preserve the discrepancy for final reconciliation.
+**SPY — 2021-12-17:** Yahoo reports $1.633 per share; State Street reports $1.636431. StockAnalysis and TwelveData independently report $1.636431, supporting the issuer amount. Treat the Yahoo action field as underreported.
 
 **XLU — 2025-12-05 split:** XLU underwent a 2-for-1 split. The State Street workbook's historical pre-split distribution amounts must be multiplied by 0.5 to align with the already split-adjusted Yahoo price basis. After this conversion, all 79 dates match and the maximum amount difference is $0.000415. Do not apply the split to Yahoo OHLC a second time.
 
-**IEF — 2026-12-01:** The iShares ledger contains a $0.305785 distribution absent from Yahoo's action field. Use the issuer amount in the cashflow ledger.
+**IEF — 2026-12-01:** The iShares ledger contains a $0.305785 distribution absent from Yahoo's action field. StockAnalysis, Fidelity, and Finabase independently report approximately $0.305785 and a December 4 payable date. Treat the Yahoo omission as a vendor-data gap; use the issuer amount.
 
-**XLP — 2009-12-18:** State Street reports $0.171410; Yahoo reports $0.249. The $0.077590 conflict is material. Preserve both source values; use the issuer value provisionally.
+**XLP — 2009-12-18:** State Street reports $0.171410; Yahoo reports $0.249. ETFIQ and MutualFund.com independently report $0.171410, supporting the State Street amount. Treat the Yahoo value as an apparent vendor error and use $0.171410.
 
-**QQQ:** The Invesco API ledger contains 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco API ledger (2010-06-25, $0.089; 2011-12-27, $0.049). Further review of multiple independent dividend-history providers shows both dates as distinct events, with reported payable dates of June 30, 2010 and December 29, 2011, respectively. The 2010 event is therefore not treated as a duplicate of the June 18 issuer event. These two events are provisionally corroborated but still need official issuer/SEC confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
+**QQQ:** The Invesco API ledger contains 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco API ledger (2010-06-25, $0.089; 2011-12-27, $0.049). Further review of multiple independent dividend-history providers shows both dates as distinct events, with reported payable dates of June 30, 2010 and December 29, 2011, respectively. The 2010 event is therefore not treated as a duplicate of the June 18 issuer event. The two 2010/2011 events remain provisionally included pending issuer/SEC confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
 
 ### Reconciliation artifacts
 
@@ -225,7 +225,7 @@ Using official issuer distributions converted to the same split-adjusted share b
 | XLU | 0.0009 bps | 0.17 bps | 2010-12-17 |
 | XLP | 0.0066 bps | 29.24 bps | 2009-12-18 |
 
-The largest daily discrepancies are consistent with the event/amount exceptions above. Adding the two independently corroborated 2010-06-25 and 2011-12-27 QQQ distributions reduces QQQ's maximum adjusted-close mismatch from 19.63 bps to 14.55 bps; the remaining largest difference is the Invesco 2020-09-21 $0.38824 distribution missing from Yahoo's action field. These are not merely cosmetic source differences: they affect the daily total-return series used to build indicators or portfolio returns. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
+Adding the two independently corroborated 2010-06-25 and 2011-12-27 QQQ distributions reduces QQQ's maximum adjusted-close mismatch from 19.63 bps to 14.55 bps; the remaining largest difference is the Invesco 2020-09-21 $0.38824 distribution missing from Yahoo's action field. SPY's 2021 amount and XLP's 2009 amount are independently corroborated in favor of issuer records; IEF's missing 2026 event is corroborated by three independent sources. These are Yahoo action-field omissions or amount errors, not unresolved issuer values in most cases. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
 
 ### QQQ unresolved events
 
@@ -273,3 +273,19 @@ A proposed explicit-cashflow accounting policy is preserved at `research/audit/E
 - Frozen Candidate A 10-month in-sample lookback and original two-year RSI warm-up; full-history RSI is diagnostic only.
 
 Eight synthetic accounting primitive tests passed in GitHub Actions run `48133494584`. These validate isolated mechanics only; they do not constitute a full historical engine validation or portfolio backtest.
+
+
+### Independent corroboration of distribution exceptions
+
+- SPY 2021-12-17: StockAnalysis and TwelveData report $1.636431, matching SSGA rather than Yahoo's $1.633.
+- QQQ 2009-12-18: MutualFund.com and Finabase report $0.0776, matching Invesco rather than Yahoo's $0.073.
+- QQQ 2020-09-21: MutualFund.com and Finabase report $0.3882/$0.38824, matching Invesco's $0.38824 and confirming Yahoo's missing event.
+- IEF 2026-12-01: StockAnalysis, Fidelity, and Finabase report approximately $0.305785 and a December 4 payment, matching iShares.
+- XLP 2009-12-18: ETFIQ and MutualFund.com report $0.171410, matching SSGA rather than Yahoo's $0.249.
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049: Finabase, DRIPCalc, StocksPriceHistory, and Yahoo independently list these as separate events. They remain provisionally included pending direct issuer/SEC confirmation.
+
+References:
+- SPY: https://stockanalysis.com/etf/spy/dividend/ ; https://twelvedata.com/markets/568728/etf/nyse/spy/historical-data/dividends
+- QQQ: https://www.mutualfund.com/etf/qqq/dividends ; https://finabase.io/symbol/qqq/dividends
+- IEF: https://stockanalysis.com/etf/ief/dividend/ ; https://digital.fidelity.com/prgw/digital/research/quote?symbols=IEF ; https://finabase.io/symbol/ief/dividends
+- XLP: https://etfiq.com/funds/xlp/dividends ; https://www.mutualfund.com/etf/xlp/dividends
