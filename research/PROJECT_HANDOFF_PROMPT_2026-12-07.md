@@ -146,7 +146,7 @@ See research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md for the ten correction e
 The previously zero-cost SPY buy-and-hold benchmark has now been corrected to include one 5-bps initial buy-side cost. The zero-cost value of $749,938.50 was reproduced from the saved SPY OHLC plus Yahoo dividend-action input; after the $50 initial fee, ending wealth is **$749,563.53**, CAGR **10.6437%**, and maximum drawdown remains **-55.2014%**. No terminal sale fee is applied because all portfolios are marked to market on 2026-12-03.
 
 The four candidate paths were not changed or rerun. Their established results remain:
-- Candidate A: $886,913.76 / 11.5825% CAGR / -17.3093% max DD.
+\n- Initial-entry caveat: the four-candidate engine starts with 100% SPY already held and does not charge a separate setup purchase at the first valuation; this correction applies a 5-bps initial buy fee to SPY buy-and-hold only. For strict initial-entry symmetry, multiply candidate curves by 0.9995 as well (terminal wealth reductions: $443.46 for A, $512.36 for 100% QQQ, $480.19 for 50% QQQ, and $462.31 for 25% QQQ). This scaling leaves percentage drawdowns, event returns, recovery dates, and relative wealth ratios unchanged.\n- Candidate A: $886,913.76 / 11.5825% CAGR / -17.3093% max DD.
 - 100% QQQ: $1,024,723.30 / 12.3947% / -19.0680%.
 - 50% QQQ / 50% SPY: $960,378.61 / 12.0293% / -17.1934%.
 - 25% QQQ / 75% SPY: $924,614.77 / 11.8160% / -16.5447%.
