@@ -164,3 +164,11 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - A public open-source connector documents Invesco's keyless JSON API host `https://dng-api.invesco.com`: `/product/search` resolves ticker to CUSIP; the per-fund endpoint is `/cache/v1/accounts/en_US/shareclasses/{CUSIP}/distribution?idType=cusip&productType=ETF&loadType=initial`. Its parser identifies `distributions[]` with `exDate`, `recordDate`, `payDate`, `distributionAmountPerUnit`, `ordinaryIncomeDistribution`, `shortTermCapitalGainsDistribution`, `longTermCapitalGainsDistribution`, and `returnOfCapitalDistribution` fields. This is a documented third-party connector implementation of Invesco's public API, not an issuer API specification.
 - Added a no-secret GitHub Actions extraction workflow and script to capture the raw JSON, normalized per-share CSV, date/duplicate/null checks, and hashes. The workflow is manual-dispatch only and remains unrun. Do not treat the source as verified until the artifact is retrieved and checked against Invesco's published page and an independent history.
 - Files: `research/qqq_invesco_distribution_audit.py`; `.github/workflows/qqq_invesco_distribution_audit.yml`. Commits `85f0ad756179bc2663c184a140b019850dd016b6` and `29c8c85fb182b924e701fc2bfbc0a4af83d192db`.
+
+
+## QQQ Invesco API request failure and correction (2026-12-08)
+
+- Two manual workflow attempts failed at the Invesco product catalog request: run `48075758477` and run `48075798753`. Both returned HTTP 406 before any distribution endpoint call; no output artifact exists.
+- Root cause: Invesco edge WAF requires a non-browser identifying User-Agent and `Referer: https://www.invesco.com/`; a spoofed Chrome UA is rejected. The CDN can cache 406 responses by exact URL. This behavior and workaround are documented in Query.Farm's independently maintained connector client (`src/client.ts`).
+- Script corrected to use identifying UA + Referer + Accept, rotate query parameter order after 406, and retry transient 5xx. Commit `74acd55b2cf3040c857dcc138a63d234bae6f917`.
+- Awaiting a new manual dispatch. No QQQ ledger retrieved yet.
