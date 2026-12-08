@@ -172,14 +172,20 @@ def main():
         obs=pd.DatetimeIndex(raw.loc[(raw.ticker==t)&(raw.date>=start)&(raw.date<=end),"date"].sort_values())
         if len(expected.difference(obs)) or len(obs.difference(expected)): raise RuntimeError(f"{t} XNYS mismatch")
     cboe=read_vix(a.vix_cboe,"cboe"); fred=read_vix(a.vix_fred,"fred")
-    vix=cboe[(cboe.index>=pd.Timestamp("1995-01-01"))&(cboe.index<=end)]
+    cboe_history=cboe[(cboe.index>=pd.Timestamp("1995-01-01"))&(cboe.index<=end)]
     fred_overlap=pd.concat([cboe.rename("cboe"),fred.rename("fred")],axis=1).dropna()
-    if len(fred_overlap)<0.995*len(vix): raise RuntimeError(f"FRED/CBOE overlap too small: {len(fred_overlap)}/{len(vix)}")
+    if len(fred_overlap)<0.995*len(cboe_history): raise RuntimeError(f"FRED/CBOE overlap too small: {len(fred_overlap)}/{len(cboe_history)}")
     absdiff=(fred_overlap.cboe-fred_overlap.fred).abs()
     if absdiff.max()>0.05: raise RuntimeError(f"FRED/CBOE discrepancy exceeds 0.05 VIX points: {absdiff.max()}")
+    # CBOE's history file includes a small number of non-XNYS weekdays/holiday observations.
+    # Keep the official series for source cross-check, but construct weekly closes only from
+    # actual XNYS sessions so holiday rows cannot create artificial weekly bars.
+    all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range(cboe_history.index.min(),end)).tz_localize(None)
+    non_xnys=cboe_history.index.difference(all_xnys)
+    vix=cboe_history.reindex(all_xnys).dropna()
     vix_test=vix[(vix.index>=start)&(vix.index<=end)]
-    missing=expected.difference(vix_test.index); extra=vix_test.index.difference(expected)
-    if len(missing) or len(extra): raise RuntimeError(f"CBOE VIX/XNYS calendar mismatch: missing={list(missing[:5])}, extra={list(extra[:5])}")
+    missing=expected.difference(vix_test.index)
+    if len(missing): raise RuntimeError(f"CBOE VIX missing XNYS sessions: {list(missing[:5])}")
     weekly=make_weekly(vix)
     weekly.to_csv(os.path.join(a.out,"vix_weekly.csv"),index_label="week_last_session")
     vix.to_csv(os.path.join(a.out,"vix_daily_cboe.csv"),index_label="date")
@@ -234,7 +240,7 @@ def main():
       "start":a.start,"end":a.end,"sessions":len(expected),"vix_source_primary":"CBOE VIX_History.csv",
       "vix_crosscheck_secondary":"FRED VIXCLS","crosscheck_overlap_rows":len(fred_overlap),
       "crosscheck_abs_diff_max":float(absdiff.max()),"crosscheck_abs_diff_median":float(absdiff.median()),
-      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),
+      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),"cboe_non_xnys_rows_dropped":int(len(non_xnys)),"cboe_non_xnys_sample_dates":[str(x.date()) for x in non_xnys[:10]],
       "event_counts":eventcounts,
       "baseline_signal":"Frozen Candidate A: completed month-end SPY adjusted close / XLU adjusted close versus 10 completed months earlier; >0 = risk-on, otherwise 75% IEF / 25% XLP.",
       "primary_overlay":"At signal month M, latest actual weekly VIX observation on or before prior completed month-end M-1; VIX 3-week percent increase >25% and weekly close >=18; exit only if Candidate A risk-on.",
@@ -249,7 +255,7 @@ def main():
     for f in ["summary.csv","daily_equity.csv","monthly_decisions.csv","event_windows.csv","event_study_metrics.csv","event_study_events.csv","vix_weekly.csv","vix_daily_cboe.csv","vix_cboe_fred_crosscheck.csv","methodology.json"]:
         bb=Path(a.out,f).read_bytes(); out_hash[f]={"bytes":len(bb),"sha256":hashlib.sha256(bb).hexdigest()}
     Path(os.path.join(a.out,"output_hashes.json")).write_text(json.dumps(out_hash,indent=2))
-    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()))
+    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()),"CBOE non-XNYS rows dropped:",len(non_xnys))
     print("Event study counts:",eventcounts); print(metrics.to_string(index=False)); print(pd.DataFrame(summaries).to_string(index=False))
     print("XNYS sessions validated:",len(expected))
     if abs(summaries[0]["ending_value_100k"]-886913.76)>2:
