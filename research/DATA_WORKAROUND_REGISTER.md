@@ -457,3 +457,8 @@ The overlay ended $135,369.39 (15.78%) above the control, but had a deeper maxim
 - It verifies that the ex-date receivable is based on prior-close SPY shares; the receivable is excluded from the opening rebalance's spendable NAV; the model sells SPY and enters 75% IEF / 25% XLP at the open; the distribution is settled only at the close; and the paid cash is reinvested into IEF/XLP at the close with a 5-bps fee.
 - The two Rule A integration tests passed in GitHub Actions run `48136823980`.
 - This closes the end-to-end payable-date/state-transition timing test. Remaining work is independent reconstruction of results and formal disposition of the provisional QQQ special distributions / other source exceptions.
+
+
+## Final validated artifact pointer (2026-12-08 19:00 UTC)
+
+The final run after adding strategy identifiers to every distribution-entitlement record is GitHub Actions run `48136823980`, artifact `16201103769`, ZIP SHA-256 `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`. Two Rule A integration tests passed in that workflow. This final artifact supersedes earlier Phase 2A ZIPs and includes the strategy-tagged distribution-entitlement ledger. The summary statistics are unchanged.
