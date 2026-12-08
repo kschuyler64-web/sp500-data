@@ -1,0 +1,32 @@
+name: SPY QQQ issuer distributions vs canonical Parquet audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests duckdb pandas
+      - name: Retrieve QQQ issuer ledger
+        run: python research/qqq_invesco_distribution_audit.py
+      - name: Retrieve SPY issuer ledger
+        run: python research/spy_ssga_official_distribution_audit.py
+      - name: Compare issuer ledgers with canonical Parquet corporate actions
+        run: python research/spy_qqq_issuer_parquet_reconciliation.py
+      - name: Upload raw issuer ledgers, normalized ledgers and reconciliation
+        uses: actions/upload-artifact@v4
+        with:
+          name: spy-qqq-issuer-parquet-reconciliation
+          path: |
+            qqq_invesco_distribution_audit/*
+            spy_ssga_official_distribution_audit/*
+            issuer_parquet_reconciliation/*
+          if-no-files-found: error
+          retention-days: 90
