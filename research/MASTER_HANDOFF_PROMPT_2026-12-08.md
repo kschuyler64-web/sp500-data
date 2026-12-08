@@ -636,3 +636,14 @@ If a material issue is discovered, stop and correct it before presenting perform
 ## Next step
 
 Await the user's confirmation to mark Theory 1 excluded and proceed to Theory 2: market-breadth deterioration. Use the standardized exit-overlay framework and inspect existing point-in-time breadth datasets and their known quality issues before any retrieval. Do not begin Theory 2 until approved.
+
+
+# Theory 2 continuation addendum — 2026-12-08
+
+- Theory 1 short-term relative momentum is archived as excluded. Preserve its report/artifact; do not reopen without explicit instruction.
+- Theory 2 market breadth is now tested and excluded in its current form. Current point-in-time breadth was rebuilt from the current canonical price snapshot (prices SHA-256 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d; membership SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa; breadth CSV SHA-256 fb451988f0b1784f2ff5f1741d31c02903ec600b8fe2f8cd930fda7af5930d1e).
+- Breadth quality: 5,012 sessions 2007-01-03–2026-12-03, point-in-time membership, 50d/200d flags passed all dates; minimum coverage 98.80%/98.41%. Volume coverage 84.14%, so volume features excluded.
+- Event study: 200d breadth level AUC .671, p=.018; below 50% before 5/14 exits and 10/124 controls; precision 33.3%, recall 35.7%, FPR 8.1%, Fisher p=.00857. 50d level, four-week changes and washout/rebound were weak. Multiple-comparison caveat.
+- Portfolio overlay: prior month-end % above 200d <50%; exit-only and latched until Candidate A defensive. Control $886,913.76 reproduced. Overlay $416,527.90; CAGR 7.4272%; max DD -17.3093% (no improvement); vol 10.1216%; Sharpe .7597; 3,041 defensive sessions. Reduced ending wealth by $470,385.86 (53.04%) with no max drawdown benefit. Exclude; no threshold variants or new reentry rules.
+- Report: research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md. Script: research/breadth_200d_exit_overlay.py. Run 48106082874; artifact 16189120206; SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9.
+- Next theory in the user's approved sequence: volatility expansion. Primary predeclared trigger is weekly VIX 3-week increase >25%, only when weekly VIX close >=18. Diagnostics: weekly VIX level, 20-week SMA expansion, and acute spike (weekly VIX >=30 in prior 8 weeks or >=50% above 20-week SMA). Cross-check official CBOE daily VIX with FRED VIXCLS. Do not optimize thresholds.
