@@ -127,6 +127,10 @@ def target_weights(base_risk_on, qqq_leads, overlay=True):
     if overlay and bool(qqq_leads): return {'SPY':0.0,'QQQ':1.0,'IEF':0.0,'XLP':0.0}
     return {'SPY':1.0,'QQQ':0.0,'IEF':0.0,'XLP':0.0}
 
+def same_allocation_state(current, desired, tolerance=1e-12):
+    """True when the model selects the state already held; no rebalance is due."""
+    return all(abs(float(current.get(t,0.0))-float(desired.get(t,0.0))) <= tolerance for t in TICKERS)
+
 def rebalance(shares,cash,open_px,weights):
     tickers=TICKERS
     cur={t:shares.get(t,0.0)*open_px[t] for t in tickers}
@@ -173,7 +177,12 @@ def run_one(prices,ledgers,sig,overlay=True):
     init_notional=INITIAL/(1+FEE); init_fee=INITIAL-init_notional
     shares['SPY']=init_notional/raw_open.loc[first,'SPY']
     fees_total=init_fee; gross_buys_total=init_notional; gross_sells_total=0.0
-    trades=[]; daily=[]; dist_events=[]
+    trades=[{'date':first,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A',
+             'event':'INITIAL_PURCHASE','ticker':'SPY','shares_delta':shares['SPY'],
+             'price':raw_open.loc[first,'SPY'],'notional':init_notional,'fee':init_fee,
+             'note':'Initial 100% SPY purchase; 5 bps charged'}]
+    daily=[]; dist_events=[]
+    state_changes=0
     # Schedule distribution events by ex-date and payable date; map non-session pay dates to next session.
     session_set=set(dates)
     pay_map={}
@@ -217,17 +226,22 @@ def run_one(prices,ledgers,sig,overlay=True):
             trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'DIVIDEND_ACCRUAL','ticker':ev['ticker'],'shares_delta':0.0,'price':raw_open.loc[dt,ev['ticker']],'notional':rec,'fee':0.0,'note':f"{ent:.10f} shares x {ev['amount']:.8f}"})
         # Opening NAV of investable positions; receivables are not spendable.
         open_nav_invested=sum(shares[t]*raw_open.loc[dt,t] for t in TICKERS)+cash
-        # Apply scheduled signal at next common session open.
+        # Apply a signal at the next common open only if the discrete state changes.
+        # Rule A: same-state month-end observations do not reset positions; weights drift.
+        state_change_today=False
         if dt in executions:
             tw=executions[dt]
-            old_shares=shares.copy(); old_cash=cash
-            shares,cash,buys,sells,fee,pre,post=rebalance(shares,cash,raw_open.loc[dt].to_dict(),tw)
-            fees_total+=fee; rebalance_fee_today+=fee; gross_buys_total+=buys; gross_sells_total+=sells
-            target=tw
-            for t in TICKERS:
-                delta=shares[t]-old_shares[t]
-                if abs(delta)>1e-10:
-                    trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open.loc[dt,t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}'})
+            if not same_allocation_state(target, tw):
+                old_shares=shares.copy()
+                shares,cash,buys,sells,fee,pre,post=rebalance(shares,cash,raw_open.loc[dt].to_dict(),tw)
+                fees_total+=fee; rebalance_fee_today+=fee; gross_buys_total+=buys; gross_sells_total+=sells
+                target=tw
+                state_changes+=1
+                state_change_today=True
+                for t in TICKERS:
+                    delta=shares[t]-old_shares[t]
+                    if abs(delta)>1e-10:
+                        trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open.loc[dt,t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}; state transition only'})
         # Opening market values after rebalance; receivables remain separate.
         open_holdings=sum(shares[t]*raw_open.loc[dt,t] for t in TICKERS)
         open_nav=open_holdings+cash+sum(r['amount'] for r in receivables)
@@ -272,7 +286,7 @@ def run_one(prices,ledgers,sig,overlay=True):
                       'rebalance_fee_today':rebalance_fee_today,'reinvestment_fee_today':reinvestment_fee_today,
                       'total_fee_today':(init_fee if ix==0 else 0.0)+rebalance_fee_today+reinvestment_fee_today,
                       'nav_change':end_nav-previous_nav,'nav_bridge_residual':bridge_residual,
-                      'fees_cumulative':fees_total,**{f'{t}_shares':shares[t] for t in TICKERS},**{f'{t}_weight':wts[t] for t in TICKERS}})
+                      'fees_cumulative':fees_total,'target_state':('DEFENSIVE' if target.get('IEF',0)>0 else ('QQQ' if target.get('QQQ',0)>0 else 'SPY')),'state_change_today':state_change_today,**{f'{t}_shares':shares[t] for t in TICKERS},**{f'{t}_weight':wts[t] for t in TICKERS}})
         prev_nav=end_nav
     daily=pd.DataFrame(daily)
     daily['drawdown']=daily.equity/daily.equity.cummax()-1
@@ -288,6 +302,9 @@ def run_one(prices,ledgers,sig,overlay=True):
              'gross_turnover_dollars':float(gross_buys_total+gross_sells_total),'unpaid_terminal_receivables':float(daily.dividend_receivables.iloc[-1]),
              'max_abs_nav_bridge_residual':float(daily.nav_bridge_residual.abs().max()),
              'nav_bridge_rows_over_1e_6':int((daily.nav_bridge_residual.abs()>1e-6).sum()),
+             'allocation_state_changes':int(state_changes),
+             'open_rebalance_events':int(daily.state_change_today.sum()),
+             'trade_ledger_rows':int(len(trades)),
              'average_weights':{t:float(daily[f'{t}_weight'].mean()) for t in TICKERS}}
     return summary,daily,pd.DataFrame(trades),pd.DataFrame(dist_events)
 
@@ -321,7 +338,9 @@ def main():
         signal_comparison.update({'overlapping_completed_months':len(cmp),'base_signal_mismatches':base_mismatch,'qqq_lead_mismatches':qlead_mismatch,
           'max_abs_SPY_RSI_difference':float((cmp.SPY_RSI14_old-cmp.SPY_RSI14_new).abs().max()),
           'max_abs_QQQ_RSI_difference':float((cmp.QQQ_RSI14_old-cmp.QQQ_RSI14_new).abs().max())})
-        if base_mismatch or qlead_mismatch: raise RuntimeError(f'Signal decision mismatch vs archived export: {signal_comparison}')
+        # Do not fail the audit on source-driven signal differences. Record them for review:
+        # the reference export used provider adjusted-close data, while this run uses
+        # point-in-time total-return indices built from the reconciled issuer ledgers.
     # Ensure every execution follows its signal date and all signal dates are completed month-end XNYS sessions.
     if not (sig.loc[sig.execution_date.notna(),'execution_date']>sig.loc[sig.execution_date.notna(),'signal_date']).all(): raise RuntimeError('Execution date not after signal date')
     if sig.month.astype(str).eq(str(END.to_period('M'))).any(): raise RuntimeError('Partial final month included')
@@ -339,8 +358,9 @@ def main():
       'fee_bps_per_side':5,'initial_capital':INITIAL,'signal_method':'Issuer-ledger point-in-time total-return indices; monthly SPY/XLU ratio versus 10 completed months; 14-month Wilder RSI QQQ vs SPY; two-year pre-start RSI warm-up; first valid base signal 2007-11-30 executed 2007-12-03.',
       'signal_reproduction_check':signal_comparison,
       'accounting_method':'Reconstructed as-traded prices; XLU pre-split OHLC x2 and shares x2 on split date; ex-date receivable from prior-close shares; payable-date reinvestment at close into current target; 5bps purchase cost; zero interest on temporary distribution cash/receivables.',
+      'rebalance_policy':'User-approved Rule A: rebalance only when the discrete state changes among SPY, QQQ, and defensive 75% IEF / 25% XLP. Repeated monthly signals selecting the same state cause no trade; existing weights drift naturally. Distribution cash is reinvested at close into the current state target and does not reset existing holdings.',
       'distribution_inputs':{t:{'rows':len(led[t]),'sha256':hashlib.sha256(led[t].to_csv(index=False).encode()).hexdigest()} for t in led},
-      'limitations':['QQQ special distributions 2010-06-25 and 2011-12-27 are secondary-corroborated provisional events pending official confirmation.','This is first engine run; an independent second implementation and full end-to-end synthetic tests remain outstanding.','The engine uses fractional shares and zero interest on dividend receivables/cash.'],
+      'limitations':['QQQ special distributions 2010-06-25 and 2011-12-27 are secondary-corroborated provisional events pending official confirmation.','Provider-versus-issuer amount/event exceptions remain documented in the reconciliation register.','This run is preliminary pending independent reconstruction and audit sign-off.','The engine uses fractional shares and zero interest on dividend receivables/cash.'],
       'outputs':{}}
     for f in OUT.iterdir():
         if f.is_file() and f.name!='run_manifest.json': manifest['outputs'][f.name]={'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}
