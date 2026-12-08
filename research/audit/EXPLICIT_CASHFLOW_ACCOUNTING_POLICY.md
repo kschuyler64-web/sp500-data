@@ -116,15 +116,16 @@ The accounting primitives and Rule A state-transition behavior have automated co
 - Eight accounting-core primitive tests passed in GitHub Actions run `48133494584`: initial purchase cost; two-sided rotation cost; ex-date entitlement; ex-date buyer exclusion; distribution reinvestment fee; XLU split value neutrality; total-return index distribution treatment; NAV inclusion of receivables.
 - Two Rule A integration tests passed in workflow `48136823980`: repeated signals selecting the current state cause no rebalance; a subsequent state change triggers the rebalance; and a payable date coinciding with a state-transition open is settled only at the close, with the prior-close ex-date holder retaining the receivable and the cash reinvested at close.
 - The preliminary full-period daily NAV bridge has maximum absolute residual approximately $0.0000000002 and zero rows above $0.000001.
-- Trade-ledger fees reconcile to reported portfolio fees within floating-point tolerance.
-- No terminal unpaid receivables remain in the preliminary run.
+- The final workflow validates every initial purchase, rebalance, and distribution-reinvestment fee at exactly 5 bps of that trade's notional; maximum row-level residual is approximately $0.0000000000114.
+- An independent reconstruction from the saved ledgers reproduces ending value, CAGR, drawdown, volatility, Sharpe, gross buys/sells, fees, state changes, NAV bridge, distribution settlement, and signal decisions; all 14 checks passed.
+- No terminal unpaid receivables remain in the final official-only run.
 
 ### Still required before final audit sign-off
 1. Independent reconstruction of all performance metrics from the archived daily and event ledgers.
 2. Formal disposition or explicit audit qualification of the two provisional QQQ special distributions and remaining issuer-versus-provider exceptions.
 3. Final reconciliation of distribution accrual, payment, reinvestment, and terminal receivable records.
 
-The preliminary full-period run is complete, but these remaining checks prevent an audit-passed conclusion.
+The final official-only full-period run and independent ledger reconstruction are complete. The remaining source-exception disposition and final audit review prevent an audit-passed conclusion.
 
 ## 9. Audit limitations and approval status
 
