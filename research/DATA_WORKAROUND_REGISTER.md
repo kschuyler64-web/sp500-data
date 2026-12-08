@@ -188,3 +188,14 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 - State Street's public historical-distributions endpoint identified from the independent SPDR data updater: https://www.ssga.com/bin/v1/ssmp/fund/dividend-distribution?country=us&language=en&role=intermediary&product=etfs&ticker=SPY.
 - Added schema-preserving probe script research/spy_ssga_distribution_probe.py and manual workflow .github/workflows/spy_ssga_distribution_probe.yml. Script commit 345bb9398f0f84712b13eef070e29d9422452004; workflow commit 1897cd8e6d8584b7b343ad09c6d0b85f970950ea.
 - Pending user dispatch. It saves the raw response and schema manifest without normalizing or assuming field names. Do not treat SPY issuer distributions as retrieved until a successful run and artifact inspection.
+
+
+## SPY State Street issuer distribution ledger retrieved (2026-12-08)
+
+- Manual schema probe succeeded: run 48077013864, artifact 16174812522 (spy-ssga-distribution-schema-probe), artifact ZIP SHA-256 0e9f6d8e4688ceb9cab7f22e97f7a159348e8b6467390eaebcf2e2dc5d18ef63.
+- Endpoint returned HTTP 200 and 136 rows, newest-first, with fields exDate, recordDate, dividend, payableDate, shortTeamCapital, longTeamCapital. The first row is 2026-09-18; oldest event is 1993-03-19.
+- Normalized to 136 unique ex-dates, sorted oldest-first, no missing dates/amounts, no duplicate dates, no nonpositive amounts. Issuer dividend values preserved to six decimals as USD/share; capital gain fields retained separately and not added to dividend amount.
+- Raw issuer response SHA-256 885ef8f37a93f79e21f1c752126981787ceb62c9c161bfff2bbdb45d34323051. Normalized CSV SHA-256 4f273344ea5f183ce460f934e1a3afa6c072a02dfb7f61e2d4e219e8509e4c94. Probe manifest SHA-256 26647540375f979472fa93ebb8023098b5d035f5b400aeb7d99033b96278a9f9.
+- CSV, raw response, manifest, and probe ZIP preserved in Library /Investment_Research/.
+- Added reproducible full-ledger retrieval/normalization script research/spy_ssga_official_distribution_audit.py (commit 93df8627800ff78c364f833a4095b3bb816b7d29) and manual workflow .github/workflows/spy_ssga_official_distribution_audit.yml (commit 4ff0337053c633632a1e45921212c5edba69c708). This new workflow has not yet been dispatched; the ledger currently derives from the successful raw schema-probe artifact.
+- Required next step: compare the issuer ledger to canonical Parquet SPY dividend events and independently reconcile the 1995+ test window before explicit-cashflow backtesting.
