@@ -114,17 +114,15 @@ The accounting primitives and Rule A state-transition behavior have automated co
 
 ### Passed
 - Eight accounting-core primitive tests passed in GitHub Actions run `48133494584`: initial purchase cost; two-sided rotation cost; ex-date entitlement; ex-date buyer exclusion; distribution reinvestment fee; XLU split value neutrality; total-return index distribution treatment; NAV inclusion of receivables.
-- Rule A integration test passed in workflow `48135891025`: repeated signals selecting the current state cause no rebalance; a subsequent state change triggers the rebalance.
+- Two Rule A integration tests passed in workflow `48136823980`: repeated signals selecting the current state cause no rebalance; a subsequent state change triggers the rebalance; and a payable date coinciding with a state-transition open is settled only at the close, with the prior-close ex-date holder retaining the receivable and the cash reinvested at close.
 - The preliminary full-period daily NAV bridge has maximum absolute residual approximately $0.0000000002 and zero rows above $0.000001.
 - Trade-ledger fees reconcile to reported portfolio fees within floating-point tolerance.
 - No terminal unpaid receivables remain in the preliminary run.
 
 ### Still required before final audit sign-off
-1. End-to-end test where a distribution payable date coincides with a state-transition execution date; verify the payment is unavailable to the open rebalance and reinvested only at the close.
-2. End-to-end test for an ex-date sale followed by later payment, confirming the receivable remains with the prior-close holder.
-3. Independent reconstruction of all performance metrics from the archived daily and event ledgers.
-4. Formal disposition of the two provisional QQQ special distributions and remaining issuer-versus-provider exceptions.
-5. Final reconciliation of distribution accrual, payment, reinvestment, and terminal receivable records.
+1. Independent reconstruction of all performance metrics from the archived daily and event ledgers.
+2. Formal disposition or explicit audit qualification of the two provisional QQQ special distributions and remaining issuer-versus-provider exceptions.
+3. Final reconciliation of distribution accrual, payment, reinvestment, and terminal receivable records.
 
 The preliminary full-period run is complete, but these remaining checks prevent an audit-passed conclusion.
 
