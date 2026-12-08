@@ -186,3 +186,12 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Event study: VIX close AUC .510 p=.455; 3-week change .470 p=.644; % above 20w SMA .590 p=.136. Primary trigger 2/14 exits vs13/124 controls; acute spike 4/14 vs20/124. Not useful.
 - Portfolio control $886,913.7566 reproduced; overlay $429,659.47, CAGR 7.5948%, max DD -17.3093% (unchanged), vol 10.2671%, Sharpe .7656, 3,018 defensive sessions. Ending wealth down $457,254 (51.56%). Excluded; no tuning.
 - Report research/VIX_EXPANSION_EXIT_OVERLAY_REPORT_2026-12-08.md; run 48108330552; artifact 16189036801; SHA-256 631a0f7cbe9641fe5b88c213b266097fcb4fd21f715bb8f882a17a6ccf1a517a.
+
+
+## 2026-12-08 — Theory 4: RSP/SPY relative-strength slope (excluded)
+
+- Tested RSP adjusted-close / SPY adjusted-close ratio changes over 20 and 60 XNYS sessions, measured at prior completed month-end M-1 before Candidate A transitions.
+- Event study: 20d exit AUC .537 p=.325; 60d exit AUC .516 p=.426. Persistent deterioration (both negative) 8/14 exits vs42/124 continuing-risk-on controls; precision16%, recall57%, FPR34%, Fisher p=.0793. Persistent improvement/stabilization weak.
+- Breadth redundancy: rho .344 (20d vs50d breadth), .211 (20d vs200d), .214 (60d vs50d), .287 (60d vs200d), n=260. Moderate overlap; not independent.
+- No threshold or allocation rule existed; no portfolio overlay run. Decision: exclude as automatic signal; Candidate A unchanged.
+- Report research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md; run 48109432941; artifact 16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
