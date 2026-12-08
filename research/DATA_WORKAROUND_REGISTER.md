@@ -274,3 +274,29 @@ The Library may contain duplicate files in the root, `/Research/`, `/Research/Ar
 
  
 - Initial-entry caveat: the four-candidate engine starts with 100% SPY already held and does not charge a separate setup purchase at the first valuation; this correction applies a 5-bps initial buy fee to SPY buy-and-hold only. For strict initial-entry symmetry, multiply candidate curves by 0.9995 as well (terminal wealth reductions: $443.46 for A, $512.36 for 100% QQQ, $480.19 for 50% QQQ, and $462.31 for 25% QQQ). This scaling leaves percentage drawdowns, event returns, recovery dates, and relative wealth ratios unchanged.
+
+
+## 5. Independent audit phase 1 — Candidate A + 100% QQQ overlay (2026-12-08)
+
+This audit applies only to frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay. Portfolio window 2007-01-03–2026-12-03; 5 bps per traded side for every trade, including initial purchase. No higher-cost sensitivity cases or strategy variations are in scope.
+
+### Issuer distribution reconciliation findings
+
+The first reconciliation uses existing separate source extracts; it is not yet the final immutable five-ETF snapshot.
+
+- **SPY:** State Street SSGA API ledger has 136 rows overall; 79 issuer events fall in the portfolio window. All 79 event dates match Yahoo. One material amount conflict: 2021-12-17 Yahoo $1.633 versus SSGA $1.636431. Preserve both and use the issuer value provisionally.
+- **XLU:** State Street historical distribution workbook has 111 rows overall; 79 events fall in the portfolio window. XLU had a 2-for-1 split effective 2025-12-05. The workbook's pre-split per-share amounts must be multiplied by 0.5 to align with the canonical Yahoo OHLC, which is already split-adjusted. After this conversion all 79 dates match; maximum amount difference is $0.000415. Do not apply the split to Yahoo OHLC again.
+- **IEF:** iShares/BlackRock ledger has 292 rows overall; 239 issuer events fall in the portfolio window. Yahoo has 238; the missing event is 2026-12-01, $0.305785. Use issuer value.
+- **XLP:** State Street historical distribution workbook has 111 rows overall; 79 events fall in the portfolio window. All 79 dates match. Preserve the 2009-12-18 amount conflict: SSGA $0.171410 versus Yahoo $0.249; use the issuer value provisionally.
+- **QQQ:** Invesco official ledger has 89 rows overall; 81 events fall in the portfolio window (2007-03-16 through 2026-09-21). The ledger has no duplicate ex-dates or missing amounts. A preserved canonical Yahoo QQQ price/action extract and split-basis reconciliation are still required.
+
+Audit outputs:
+- `research/audit/phase1_distribution_reconciliation_summary.csv`
+- `research/audit/phase1_issuer_vs_yahoo_distribution_reconciliation.csv`
+- `research/audit/phase1_manifest.json`
+
+### Existing execution-engine limitations confirmed
+
+The QQQ sizing diagnostic code uses `adjusted_open = raw_open * adjusted_close / raw_close`, not an explicit position-level execution/cashflow ledger. It starts with 100% SPY but does not charge the initial 5-bps purchase; the first daily return is hard-coded to zero. Its `one_way_turnover` field is the sum of absolute weight changes (gross buys plus sells); true one-way turnover is half that figure. The daily output has no shares, cash, receivables, transaction-level trade ledger, or separate fee ledger. The output also contains a partial December 2026 monthly signal label even though prices end December 3.
+
+Do not treat the old performance run as audit-passed. Replace the proxy engine with a position-level explicit-cashflow engine, charge the initial trade, preserve a full input snapshot and ledger, and independently reconstruct all results before making an audited performance claim.
