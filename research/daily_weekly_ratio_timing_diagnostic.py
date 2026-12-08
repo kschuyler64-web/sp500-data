@@ -43,6 +43,9 @@ def main():
     raw = pd.read_csv(args.prices, parse_dates=["date"])
     prices = raw.pivot(index="date", columns="ticker", values="adj_close").sort_index()
     ratio = (prices["SPY"] / prices["XLU"]).dropna()
+    # Match the frozen Candidate A backtest: apply the in-sample start filter before
+    # computing the 10-month lookback (no pre-start signal warm-up).
+    ratio = ratio.loc[ratio.index >= pd.Timestamp(args.start)]
     ratio = ratio.loc[ratio.index >= pd.Timestamp(args.start)]
 
     daily_mom = calendar_momentum(ratio)
