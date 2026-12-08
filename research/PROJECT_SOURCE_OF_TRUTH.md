@@ -222,3 +222,22 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - All four strategies exceeded the reported SPY B&H ending value $749,938.50 in the sample, but SPY B&H was 0-bps while strategies use 5 bps per traded side. Adjusted-open proxy accounting remains a caveat.
 - Six sequential supplemental theories are complete and excluded in tested forms. Challenger 4 absolute trend filter was rejected and is not to be resumed. Do not add new indicator theories without user direction.
 - Master handoff refreshed: `research/MASTER_HANDOFF_PROMPT_2026-12-08.md`. Continuity log updated. Permanent source architecture remains GitHub fork + ChatGPT Library; both must be updated and verified each substantive session.
+
+
+
+## 2026-12-08 — CNN Extreme Greed 10% BIL overlay (tested and excluded)
+
+The user authorized an independent CNN overlay on all four current candidates. Trigger at CNN score >=75 (Extreme Greed), move 10% of portfolio NAV pro-rata from the candidate's current target allocation to BIL at next XNYS open; re-enter only at CNN score 45–55 inclusive (Neutral), restoring the sleeve pro-rata to the candidate's then-current allocation. Underlying model rules are unchanged.
+
+The test covers 2021-02-01–2026-12-03 only (CNN data overlap), 1,468 XNYS valuation sessions, $100,000 at the first date's close, 5 bps per traded side. Seven exits and seven re-entries occurred; the BIL sleeve was held for 207 return sessions. All four matched base portfolios reproduced their archived daily-equity results to within one cent when rebased to the overlap start.
+
+| Candidate | Base ending | Overlay ending | Change | Base CAGR | Overlay CAGR | Max DD base/overlay |
+|---|---:|---:|---:|---:|---:|---:|
+| Candidate A | $187,894.42 | $187,014.45 | −$879.97 | 11.4162% | 11.3266% | −15.3812% / −15.3812% |
+| Challenger 1 (100% QQQ) | $171,996.10 | $172,124.44 | +$128.34 | 9.7406% | 9.7547% | −19.0680% / −19.0680% |
+| Challenger 2 (50% QQQ) | $180,222.76 | $179,849.35 | −$373.41 | 10.6230% | 10.5837% | −17.1934% / −17.1934% |
+| Challenger 3 (25% QQQ) | $184,134.36 | $183,507.69 | −$626.67 | 11.0309% | 10.9660% | −16.2496% / −16.2496% |
+
+Volatility declined modestly and Sharpe improved slightly for all four, but maximum drawdown did not improve for any. Three of four lost ending wealth; Challenger 1's $128 gain is negligible. **Decision: exclude this overlay in tested form.** No threshold or persistence optimization. Candidate A remains frozen; Challenger 1 remains a challenger only.
+
+Report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026-12-08.md; run 48116845176; artifact 16193343180; SHA-256 5f946977f841e4f10d0dccb7280fb6ca49b9588a0f56090f934a072fbc83f3fa.
