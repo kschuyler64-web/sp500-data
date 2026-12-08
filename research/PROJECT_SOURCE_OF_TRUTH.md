@@ -144,3 +144,17 @@ Next authorized work remains narrowly scoped: retrieve and audit QQQ and SPY dis
 ### QQQ Invesco distribution workflow failure and correction (2026-12-08)
 
 The first two dispatches (`48075758477`, `48075798753`) both failed at `/product/search` with HTTP 406. The API request used a spoofed Chrome-like User-Agent and omitted the required Invesco Referer. The independently maintained connector confirms that Invesco's edge WAF rejects browser UA strings and may cache 406 responses by URL. Updated the script to use an identifying non-browser User-Agent, `Referer: https://www.invesco.com/`, JSON Accept header, rotate query parameter order on 406, and retry transient 5xx. Fix commit `74acd55b2cf3040c857dcc138a63d234bae6f917`. The fix is untested until the user reruns the workflow. No issuer ledger has been produced.
+
+
+## 10. Challenger 4 — 10-month absolute trend filter (2026-12-08)
+
+**Status: CALCULATED exploratory challenger; rejected in tested form. Candidate A remains frozen.**
+
+- Rule: at completed month-end, SPY and QQQ separately qualify only when adjusted close > their own 10-month SMA. Neither qualifies -> 75% IEF / 25% XLP; only SPY -> 100% SPY; only QQQ -> 100% QQQ; both -> compare 14-month monthly Wilder RSI and use 50% QQQ / 50% SPY if QQQ leads, otherwise 100% SPY. Next common-session open execution.
+- This replaces Candidate A's SPY/XLU gate for Challenger 4; it is not a filter layered on Candidate A. It can reenter equities independently of Candidate A's ratio signal.
+- Workflow run `48083613241` succeeded; artifact `16178845638`, ZIP SHA-256 `c367888683616cf0cfa85d26041ba2dbee1fc9f1c316f414d422a9971a23bb14`. Script commit `8fc21bef8ccf0971ef397ae1e1bd1834634adcaa`; workflow commit `71d20c7192fa06c07406f8c34a944d763e59ec40`.
+- Same 5,012 XNYS sessions, 2007-01-03–2026-12-03; 5 bps per traded side; $100,000 initial. Candidate A control reproduced exactly within tolerance.
+- Results: Candidate A $886,913.76 / 11.5825% CAGR / -17.3093% max DD / 12.2837% vol / 0.9553 Sharpe. Challenger 1 100% QQQ $1,024,723.30 / 12.3947% / -19.0680% / 14.1878% / 0.8961. Challenger 2 25% QQQ $924,614.77 / 11.8160% / -16.5447% / 12.5833% / 0.9522. Challenger 3 50% QQQ $960,378.61 / 12.0293% / -17.1934% / 13.0086% / 0.9399. Challenger 4 $484,391.55 / 8.2445% / -30.7095% / 15.7734% / 0.5823.
+- Challenger 4 turnover 97, changes 63; average weights SPY 53.12%, QQQ 29.74%, IEF 12.85%, XLP 4.28% (defensive only 17.14% vs Candidate A 37.51%). It was worse in 6 of 11 reviewed correction windows, better in 2, unchanged in 3; major losses included GFC -23.17%, COVID -27.95%, 2022 -27.80%.
+- Decision: reject this precise replacement-gate variant. It was too permissive/late in several declines and materially inferior on wealth, drawdown, volatility, Sharpe, and turnover. Do not infer that a separately layered filter has been tested. No rule changes or promotion.
+- Caveat: adjusted-open proxy, not explicit distribution cashflow accounting. Full report: `research/CHALLENGER_4_ABSOLUTE_TREND_FILTER_REPORT_2026-12-08.md`.
