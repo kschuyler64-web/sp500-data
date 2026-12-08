@@ -368,11 +368,12 @@ Average portfolio weights:
 
 The new result is materially different from the earlier exploratory $1.025 million QQQ-overlay result because the preliminary audit engine uses Rule A rather than repeated monthly rebalancing, charges the initial purchase, explicitly accounts for distributions and their reinvestment, and applies a position-level NAV bridge. Do not compare the two as if they were identical methodologies.
 
+Two end-to-end Rule A integration tests have now passed in workflow `48136823980`: same-state signals do not rebalance; and a distribution payable on a state-transition date is not available to the opening rebalance, remains receivable after the ex-date holder sells, and is settled/reinvested at the close.
+
 Remaining audit work:
 1. Resolve or formally qualify the two provisionally corroborated QQQ distributions (2010-06-25 $0.089 and 2011-12-27 $0.049) and retain the 2020-09-21 Invesco issuer-only event evidence.
 2. Independently reproduce the performance statistics from the archived ledgers and recheck all fee/cashflow mechanics.
-3. Complete the end-to-end distribution timing tests, including a payable date that coincides with a state-transition execution date.
-4. Complete the final audit discrepancy register and sign-off.
+3. Complete the final audit discrepancy register and sign-off.
 
 **Disposition:** Rule A is frozen for this audit. The combined model has a successful preliminary full-period run, but the result remains provisional and does not itself authorize replacing Leading Candidate A as the active model.
 
