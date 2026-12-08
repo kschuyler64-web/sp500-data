@@ -448,3 +448,12 @@ The overlay ended $135,369.39 (15.78%) above the control, but had a deeper maxim
 - Local and GitHub outputs match byte-for-byte for daily portfolio ledger, distribution entitlement ledger, event-window returns, monthly signal ledger, summary JSON, and trade/event ledger. The signal reproduction JSON differs only in the literal local-vs-workflow reference path; all numerical results are identical.
 - Workflow checks passed: Rule A state-transition integration, 239 completed months, zero base and QQQ-lead signal mismatches, no partial December signal, $49.975 initial fee, 30/43 transition-only allocation changes, 22 fixed event-window rows, and daily NAV bridge residual under $1e-6.
 - Remaining audit gates are now only: official/SEC confirmation or explicit exception approval for QQQ 2010-06-25 and 2011-12-27 special distributions; a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review.
+
+
+## 2026-12-08 — Rule A end-to-end distribution timing test passed
+
+- Added a second integration test to `research/audit/test_rule_a_state_transition.py`.
+- The test places an SPY ex-date before a model state change and sets the distribution payable date equal to the state-transition execution date.
+- It verifies that the ex-date receivable is based on prior-close SPY shares; the receivable is excluded from the opening rebalance's spendable NAV; the model sells SPY and enters 75% IEF / 25% XLP at the open; the distribution is settled only at the close; and the paid cash is reinvested into IEF/XLP at the close with a 5-bps fee.
+- The two Rule A integration tests passed in GitHub Actions run `48136823980`.
+- This closes the end-to-end payable-date/state-transition timing test. Remaining work is independent reconstruction of results and formal disposition of the provisional QQQ special distributions / other source exceptions.
