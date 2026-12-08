@@ -177,12 +177,12 @@ def main():
     if len(fred_overlap)<0.995*len(cboe_history): raise RuntimeError(f"FRED/CBOE overlap too small: {len(fred_overlap)}/{len(cboe_history)}")
     absdiff=(fred_overlap.cboe-fred_overlap.fred).abs()
     if absdiff.max()>0.05: raise RuntimeError(f"FRED/CBOE discrepancy exceeds 0.05 VIX points: {absdiff.max()}")
-    # CBOE's history file includes a small number of non-XNYS weekdays/holiday observations.
-    # Keep the official series for source cross-check, but construct weekly closes only from
-    # actual XNYS sessions so holiday rows cannot create artificial weekly bars.
-    all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range(cboe_history.index.min(),end)).tz_localize(None)
-    non_xnys=cboe_history.index.difference(all_xnys)
-    vix=cboe_history.reindex(all_xnys).dropna()
+    # Use the actual SPY trading-session dates from the canonical Parquet as the
+    # historical calendar. exchange_calendars' bundled XNYS schedule starts in 2006,
+    # which is too short for our indicator warmup; the SPY series supplies 2005+ sessions.
+    spy_calendar=pd.DatetimeIndex(raw.loc[raw.ticker=="SPY","date"].sort_values())
+    non_spy=cboe_history.index.difference(spy_calendar)
+    vix=cboe_history.reindex(spy_calendar).dropna()
     vix_test=vix[(vix.index>=start)&(vix.index<=end)]
     missing=expected.difference(vix_test.index)
     if len(missing): raise RuntimeError(f"CBOE VIX missing XNYS sessions: {list(missing[:5])}")
