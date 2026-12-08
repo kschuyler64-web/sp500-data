@@ -149,31 +149,30 @@
       "date": "2009-12-18",
       "issuer_amount": 0.0776,
       "yahoo_amount": 0.073,
-      "status": "amount_conflict; third-party history supports issuer amount"
+      "status": "amount_conflict; Invesco official amount retained provisionally"
     },
     {
       "date": "2010-06-25",
       "issuer_amount": null,
       "yahoo_amount": 0.089,
-      "status": "Yahoo-only; likely duplicate of 2010-06-18 issuer distribution 0.08930; issuer clarification pending"
+      "status": "Invesco API omission; multiple independent dividend histories corroborate a distinct distribution, payable 2010-06-30; not treated as a duplicate"
     },
     {
       "date": "2011-12-27",
       "issuer_amount": null,
       "yahoo_amount": 0.049,
-      "status": "Yahoo-only; corroborated by third-party history; official issuer confirmation pending"
+      "status": "Invesco API omission; multiple independent dividend histories corroborate a distinct distribution, payable 2011-12-29"
     },
     {
       "date": "2020-09-21",
       "issuer_amount": 0.38824,
       "yahoo_amount": null,
-      "status": "issuer-only; official Invesco event absent from Yahoo"
+      "status": "Invesco official event absent from Yahoo action field"
     }
   ],
   "limitations": [
-    "The QQQ 2011-12-27 $0.049 event requires official issuer confirmation before final adoption into the distribution ledger.",
-    "The 2010-06-25 Yahoo-only QQQ event appears to duplicate the 2010-06-18 issuer event and must be resolved before cashflow finalization.",
-    "The snapshot is preserved in a GitHub Actions artifact with 90-day retention; permanent archival of the extracted 4.8 MB CSV is still required.",
+    "The Invesco API ledger omits two QQQ events (2010-06-25 $0.089 and 2011-12-27 $0.049) corroborated by multiple independent dividend-history providers; obtain issuer/SEC source confirmation and include them provisionally in the reconciled event ledger.",
+    "The 2009-12-18 QQQ amount conflict ($0.07760 issuer vs $0.073 Yahoo) and 2020-09-21 issuer-only event ($0.38824) remain recorded as explicit exceptions.",
     "This phase validates source data, event dates, amount differences, and calendar coverage only; it does not validate the final portfolio accounting engine or audited performance."
   ],
   "outputs": {
