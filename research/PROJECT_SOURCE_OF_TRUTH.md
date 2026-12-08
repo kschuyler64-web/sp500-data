@@ -297,3 +297,16 @@ Distribution reconciliation is documented in `research/audit/phase1b_manifest.js
 - QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are independently corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory; treat them as distinct provisional distributions, not duplicates. Added a 83-event provisional reconciled QQQ ledger (81 Invesco API rows + 2 secondary-corroborated rows), SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Direct issuer/SEC confirmation remains open.
 - Including these two provisional events reduces the QQQ daily total-return vs Yahoo adjusted-close maximum mismatch from 19.63 bps to 14.55 bps, now on 2020-09-21 because the Invesco $0.38824 event is missing from Yahoo's action field.
 - The full explicit-cashflow daily engine and its end-to-end tests remain to be built. Do not report audited portfolio performance yet.
+
+
+## 11.2. Phase 2A — Rule A preliminary explicit-cashflow audit (2026-12-08)
+
+The user approved Rule A: rebalance only when the discrete allocation state changes among 100% SPY, 100% QQQ, and defensive 75% IEF / 25% XLP. Same-state month-end signals do not trigger trades; existing holdings drift naturally. Distribution cash is settled at the close on/after payable date and reinvested into current state target weights with 5 bps cost, without resetting existing holdings.
+
+Successful workflow `48135891025`, artifact `16202026866`. Signal comparison passed across 239 completed months with zero base-signal or QQQ-lead decision mismatches and no partial December signal. NAV bridge max residual approximately $2e-10; zero rows over $1e-6; fee ledger reconciles; terminal receivables zero.
+
+Preliminary results (2007-01-03–2026-12-03, 5,012 sessions, $100k initial, 5 bps/side):
+- Candidate A control: $857,791.36 ending, 11.3956% CAGR, -17.3169% max DD, 12.2568% vol, 0.9462 Sharpe, 30 state changes, $10,822.22 fees.
+- Candidate A + 100% QQQ overlay: $993,160.75 ending, 12.2182% CAGR, -19.2323% max DD, 14.1697% vol, 0.8883 Sharpe, 43 state changes, $19,461.81 fees.
+
+Overlay ends 15.78% higher than control, but with deeper drawdown, higher volatility, and lower Sharpe. This is not a final audit-passed result or a model adoption. Remaining work: direct issuer/SEC confirmation or formal qualification of QQQ special events, independent ledger reconstruction, end-to-end payable-date/state-transition timing test, final audit sign-off. Archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
