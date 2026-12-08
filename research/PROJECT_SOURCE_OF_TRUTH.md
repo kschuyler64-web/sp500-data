@@ -203,3 +203,12 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Same 14 exit/124 control and 15 entry/75 control sample. RSI level exit AUC .416 p=.849; RSI 2-week change exit AUC .577 p=.827. Pattern A 0/14 exits vs7/124 controls; Pattern B 2/14 vs24/124 (precision7.7%, recall14.3%, FPR19.35%, p=.787); Pattern C 0/14 vs0/124; reentry cross above40 1/15 vs5/75.
 - No compelling result across eight comparisons (Bonferroni .00625). Exclude as automatic signal; no portfolio overlay or threshold tuning. Candidate A unchanged.
 - Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md; run 48110235642; artifact 16188533702; SHA-256 565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
+
+
+## 2026-12-08 — Theory 6: weekly SPY MACD histogram (excluded)
+
+- Weekly SPY adjusted close; EMA12-EMA26 MACD line, EMA9 signal line, histogram = MACD-signal. 12,26,9 was a prior backtester default/reference, not explicitly adopted by user. Weekly bars use actual last SPY session of week; features at prior completed month-end M-1.
+- Event study: histogram level exit AUC .584 p=.154; 2-week change exit AUC .468 p=.655; bearish zero-cross 0/14 exits vs5/124 controls; bullish zero-cross 1/15 entries vs2/75 controls; below-zero state 8/14 exits vs51/124 controls (FPR41.1%, p=.194).
+- No evidence to promote; no portfolio overlay or parameter variants. Exclude; Candidate A unchanged.
+- Report research/WEEKLY_SPY_MACD_HISTOGRAM_EVENT_STUDY_2026-12-08.md; run 48110827617; artifact 16191420223; SHA-256 512cbeee3a457890bcb053bf1d65e7949a94eeef2e7949be6b0a91afc2131ea9.
+- The six-theory sequential research list is complete; do not add further indicator theories without user instruction.
