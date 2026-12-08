@@ -1,0 +1,193 @@
+{
+  "audit_phase": "Phase 1B - five-ETF issuer distribution reconciliation against one pinned daily price/action snapshot",
+  "portfolio_window": {
+    "start": "2007-01-03",
+    "end": "2026-12-03"
+  },
+  "price_snapshot": {
+    "workflow_run_id": 48131883038,
+    "artifact_id": 16199848517,
+    "artifact_zip_sha256": "0701801bf819f9ed65e4d48d58e16df8a2a2db891ca7f55f14bbee71ba4afffc",
+    "artifact_expires": "2027-03-08T18:34:47Z",
+    "source_parquet_sha256": "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d",
+    "source_bytes": 236489492,
+    "source_etag": "\"0x8DF5504173FCC6A\"",
+    "source_last_modified": "Tue, 08 Dec 2026 08:20:16 GMT",
+    "retrieved_at_utc": "2026-12-08T18:35:04.110962+00:00",
+    "extracted_csv_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+    "extracted_csv_bytes": 4857148,
+    "rows": 35199
+  },
+  "calendar_validation": {
+    "calendar": "XNYS",
+    "expected_sessions_per_ticker_in_portfolio_window": 5012,
+    "all_five_complete": true,
+    "missing_or_extra_sessions": 0,
+    "all_price_fields_valid": true,
+    "all_volume_fields_present": true
+  },
+  "tickers": {
+    "SPY": {
+      "rows": 8034,
+      "first_date": "1995-01-03",
+      "last_date": "2026-12-03"
+    },
+    "XLU": {
+      "rows": 7030,
+      "first_date": "1998-12-22",
+      "last_date": "2026-12-03"
+    },
+    "QQQ": {
+      "rows": 6978,
+      "first_date": "1999-03-10",
+      "last_date": "2026-12-03"
+    },
+    "IEF": {
+      "rows": 6127,
+      "first_date": "2002-07-30",
+      "last_date": "2026-12-03"
+    },
+    "XLP": {
+      "rows": 7030,
+      "first_date": "1998-12-22",
+      "last_date": "2026-12-03"
+    }
+  },
+  "splits": {
+    "QQQ": "2000-03-20 2-for-1; before portfolio period and before Invesco distribution ledger starts",
+    "XLU": "2025-12-05 2-for-1; multiply pre-split issuer distributions by 0.5 to match split-adjusted OHLC",
+    "SPY": "none in source window",
+    "IEF": "none in source window",
+    "XLP": "none in source window"
+  },
+  "distribution_summary": [
+    {
+      "ticker": "SPY",
+      "issuer_events": 79,
+      "yahoo_events": 79,
+      "matched_dates": 79,
+      "issuer_only": 0,
+      "yahoo_only": 0,
+      "max_amount_difference": 0.003431,
+      "material_conflicts": 1
+    },
+    {
+      "ticker": "QQQ",
+      "issuer_events": 81,
+      "yahoo_events": 82,
+      "matched_dates": 80,
+      "issuer_only": 1,
+      "yahoo_only": 2,
+      "max_amount_difference": 0.0046,
+      "material_conflicts": 1
+    },
+    {
+      "ticker": "IEF",
+      "issuer_events": 239,
+      "yahoo_events": 238,
+      "matched_dates": 238,
+      "issuer_only": 1,
+      "yahoo_only": 0,
+      "max_amount_difference": 0.0005,
+      "material_conflicts": 0
+    },
+    {
+      "ticker": "XLU",
+      "issuer_events": 79,
+      "yahoo_events": 79,
+      "matched_dates": 79,
+      "issuer_only": 0,
+      "yahoo_only": 0,
+      "max_amount_difference": 0.000415,
+      "material_conflicts": 0
+    },
+    {
+      "ticker": "XLP",
+      "issuer_events": 79,
+      "yahoo_events": 79,
+      "matched_dates": 79,
+      "issuer_only": 0,
+      "yahoo_only": 0,
+      "max_amount_difference": 0.07759,
+      "material_conflicts": 1
+    }
+  ],
+  "total_return_diagnostics": [
+    {
+      "ticker": "SPY",
+      "mean_abs_daily_return_diff": 2.0518763840724084e-8,
+      "max_abs_daily_return_diff": 0.000007355557835264648,
+      "max_diff_date": "2021-12-17"
+    },
+    {
+      "ticker": "QQQ",
+      "mean_abs_daily_return_diff": 9.192543799495526e-7,
+      "max_abs_daily_return_diff": 0.0019625138449640422,
+      "max_diff_date": "2010-06-25"
+    },
+    {
+      "ticker": "IEF",
+      "mean_abs_daily_return_diff": 7.836739531704822e-7,
+      "max_abs_daily_return_diff": 0.0033371713321606045,
+      "max_diff_date": "2026-12-01"
+    },
+    {
+      "ticker": "XLU",
+      "mean_abs_daily_return_diff": 9.198619910109311e-8,
+      "max_abs_daily_return_diff": 0.00001658163475304517,
+      "max_diff_date": "2010-12-17"
+    },
+    {
+      "ticker": "XLP",
+      "mean_abs_daily_return_diff": 6.60427364277812e-7,
+      "max_abs_daily_return_diff": 0.0029235115804707723,
+      "max_diff_date": "2009-12-18"
+    }
+  ],
+  "qqq_open_exceptions": [
+    {
+      "date": "2009-12-18",
+      "issuer_amount": 0.0776,
+      "yahoo_amount": 0.073,
+      "status": "amount_conflict; third-party history supports issuer amount"
+    },
+    {
+      "date": "2010-06-25",
+      "issuer_amount": null,
+      "yahoo_amount": 0.089,
+      "status": "Yahoo-only; likely duplicate of 2010-06-18 issuer distribution 0.08930; issuer clarification pending"
+    },
+    {
+      "date": "2011-12-27",
+      "issuer_amount": null,
+      "yahoo_amount": 0.049,
+      "status": "Yahoo-only; corroborated by third-party history; official issuer confirmation pending"
+    },
+    {
+      "date": "2020-09-21",
+      "issuer_amount": 0.38824,
+      "yahoo_amount": null,
+      "status": "issuer-only; official Invesco event absent from Yahoo"
+    }
+  ],
+  "limitations": [
+    "The QQQ 2011-12-27 $0.049 event requires official issuer confirmation before final adoption into the distribution ledger.",
+    "The 2010-06-25 Yahoo-only QQQ event appears to duplicate the 2010-06-18 issuer event and must be resolved before cashflow finalization.",
+    "The snapshot is preserved in a GitHub Actions artifact with 90-day retention; permanent archival of the extracted 4.8 MB CSV is still required.",
+    "This phase validates source data, event dates, amount differences, and calendar coverage only; it does not validate the final portfolio accounting engine or audited performance."
+  ],
+  "outputs": {
+    "phase1b_distribution_reconciliation_summary.csv": {
+      "sha256": "c628c49d928784fad29678f32ca41a27d22a700b6803269a5ee86bb23e4315b",
+      "bytes": 620
+    },
+    "phase1b_issuer_vs_yahoo_distribution_reconciliation.csv": {
+      "sha256": "be66bd4f73a35c80453096b56ffeff95ec5f208b30adfa24ac8f8aa995863047",
+      "bytes": 101314
+    },
+    "phase1b_official_total_return_vs_yahoo_adjclose_diagnostics.csv": {
+      "sha256": "5b0b7a3b5a9d2ae9ab854792eaa16142dceb5cba6ccd1fc6d7b9222777e40e49",
+      "bytes": 548
+    }
+  }
+}
