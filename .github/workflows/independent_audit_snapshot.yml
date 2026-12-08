@@ -1,0 +1,30 @@
+name: Independent audit five-ETF input snapshot
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/independent_audit_snapshot.yml"
+      - "research/audit/extract_five_etf_snapshot.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit extraction dependencies
+        run: pip install duckdb pandas exchange-calendars requests
+      - name: Download, hash, extract and validate canonical five-ETF data
+        run: python research/audit/extract_five_etf_snapshot.py
+      - name: Upload immutable snapshot and validation outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-audit-five-etf-input-snapshot
+          path: independent_audit_snapshot/*
+          if-no-files-found: error
+          retention-days: 90
