@@ -345,3 +345,39 @@ The earlier characterization of the 2010-06-25 QQQ $0.089 event as a likely dupl
 - QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are independently corroborated by Yahoo, Finabase, DRIPCalc, and StocksPriceHistory; treat them as distinct provisional distributions, not duplicates. Added a 83-event provisional reconciled QQQ ledger (81 Invesco API rows + 2 secondary-corroborated rows), SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Direct issuer/SEC confirmation remains open.
 - Including these two provisional events reduces the QQQ daily total-return vs Yahoo adjusted-close maximum mismatch from 19.63 bps to 14.55 bps, now on 2020-09-21 because the Invesco $0.38824 event is missing from Yahoo's action field.
 - The full explicit-cashflow daily engine and its end-to-end tests remain to be built. Do not report audited portfolio performance yet.
+
+
+## 7. Phase 2A — Rule A explicit-cashflow audit run (2026-12-08)
+
+### User-approved rebalancing convention
+
+Rule A: rebalance only when the model's discrete allocation state changes. The states are 100% SPY, 100% QQQ, and 75% IEF / 25% XLP. Same-state month-end signals do not resize positions; weights drift naturally. Distribution cash is reinvested at close into the current state's target holdings and does not reset existing holdings. 5 bps applies to every buy and sell, including initial purchase and reinvestment.
+
+### Reproducibility
+
+- Workflow run `48135891025`; artifact `16202026866`; ZIP SHA-256 `d402276dbffb5623bf041b0064655d25be545a0b6db184f5b186f8b81d1ce72e`.
+- Signal reproduction: 239 completed months; 0 base-signal mismatches; 0 QQQ-lead mismatches; max RSI difference SPY 0.0009392 / QQQ 0.1688423; no partial December 2026 signal.
+- Portfolio period 2007-01-03–2026-12-03, 5,012 sessions, $100,000 initial, 5 bps per traded side.
+- Mechanical NAV bridge max residual $0.0000000002; zero rows > $0.000001. Trade-ledger fee sums reconcile to summary fees within about $0.00000000003. Terminal receivables zero.
+
+### Preliminary results
+
+| Measure | Candidate A control | Candidate A + 100% QQQ |
+|---|---:|---:|
+| Ending value | $857,791.36 | $993,160.75 |
+| CAGR | 11.3956% | 12.2182% |
+| Maximum drawdown | -17.3169% | -19.2323% |
+| Annualized volatility | 12.2568% | 14.1697% |
+| Sharpe, rf=0 | 0.9462 | 0.8883 |
+| State changes | 30 | 43 |
+| Fees | $10,822.22 | $19,461.81 |
+
+The overlay ended $135,369.39 (15.78%) above the control, but had a deeper maximum drawdown, higher volatility, and lower Sharpe. This is a preliminary result, not audit sign-off.
+
+### Known remaining issues
+
+- QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 are separately corroborated by multiple secondary histories and included as provisional events; direct Invesco/SEC confirmation remains open.
+- QQQ 2020-09-21 $0.38824 issuer event absent from Yahoo action field is included from Invesco.
+- SPY 2021-12-17, XLP 2009-12-18 amount discrepancies and IEF 2026-12-01 Yahoo omission are handled using issuer records, with both source values preserved.
+- Complete an independent performance reconstruction and end-to-end test where a distribution payable date coincides with a state-transition execution date.
+- Final audit sign-off remains pending.
