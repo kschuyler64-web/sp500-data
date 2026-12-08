@@ -667,3 +667,12 @@ Await the user's confirmation to mark Theory 1 excluded and proceed to Theory 2:
 - Moderate correlation with breadth: 20d vs50d breadth rho .344; 60d vs200d breadth rho .287. Not independent.
 - Report research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md; script research/relative_strength_slope_event_study.py; run48109432941; artifact16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
 - Next theory: weekly SPY 14-period RSI persistence/rollover. Previously discussed exploratory patterns: (A) RSI >65 for 3 consecutive weeks then 2 consecutive weekly declines; (B) RSI reaches 65 then falls >=10 points from preceding 8-week high; (C) RSI >60 for 3 weeks then crosses below 50. Reentry diagnostic only: RSI crosses above 40 from below and is rising. These are exploratory, not approved rules. Run event study first; no threshold optimization or portfolio overlay unless evidence is compelling and user authorizes.
+
+
+# Theory 5 continuation addendum — 2026-12-08
+
+- Weekly SPY RSI persistence/rollover is **EXCLUDED as an automatic exit/reentry signal**. Candidate A unchanged; no portfolio overlay.
+- Tested 14-week Wilder RSI on weekly SPY adjusted closes, actual last SPY session of week; features measured at latest weekly close on/before prior completed month-end M-1.
+- Continuous RSI level exit AUC .416/p=.849; RSI 2-week change exit AUC .577/p=.827. Pattern A (>65 for 3 weeks then 2 declines) 0/14 exits vs7/124 controls; Pattern B (10-point fall from prior 8-week high after >=65) 2/14 vs24/124 (precision7.7%, recall14.3%, FPR19.35%, p=.787); Pattern C (>60 for 3 weeks then <50) 0/14 vs0/124; reentry cross above40 1/15 vs5/75. Eight comparisons; no meaningful evidence.
+- Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md; script research/weekly_rsi_persistence_rollover_event_study.py; run48110235642; artifact16188533702; SHA-256565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
+- Next theory: weekly SPY MACD histogram. Use completed weekly observations based on actual last SPY session of week. Histogram = MACD line minus signal line; bearish zero-cross from >=0 to <0; bullish zero-cross from <=0 to >0. 12,26,9 was a prior backtester default/reference, not an explicitly adopted user rule; label it as an assumption. Event study first; no portfolio overlay unless evidence is compelling.
