@@ -126,3 +126,16 @@ The diagnostic compared the unchanged Candidate A control, 100% QQQ, 50% QQQ / 5
 - Decision: no adoption, no baseline modification, and no further QQQ weight optimization on this sample. Keep 25% QQQ as the strongest challenger from this experiment and 50% as a secondary comparator. Any future promotion requires explicit user authorization and stronger validation, including explicit distribution accounting and out-of-sample or forward paper tracking.
 
 Full report: `research/QQQ_RSI_SIZING_DIAGNOSTIC_REPORT_2026-12-08.md`.
+
+
+## 10. QQQ issuer distribution ledger retrieval — prepared, not yet executed (2026-12-08)
+
+The preliminary 25% QQQ sizing comparison still uses the adjusted-open proxy and is not distribution-audited. To close this gap, an Invesco issuer-source retrieval has been prepared:
+
+- Official Invesco QQQ product page: https://www.invesco.com/us/en/financial-products/etfs/invesco-qqq-trust-series-1.html. It exposes distribution ex-date, record date, pay date, per-share amount, and tax-character components, with a since-inception selector.
+- Invesco public API route documented by the independent Query.Farm connector: resolve QQQ's CUSIP from Invesco `/product/search`, then request `/cache/v1/accounts/en_US/shareclasses/{CUSIP}/distribution?idType=cusip&productType=ETF&loadType=initial`.
+- Added retrieval script `research/qqq_invesco_distribution_audit.py` and workflow `.github/workflows/qqq_invesco_distribution_audit.yml`. Commits: `85f0ad756179bc2663c184a140b019850dd016b6`, `29c8c85fb182b924e701fc2bfbc0a4af83d192db`.
+- The workflow is manual-dispatch and has NOT been run. No QQQ issuer ledger has yet been retrieved, validated, or accepted. The expected artifact will preserve raw JSON, normalized CSV, and a hash manifest. Inspect the artifact before using it.
+- SPY's official State Street distribution reconciliation remains outstanding. Existing SPY Yahoo action data is a fallback/cross-check only until reconciled.
+
+Next authorized work remains narrowly scoped: retrieve and audit QQQ and SPY distributions; construct explicit-cashflow daily inputs for SPY, QQQ, IEF, XLP; reproduce frozen Candidate A; rerun only Candidate A versus the fixed 25% QQQ challenger; update research records. Do not optimize further QQQ weights or alter Candidate A.
