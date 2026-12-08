@@ -282,14 +282,12 @@ QQQ,2009-09-18,2009-10-30,0.04076000,1.00000000,0.04076000,ISSUER_OFFICIAL,Inves
 QQQ,2009-12-18,2009-12-31,0.07760000,1.00000000,0.07760000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2010-03-19,2010-04-30,0.05146000,1.00000000,0.05146000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2010-06-18,2010-07-30,0.08930000,1.00000000,0.08930000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
-QQQ,2010-06-25,2010-06-30,0.08900000,1.00000000,0.08900000,PROVISIONAL_SECONDARY_CORROBORATED,Yahoo Finance; Finabase; DRIPCalc; StocksPriceHistory,Not present in current Invesco API ledger; multiple secondary histories corroborate event and amount; official confirmation pending
 QQQ,2010-09-17,2010-10-29,0.11155000,1.00000000,0.11155000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2010-12-17,2010-12-31,0.10832000,1.00000000,0.10832000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2011-03-18,2011-04-29,0.07687000,1.00000000,0.07687000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2011-06-17,2011-07-29,0.12079000,1.00000000,0.12079000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2011-09-16,2011-10-31,0.10434000,1.00000000,0.10434000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2011-12-16,2011-12-30,0.16052000,1.00000000,0.16052000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
-QQQ,2011-12-27,2011-12-29,0.04900000,1.00000000,0.04900000,PROVISIONAL_SECONDARY_CORROBORATED,Yahoo Finance; Finabase; DRIPCalc; StocksPriceHistory,Not present in current Invesco API ledger; multiple secondary histories corroborate event and amount; official confirmation pending
 QQQ,2012-03-16,2012-04-30,0.11283000,1.00000000,0.11283000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2012-06-15,2012-07-31,0.14312000,1.00000000,0.14312000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
 QQQ,2012-09-21,2012-10-31,0.20020000,1.00000000,0.20020000,ISSUER_OFFICIAL,Invesco official distribution API,Issuer-reported distribution; preserve issuer amount
