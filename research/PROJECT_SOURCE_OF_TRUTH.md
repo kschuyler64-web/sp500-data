@@ -310,3 +310,61 @@ Preliminary results (2007-01-03–2026-12-03, 5,012 sessions, $100k initial, 5 b
 - Candidate A + 100% QQQ overlay: $993,160.75 ending, 12.2182% CAGR, -19.2323% max DD, 14.1697% vol, 0.8883 Sharpe, 43 state changes, $19,461.81 fees.
 
 Overlay ends 15.78% higher than control, but with deeper drawdown, higher volatility, and lower Sharpe. This is not a final audit-passed result or a model adoption. Remaining work: direct issuer/SEC confirmation or formal qualification of QQQ special events, independent ledger reconstruction, end-to-end payable-date/state-transition timing test, final audit sign-off. Archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2A_RuleA/`.
+
+
+## 2026-12-08 — Independent audit Phase 2: explicit-cashflow engine and preliminary results
+
+### Scope and constraints
+- Audit only frozen Leading Candidate A with the 100% QQQ-when-leading overlay, plus unchanged Candidate A as the paired control.
+- All trades use 5 bps per side, including initial purchase and payable-date dividend reinvestment purchases. No higher-cost sensitivity tests.
+- Do not develop alternate models, add indicators, optimize parameters, or change the frozen testing protocol.
+- The QQQ overlay remains an audit subject/preferred challenger; no formal strategy adoption decision is made by this audit entry.
+
+### Frozen model rules
+- Candidate A monthly SPY/XLU total-return ratio versus 10 completed months earlier; ratio strictly higher = risk-on; otherwise 75% IEF / 25% XLP.
+- In risk-on state, 14-month monthly Wilder RSI: QQQ strictly greater than SPY = 100% QQQ; otherwise 100% SPY.
+- Signals use completed month-end data and execute at next XNYS open.
+- In-sample base lookback begins January 2007; first valid signal 2007-11-30, first execution 2007-12-03.
+- Original two-year RSI warm-up preserved; full-history RSI only a diagnostic.
+- Trade only on allocation state changes. Do not rebalance price drift when the target state is unchanged.
+
+### Data and accounting foundation
+- Pinned source Parquet SHA-256: `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`.
+- Pinned extracted five-ETF CSV SHA-256: `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`; 35,199 rows, all 5,012 XNYS portfolio sessions present for every ETF.
+- Normalized five-ETF distribution ledger: `research/audit/official_distributions_normalized.csv`, SHA-256 `5dd44cf016568388f7e28a2475975a7f01f6c39ebc800ca46484795be6e3cb50`.
+- QQQ provisional distribution ledger: 91 rows total, 83 in portfolio period, 8 in the two-year RSI warm-up; SHA-256 `22c1f2933c8f6e6a61181ddff6ca274a8ba666da0ccd7d19e84a35d99d578828`.
+- Source OHLC is split-adjusted. Reconstruct XLU pre-2025-12-05 as-traded OHLC by multiplying by 2; double share count on the 2-for-1 split date. Keep signal and execution price bases separate.
+- Position-level ledger: initial 100% SPY at 2007-01-03 open; 5-bps initial fee; prior-close share distribution entitlement; payable-date cash; reinvest at close into current target allocation with 5-bps purchase fee; fractional shares; cash/receivables earn zero interest.
+- Full policy: `research/audit/EXPLICIT_CASHFLOW_ACCOUNTING_POLICY.md`.
+
+### Signal reproduction results
+- 239 overlapping completed months, Jan 2007–Nov 2026.
+- Candidate A base-signal mismatches versus archived exploratory signal export: 0.
+- QQQ-lead decision mismatches: 0.
+- Maximum RSI numeric difference: SPY 0.00094 points; QQQ 0.16884 points.
+- No partial December 2026 signal emitted.
+- The initial prototype that rebalanced every month despite unchanged state was rejected. The accepted engine is transition-only, matching the archived implementation and the Rule A state-transition integration test.
+
+### Preliminary transition-only engine results
+| Measure | Candidate A control | Candidate A + 100% QQQ overlay |
+|---|---:|---:|
+| Ending value | $857,791.36 | $993,160.75 |
+| CAGR | 11.3956% | 12.2182% |
+| Maximum drawdown | -17.3169% | -19.2323% |
+| Annualized volatility | 12.0385% | 13.7574% |
+| Sharpe, zero risk-free | 0.9462 | 0.8883 |
+| Total fees | $10,822.22 | $19,461.81 |
+| Allocation state changes | 30 | 43 |
+| Average QQQ weight | 0.00% | 41.15% |
+
+- Overlay terminal wealth is $135,369.39 higher (+15.78%) and CAGR is 0.823 percentage points higher, but maximum drawdown is 1.915 percentage points deeper and Sharpe is lower.
+- Candidate A maximum DD: 2011-04-29 to 2011-08-08; recovery 2012-08-06.
+- QQQ overlay maximum DD: 2021-12-27 to 2022-10-20; recovery 2023-12-08.
+- The 11 frozen event-window returns are in `event_window_returns.csv`.
+
+### Audit status
+- Daily NAV bridge max absolute residual < $3e-10; zero rows exceed $1e-6.
+- Eight synthetic accounting primitive tests and one Rule A state-transition integration test pass locally.
+- Full GitHub Actions audit workflow now pins the source Parquet hash, extracts the data, fetches the archived signal reference, runs the engine, and verifies signal decisions, no partial month, initial cost, state-transition-only trading, 22 event-window rows, and NAV bridge residuals.
+- The preliminary results are not final audit sign-off. Outstanding: successful reproduction of the latest exact run in GitHub Actions, official/SEC confirmation or explicit exception approval for the two provisional QQQ special distributions, a genuinely independent second implementation, fuller end-to-end synthetic tests, and external independent review.
+- Do not report the model as independently audited or validated for live investment use.
