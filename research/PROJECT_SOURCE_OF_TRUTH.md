@@ -279,3 +279,10 @@ Report: research/CNN_EXTREME_GREED_10PCT_BIL_OVERLAY_FOUR_CANDIDATES_REPORT_2026
 The user authorized an audit limited to **Leading Candidate A with the 100% QQQ-when-leading overlay**, at 5 bps per traded side for every trade. This is not an adoption of the QQQ overlay as the new active baseline; the audit subject is the combined challenger and the unchanged Candidate A control.
 
 See `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md` for the frozen combined rules, phase 1 findings, audit defects, and acceptance gates. Phase 1 issuer distribution reconciliation is preserved under `research/audit/`. The prior QQQ run is exploratory only: it uses an adjusted-open proxy, omits the initial purchase fee, and lacks position-level cashflow/trade ledgers. No audited performance conclusion is available yet.
+
+
+## 11.1. Audit Phase 1B — data snapshot and distribution findings (2026-12-08)
+
+The five-ETF canonical input snapshot has been captured and calendar-validated. Source Parquet SHA-256 is `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`; extracted CSV SHA-256 is `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`; GitHub Actions artifact `16199848517`. All five ETFs have 5,012/5,012 XNYS sessions in the portfolio window.
+
+Distribution reconciliation is documented in `research/audit/phase1b_manifest.json` and the associated CSVs. Material unresolved items: QQQ's 2011-12-27 $0.049 Yahoo-only event and apparent 2010-06-25 duplicate; IEF's missing Yahoo 2026-12-01 distribution; SPY and XLP amount conflicts. XLU's 2025-12-05 2-for-1 split requires a 0.5 factor on pre-split issuer distribution amounts. The audit remains in progress; no strategy rerun or model adoption has occurred.
