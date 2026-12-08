@@ -136,3 +136,21 @@
 - Successful GitHub Actions run 48103612368; artifact 16188195515; ZIP SHA-256 30022de26c91ffe773aaf1eed9afa71f82be8cc8d12c7042aaf32fe0b8e3bb3e; 238,784 bytes; expiry 2027-03-08. Artifact contains summary, daily equity, monthly decisions, event windows, methodology, and output hashes.
 - Full report, artifact ZIP, summary CSV, daily equity CSV, event-window CSV, and monthly-decision CSV uploaded to Library under /Investment_Research/.
 - Next: await user decision to mark Theory 1 excluded and proceed to Theory 2 (market-breadth deterioration) using the standardized exit-overlay framework. Do not start Theory 2 until user confirms.
+
+
+## 2026-12-08 — Theory 2 portfolio test: point-in-time 200-day breadth
+
+- Theory 1 short-term relative momentum is archived as excluded; no longer active. Preserve its report/artifact for audit, do not revisit unless explicitly requested.
+- Rebuilt S&P 500 breadth from the current published canonical price and point-in-time membership releases because the earlier 2026-12-05 breadth snapshot used an older prices hash.
+- Current inputs: prices SHA-256 2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d; membership SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa. Rebuilt breadth CSV SHA-256 fb451988f0b1784f2ff5f1741d31c02903ec600b8fe2f8cd930fda7af5930d1e.
+- Quality: 5,012 XNYS sessions 2007-01-03–2026-12-03; point-in-time membership; active universe 498–508; min price coverage 99.60%, 50d 98.80%, 200d 98.41%; 50d/200d coverage flags passed all sessions. Volume coverage only 84.14%, so volume metrics excluded. 1,898 ticker primary source choices, one primary source per ticker; supplemental patches/splices retained with duplicate checks.
+- Event study reused Candidate A's 14 exit events, 15 entries, 124 continuing-risk-on controls, 75 continuing-defensive controls. 200d breadth level had exit AUC 0.671, unadjusted p=0.018; 50d level and four-week changes were weak. Below 50% of constituents above 200d was present before 5/14 exits and 10/124 controls (33.3% precision, 35.7% recall, 8.1% FPR, OR 6.33, unadjusted Fisher p=0.00857). Washout/rebound diagnostics were weak. Multiple-comparison caution applies.
+- Portfolio trigger tested: prior completed month-end % above 200d <50%, only if Candidate A is risk-on; exit to 75% IEF / 25% XLP at next common XNYS open; no overlay reentry authority; latch until Candidate A itself signals defensive. $100k, 5 bps per traded side, adjusted-open proxy, 5-ticker common XNYS calendar.
+- Baseline reproduced: $886,913.7566, within $0.0034 of prior reference. Overlay: $416,527.90; CAGR 7.4272%; max DD -17.3093% (no improvement); vol 10.1216%; Sharpe 0.7597; turnover 42; 21 changes; 3,041 defensive sessions; 7 trigger exits; 49 latched months. Versus control: -$470,385.86 ending wealth (-53.04%), CAGR -4.16 pp. Improved 4/11 correction windows, worsened 1, unchanged 6.
+- Decision: EXCLUDE this 200-day breadth exit overlay as tested. Do not sweep 45/50/55 thresholds or invent a new reentry rule. Candidate A unchanged.
+- Report: research/BREADTH_200D_EXIT_OVERLAY_REPORT_2026-12-08.md (commit c7c6bdcebf44edea0b08e7e37f4f3f6eca974f1b).
+- Script: research/breadth_200d_exit_overlay.py (commit 3d13e02c24a260aa887b031b0574b5f24db58d97).
+- Workflow: .github/workflows/rebuild-pit-breadth.yml (commit cbb5ac5754170532fcd5219e44639d4eb2207e40).
+- Successful run 48106082874; artifact 16189120206; ZIP SHA-256 06d8c94e6759b1b06dbd16338fcc7e4c26b2b0e4d6a1b5057a5c31b7fc77daf9; 713,296 bytes; expires 2027-03-08.
+- Full artifact and key CSVs to be stored in Library /Investment_Research/.
+- Next theory per the user's previously established sequence: volatility expansion. Use the previously stated VIX 3-week increase >25% only when weekly VIX close >=18 as the primary predeclared portfolio trigger; evaluate weekly VIX level, 20-week SMA expansion, and acute spike (weekly close >=30 within prior 8 weeks or >=50% above its 20-week SMA) as diagnostics. Do not optimize thresholds. Cross-check CBOE daily VIX with FRED VIXCLS.
