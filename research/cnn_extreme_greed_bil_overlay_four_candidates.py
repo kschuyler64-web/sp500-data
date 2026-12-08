@@ -279,10 +279,12 @@ def main():
     cnn["Date"]=pd.to_datetime(cnn["Date"],errors="coerce")
     cnn["Fear Greed"]=pd.to_numeric(cnn["Fear Greed"],errors="coerce")
     cnn=cnn.dropna(subset=["Date","Fear Greed"]).sort_values("Date")
+    # The source contains a duplicated latest-day row after our fixed test
+    # cutoff; restrict to the overlap before enforcing unique dates.
+    cnn=cnn.loc[(cnn["Date"]<=END)&(cnn["Date"]>=START)]
     if cnn["Date"].duplicated().any():
-        raise RuntimeError("Duplicate CNN observation dates")
+        raise RuntimeError("Duplicate CNN observation dates inside the test window")
     cnn=cnn.set_index("Date")
-    cnn=cnn.loc[(cnn.index<=END)&(cnn.index>=START)]
     if cnn.empty or cnn.index.min()>START:
         raise RuntimeError("CNN series does not cover the overlap start")
     if cnn["Fear Greed"].min()<0 or cnn["Fear Greed"].max()>100:
