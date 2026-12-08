@@ -244,7 +244,7 @@ def run_one(prices,ledgers,sig,overlay=True):
                 for t in TICKERS:
                     delta=shares[t]-old_shares[t]
                     if abs(delta)>1e-10:
-                        trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open[t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}'})
+                        trades.append({'date':dt,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','event':'REBALANCE','ticker':t,'shares_delta':delta,'price':raw_open.loc[dt,t],'notional':abs(delta*raw_open.loc[dt,t]),'fee':fee*abs(delta*raw_open.loc[dt,t])/(buys+sells) if buys+sells else 0.0,'note':f'target={tw.get(t,0):.2%}'})
         # Opening market values after rebalance; receivables remain separate.
         open_holdings=sum(shares[t]*raw_open.loc[dt,t] for t in TICKERS)
         open_nav=open_holdings+cash+sum(r['amount'] for r in receivables)
