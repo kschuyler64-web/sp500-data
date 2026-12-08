@@ -55,7 +55,7 @@ def run_rotation(close, opn, month_signal, dates, bps):
     for i, dt in enumerate(dates):
         target = weights.copy()
         if i == 0:
-            prior_period = (dt - pd.offsets.BDay(1)).to_period("M")
+            prior_period = dt.to_period("M") - 1
             winner = month_signal.get(prior_period)
             if winner is None:
                 raise RuntimeError(f"No completed prior-month signal available for initial session {dt.date()}")
@@ -139,7 +139,7 @@ def main():
     # Latest fully completed weekly observation available by each calendar month-end.
     month_signals = []
     month_signal = {}
-    periods = sorted(set(close.loc[close.index >= start].index.to_period("M")))
+    periods = sorted(set(close.index.to_period("M")))
     for period in periods:
         month_sessions = close.index[close.index.to_period("M") == period]
         if len(month_sessions) == 0:
