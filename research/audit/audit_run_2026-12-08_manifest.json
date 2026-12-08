@@ -1,0 +1,104 @@
+{
+  "audit_id": "CANDIDATE_A_QQQ_OVERLAY_AUDIT_2026-12-08_RUN1",
+  "subject": "Frozen Leading Candidate A with 100% QQQ-when-leading overlay; unchanged Leading Candidate A control",
+  "status": "Reproducible self-audit run; not independent third-party sign-off",
+  "scope": {
+    "portfolio_start": "2007-01-03",
+    "portfolio_end": "2026-12-03",
+    "sessions": 5012,
+    "initial_capital_usd": 100000,
+    "transaction_cost_bps_per_side": 5,
+    "higher_cost_sensitivity_tests": "out of scope",
+    "only_audited_model": "Candidate A + 100% QQQ overlay",
+    "control": "unchanged Candidate A"
+  },
+  "code": {
+    "repository": "kschuyler64-web/sp500-data",
+    "commit": "b28d9c90cf13d6aa139d93020443db7822abf9eb",
+    "engine_path": "research/audit/audit_backtest_explicit_cashflow_portable.py",
+    "engine_local_sha256": "7429bd78e3aa3c417abdaa21759dfb4bba282a03d6dfc74d870931b28393d4be",
+    "workflow_path": ".github/workflows/candidate_a_qqq_full_audit.yml"
+  },
+  "inputs": {
+    "canonical_source_parquet_sha256": "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d",
+    "extracted_five_etf_csv_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+    "normalized_distribution_repo_file_sha256": "3f60484ed36e443962b0420666cd04afe9d001d4ec85ebd6996ac133227d0028",
+    "normalized_distribution_library_copy_sha256_with_final_newline": "5dd44cf016568388f7e28a2475975a7f01f6c39ebc800ca46484795be6e3cb50",
+    "note": "Repository and Library normalized-distribution copies contain identical CSV data; the Library copy has one trailing newline, accounting for the hash difference.",
+    "reference_signal_source": {
+      "workflow_run_id": 48073029405,
+      "artifact_id": 16173965560,
+      "artifact_name": "qqq-rsi-sizing-diagnostic",
+      "file": "monthly_signals.csv",
+      "sha256": "c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757"
+    }
+  },
+  "execution": {
+    "github_actions_run_id": 48136196527,
+    "conclusion": "success",
+    "artifact_id": 16203205115,
+    "artifact_name": "candidate-a-qqq-explicit-cashflow-audit-run",
+    "artifact_zip_sha256": "e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88",
+    "artifact_library_path": "/Investment_Research/Independent_Audit_2026-12-08/GitHub_Actions_run_48136196527_artifact.zip"
+  },
+  "signal_reproduction": {
+    "overlapping_completed_months": 239,
+    "base_signal_mismatches": 0,
+    "qqq_lead_mismatches": 0,
+    "max_abs_spy_rsi_difference": 0.0009391656891679645,
+    "max_abs_qqq_rsi_difference": 0.16884232415883105,
+    "partial_month_emitted": false,
+    "first_valid_base_signal": "2007-11-30",
+    "first_execution": "2007-12-03"
+  },
+  "accounting_validation": {
+    "initial_purchase_fee_usd": 49.9750124937,
+    "rebalance_only_on_state_change": true,
+    "candidate_a_state_changes": 30,
+    "qqq_overlay_state_changes": 43,
+    "nav_bridge_max_abs_residual_usd": 2e-10,
+    "nav_bridge_rows_over_1e_6": 0,
+    "synthetic_primitive_tests": 8,
+    "rule_a_state_transition_integration_test": "passed",
+    "workflow_acceptance_checks": "all passed"
+  },
+  "results": {
+    "candidate_a_control": {
+      "ending_value_usd": 857791.361026836,
+      "cagr": 0.1139558423,
+      "max_drawdown": -0.1731692614,
+      "max_drawdown_peak": "2011-04-29",
+      "max_drawdown_trough": "2011-08-08",
+      "recovery": "2012-08-06",
+      "annualized_volatility": 0.1225684776,
+      "sharpe_rf0": 0.946176737,
+      "total_fees_usd": 10822.2154694215
+    },
+    "candidate_a_qqq_overlay": {
+      "ending_value_usd": 993160.7513997953,
+      "cagr": 0.1221823405,
+      "max_drawdown": -0.1923233076,
+      "max_drawdown_peak": "2021-11-19",
+      "max_drawdown_trough": "2022-10-20",
+      "recovery": "2023-12-08",
+      "annualized_volatility": 0.1416967965,
+      "sharpe_rf0": 0.8883417308,
+      "total_fees_usd": 19461.8099775479
+    }
+  },
+  "output_hashes": {
+    "summary.json": "812b6ac718976237f9e8a5d99abcfb836cbeb28a80417863572997d03ec4919f",
+    "daily_portfolio_ledger.csv": "4bb8acdee31c8e9de67c4aa36ecf38db963a0b65a4d6d90a3cb824904a006bdd",
+    "trade_and_event_ledger.csv": "4a43f50bf679df7be5c0069a574d00475b18e18d362d6f01c5a0284dbfdf801e",
+    "distribution_entitlement_ledger.csv": "e885c6ceff7ab8aae48e508ab456d3f592de44e4aae658874771e5b4cebd5023",
+    "monthly_signal_ledger.csv": "e9fb1290a4fd79bb789004daccfb46abfafad7cb7055686d75fdfb16d4a824a9",
+    "event_window_returns.csv": "b006ad681e88acee23a1666aa4d28668ec9b3e58460a2b09e27f0ae341644ffa",
+    "signal_reproduction_check.json": "649fbb13b564baaf16875e989ba5a9aae4082b786b3c7f5e767de5afadcfa8ca"
+  },
+  "remaining_audit_gates": [
+    "Obtain official issuer/SEC confirmation or record a formally approved exception for QQQ 2010-06-25 $0.089 and 2011-12-27 $0.049 special distributions.",
+    "Build a genuinely independent second implementation and reconcile all signals, trades, daily NAVs, and summary statistics.",
+    "Expand synthetic tests to cover the complete event-driven portfolio lifecycle, including distribution entitlement, split, payable-date reinvestment, and terminal receivables.",
+    "Obtain an external independent review of source data, assumptions, code, and outputs."
+  ]
+}
