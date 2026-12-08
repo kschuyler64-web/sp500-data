@@ -1,7 +1,7 @@
 # Independent Audit Readiness — Leading Candidate A with 100% QQQ Overlay
 
 **Audit opened:** 2026-12-08  
-**Status:** Phase 2B official-only QQQ input correction completed locally; GitHub reproduction pending; audit is not yet passed  
+**Status:** Phase 2B official-only QQQ input correction reproduced successfully in GitHub Actions; independent audit gates remain open  
 **Subject:** Frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay  
 **Portfolio window:** 2007-01-03 through 2026-12-03  
 **Initial capital:** $100,000  
@@ -15,7 +15,7 @@
 
 The current audited QQQ input contains only 89 Invesco issuer events across the full available history (81 in the portfolio period and 8 in the RSI warm-up). The normalized five-ETF ledger contains 611 issuer-sourced distribution records.
 
-### Latest official-only local run — pending GitHub reproduction
+### Latest official-only run — reproduced successfully in GitHub Actions
 
 | Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
 |---|---:|---:|
@@ -29,7 +29,7 @@ The current audited QQQ input contains only 89 Invesco issuer events across the 
 
 The overlay finishes $133,309.16 higher (+15.54%) and has a 0.811 percentage-point higher CAGR, but its maximum drawdown is 1.915 percentage points deeper and its Sharpe ratio is lower. The discrete monthly signals remain unchanged versus the archived exploratory reference over 239 completed months: zero base-signal mismatches and zero QQQ-lead mismatches.
 
-The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. A fresh GitHub Actions run must reproduce the official-only inputs before this table is considered the reproducible audit baseline.
+The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. The official-only run was reproduced by GitHub Actions run `48138021515`, artifact `16201888057` (ZIP SHA-256 `f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b`). The local and GitHub outputs are byte-for-byte identical for the daily ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON. The signal-check JSON differs only in the reference-file path; all numerical checks match.
 
 ## 1. Audited model definition
 
@@ -492,3 +492,25 @@ This establishes that the current implementation is reproducible from the pinned
 ### Official-only QQQ input correction — 2026-12-08
 
 The first successful workflow run used a provisional QQQ ledger that included two secondary-only records with unverified payable dates. That ledger is now superseded. The corrected audit input uses only Invesco issuer events. The two secondary claims are preserved in a separate exception CSV and excluded from the signal and cashflow series. The corrected local run retains zero discrete signal mismatches over 239 completed months; the QQQ RSI maximum numeric difference versus the archived exploratory export is 0.16883 points. Candidate A results are unchanged; the QQQ overlay ending value is revised to $991,100.52. A new GitHub Actions run is required to reproduce this official-only input before it becomes the current reproducible audit baseline.
+
+
+### Official-only GitHub reproduction and test results
+
+The full audit workflow completed successfully on 2026-12-08:
+- Workflow run: `48138021515`.
+- Artifact: `16201888057`, ZIP SHA-256 `f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b`.
+- Input hashes: canonical Parquet `2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d`; extracted price CSV `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`; normalized official-only distribution input `08bfa62b8558937a38e822b18e68c11b87d56b97c846a9779cb17f8b87fd5c46); reference signal artifact `c614ab385a7f76f9a3d915aea0a56d4d6d116a8521c6da05f8b69d9193a63757`.
+- Eight synthetic accounting primitive tests passed.
+- Two Rule A end-to-end state-transition/payable-date integration tests passed.
+- The workflow verified the 5-bps initial cost, numeric trade-level fees, transition-only rebalancing, zero discrete signal mismatches, no partial month, 22 event-window rows, and NAV bridge residual below $1e-6.
+- Local and GitHub output files are byte-for-byte identical for all material CSV outputs and summary JSON. The signal-check JSON differs only in the local versus workflow reference-file path.
+
+The latest daily NAV bridge maximum absolute residual is approximately $0.0000000002, with zero rows exceeding $0.000001. The trade ledger's rebalance fees and dividend-reinvestment fees reconcile to 5 bps of each trade's notional; the initial SPY purchase fee is $49.9750125.
+
+### Remaining audit work
+
+The current result is now reproducible, but it is not yet an independent third-party audit. The principal remaining work is:
+1. Build a genuinely independent second implementation, preferably from the written specification and source inputs without copying the first engine's functions.
+2. Reconcile every monthly signal, allocation transition, trade, distribution entitlement, cashflow, daily NAV, and summary metric between the two implementations.
+3. Expand synthetic end-to-end tests around split dates, ex-date sales, payable-date transitions, multiple simultaneous distributions, and terminal receivables.
+4. Have an independent reviewer inspect the data-source hierarchy, corporate-action handling, execution assumptions, code, and outputs.
