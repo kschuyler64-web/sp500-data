@@ -7,7 +7,6 @@ on:
       - "research/audit/extract_five_etf_snapshot.py"
       - "research/audit/audit_backtest_explicit_cashflow_portable.py"
       - "research/audit/official_distributions_normalized.csv"
-      - "research/audit/reference_monthly_signals_original_exploratory.csv"
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +21,15 @@ jobs:
           python-version: "3.12"
       - name: Install pinned audit dependencies
         run: pip install duckdb pandas exchange-calendars requests numpy openpyxl
+      - name: Download frozen exploratory signal reference artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: qqq-rsi-sizing-diagnostic
+          path: reference_signals
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 48073029405
+      - name: Verify reference signal file is present
+        run: test -f reference_signals/monthly_signals.csv
       - name: Extract and validate pinned five-ETF price snapshot
         run: python research/audit/extract_five_etf_snapshot.py
       - name: Run position-level explicit-cashflow audit
@@ -29,7 +37,7 @@ jobs:
           python research/audit/audit_backtest_explicit_cashflow_portable.py
           --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
           --distributions research/audit/official_distributions_normalized.csv
-          --reference-signals research/audit/reference_monthly_signals_original_exploratory.csv
+          --reference-signals reference_signals/monthly_signals.csv
           --out independent_audit_engine_run1
       - name: Verify NAV bridge and signal checks
         run: |
