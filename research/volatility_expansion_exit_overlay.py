@@ -240,7 +240,7 @@ def main():
       "start":a.start,"end":a.end,"sessions":len(expected),"vix_source_primary":"CBOE VIX_History.csv",
       "vix_crosscheck_secondary":"FRED VIXCLS","crosscheck_overlap_rows":len(fred_overlap),
       "crosscheck_abs_diff_max":float(absdiff.max()),"crosscheck_abs_diff_median":float(absdiff.median()),
-      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),"cboe_non_xnys_rows_dropped":int(len(non_spy)),"cboe_non_xnys_sample_dates":[str(x.date()) for x in non_spy[:10]],
+      "crosscheck_rows_diff_gt_0_01":int((absdiff>0.01).sum()),"cboe_missing_xnys_sessions":int(len(missing)),"cboe_non_spy_rows_dropped":int(len(non_spy)),"cboe_non_spy_sample_dates":[str(x.date()) for x in non_spy[:10]],
       "event_counts":eventcounts,
       "baseline_signal":"Frozen Candidate A: completed month-end SPY adjusted close / XLU adjusted close versus 10 completed months earlier; >0 = risk-on, otherwise 75% IEF / 25% XLP.",
       "primary_overlay":"At signal month M, latest actual weekly VIX observation on or before prior completed month-end M-1; VIX 3-week percent increase >25% and weekly close >=18; exit only if Candidate A risk-on.",
@@ -255,7 +255,7 @@ def main():
     for f in ["summary.csv","daily_equity.csv","monthly_decisions.csv","event_windows.csv","event_study_metrics.csv","event_study_events.csv","vix_weekly.csv","vix_daily_cboe.csv","vix_cboe_fred_crosscheck.csv","methodology.json"]:
         bb=Path(a.out,f).read_bytes(); out_hash[f]={"bytes":len(bb),"sha256":hashlib.sha256(bb).hexdigest()}
     Path(os.path.join(a.out,"output_hashes.json")).write_text(json.dumps(out_hash,indent=2))
-    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()),"CBOE non-XNYS rows dropped:",len(non_xnys))
+    print("VIX cross-check rows:",len(fred_overlap),"max abs diff:",float(absdiff.max()),"median abs diff:",float(absdiff.median()),"CBOE non-XNYS rows dropped:",len(non_spy))
     print("Event study counts:",eventcounts); print(metrics.to_string(index=False)); print(pd.DataFrame(summaries).to_string(index=False))
     print("XNYS sessions validated:",len(expected))
     if abs(summaries[0]["ending_value_100k"]-886913.76)>2:
