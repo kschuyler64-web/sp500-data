@@ -195,3 +195,11 @@ The first two dispatches (`48075758477`, `48075798753`) both failed at `/product
 - Breadth redundancy: rho .344 (20d vs50d breadth), .211 (20d vs200d), .214 (60d vs50d), .287 (60d vs200d), n=260. Moderate overlap; not independent.
 - No threshold or allocation rule existed; no portfolio overlay run. Decision: exclude as automatic signal; Candidate A unchanged.
 - Report research/RSP_SPY_RELATIVE_STRENGTH_SLOPE_EVENT_STUDY_2026-12-08.md; run 48109432941; artifact 16190955065; SHA-256 c1c322e56a49d57d2eff50ea6d88bdac54f957a8a78cdace7bead726f5f83abe.
+
+
+## 2026-12-08 — Theory 5: weekly SPY RSI persistence/rollover (excluded)
+
+- 14-week Wilder RSI on weekly SPY adjusted closes; weekly close is actual last SPY session of week; feature date is latest completed weekly observation on/before prior month-end M-1.
+- Same 14 exit/124 control and 15 entry/75 control sample. RSI level exit AUC .416 p=.849; RSI 2-week change exit AUC .577 p=.827. Pattern A 0/14 exits vs7/124 controls; Pattern B 2/14 vs24/124 (precision7.7%, recall14.3%, FPR19.35%, p=.787); Pattern C 0/14 vs0/124; reentry cross above40 1/15 vs5/75.
+- No compelling result across eight comparisons (Bonferroni .00625). Exclude as automatic signal; no portfolio overlay or threshold tuning. Candidate A unchanged.
+- Report research/WEEKLY_SPY_RSI_PERSISTENCE_ROLLOVER_EVENT_STUDY_2026-12-08.md; run 48110235642; artifact 16188533702; SHA-256 565ef147cd176718fc577bd44bc46195c9fda0459638fd4eb12421eb24d59388.
