@@ -407,7 +407,7 @@ The first transition-only explicit-cashflow run uses $100,000 initial capital, a
 | Ending value | $857,791.36 | $993,160.75 |
 | CAGR | 11.3956% | 12.2182% |
 | Maximum drawdown | -17.3169% | -19.2323% |
-| Annualized volatility | 12.0385% | 13.7574% |
+| Annualized volatility | 12.2568% | 14.1697% |
 | Sharpe (zero risk-free rate) | 0.9462 | 0.8883 |
 | Total trading costs | $10,822.22 | $19,461.81 |
 | Allocation state changes | 30 | 43 |
@@ -418,7 +418,7 @@ The QQQ overlay ends with $135,369.39 more wealth than the Candidate A control (
 
 Maximum drawdown episodes:
 - Candidate A control: 2011-04-29 peak, 2011-08-08 trough, recovery 2012-08-06.
-- QQQ overlay: 2021-12-27 peak, 2022-10-20 trough, recovery 2023-12-08.
+- QQQ overlay: 2021-11-19 peak, 2022-10-20 trough, recovery 2023-12-08.
 
 The 11 frozen market-event windows have been recalculated from the new daily equity ledgers and are preserved in `event_window_returns.csv`. Selected peak-to-trough comparisons:
 - Great Recession: Candidate A -3.99%; overlay -3.99%.
@@ -446,4 +446,20 @@ The corrected results are lower than the earlier exploratory output:
 
 The main methodological changes are explicit initial-entry cost, explicit payable-date dividend cashflows and reinvestment purchase costs, reconstructed as-traded execution prices, issuer-ledger distributions, and the position-level share/cash/receivable ledger. The signal decisions themselves match the old export exactly over the completed-month overlap.
 
-**This is a first reproducible position-level engine run, not final independent audit sign-off.** The remaining gates are: successful GitHub Actions reproduction of this exact run; official/SEC confirmation or explicit exception approval for the two provisional QQQ special distributions; independent second implementation; fuller end-to-end synthetic tests; and independent review of the data and accounting bridge. Do not use these preliminary results as audited performance until those gates are closed.
+**The first position-level engine run has now been reproduced successfully by GitHub Actions.** Workflow run `48136196527` succeeded; artifact `16203205115` (ZIP SHA-256 `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`). The daily portfolio ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON are byte-for-byte identical between the local run and the GitHub Actions run. The signal-check JSON differs only in the local versus workflow reference-file path; all 239-month counts, mismatches, and RSI-difference values are identical. All workflow checks passed: state-transition integration test, pinned source hash, calendar validation, signal reproduction, no partial month, initial fee, transition-only trading, 22 event-window rows, and daily NAV bridge.
+
+**This is reproducible self-audit evidence, not final independent audit sign-off.** Remaining gates: official/SEC confirmation or explicit exception approval for the two provisionally corroborated QQQ special distributions; a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review of the data and accounting bridge. Do not describe the model as independently audited or validated for live investment use.
+
+
+### Successful automated reproduction evidence
+
+The latest full GitHub Actions run completed successfully:
+- Workflow run: `48136196527`.
+- Artifact: `16203205115`, 1,895,185 bytes.
+- Artifact ZIP SHA-256: `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`.
+- The source CSV extracted by GitHub Actions has SHA-256 `96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9`, matching the local archived snapshot.
+- The following outputs are byte-for-byte identical between the local run and the GitHub Actions run: daily portfolio ledger, distribution entitlement ledger, event-window returns, monthly signal ledger, summary JSON, and trade/event ledger.
+- The signal reproduction JSON differs only in the literal path to the archived reference CSV; all substantive values match exactly: 239 completed months, zero base-signal mismatches, zero QQQ-lead mismatches, and identical maximum RSI differences.
+- Every workflow step passed, including the Rule A state-transition integration test and final NAV/signal acceptance checks.
+
+This establishes that the current implementation is reproducible from the pinned inputs and committed code. It is not a second independent implementation because the workflow reruns the same code. A separate implementation remains an outstanding audit gate.
