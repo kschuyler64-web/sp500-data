@@ -77,3 +77,13 @@
 - Ledger CSV, raw response, manifest and ZIP uploaded to Library /Investment_Research/.
 - Next cashflow-data task: retrieve and inspect SPY issuer distribution history. State Street's public SSGA endpoint is documented in the independent SPDR updater. Added probe script and workflow (script commit 345bb9398f0f84712b13eef070e29d9422452004, workflow commit 1897cd8e6d8584b7b343ad09c6d0b85f970950ea). User must manually run https://github.com/kschuyler64-web/sp500-data/actions/workflows/spy_ssga_distribution_probe.yml; then inspect its raw response/schema artifact before writing a normalizer.
 - Active Leading Candidate A remains unchanged. The QQQ 25% variant remains only a challenger. No backtest or allocation conclusion has changed; explicit distribution cashflow engine has not yet been run.
+
+
+## 2026-12-08 — SPY State Street issuer ledger retrieved
+
+- User confirmed the SPY schema-probe workflow was complete. Found run 48077013864 (success), artifact 16174812522. The State Street endpoint returned HTTP 200 with 136 records, covering 1993-03-19 through 2026-09-18.
+- Inspected raw response and manifest; fields are exDate, recordDate, dividend, payableDate, shortTeamCapital, longTeamCapital. 136 unique dates; no missing dates/amounts, duplicates, or nonpositive amounts. Normalized oldest-first to CSV. Amounts retained at six decimal places as issuer USD/share. Capital-gain fields remain metadata and are not added to dividend.
+- Raw SHA 885ef8f37a93f79e21f1c752126981787ceb62c9c161bfff2bbdb45d34323051; normalized CSV SHA 4f273344ea5f183ce460f934e1a3afa6c072a02dfb7f61e2d4e219e8509e4c94; artifact ZIP SHA 0e9f6d8e4688ceb9cab7f22e97f7a159348e8b6467390eaebcf2e2dc5d18ef63.
+- CSV, raw JSON, manifest, and probe ZIP uploaded to Library /Investment_Research/.
+- Added reproducible full-ledger SPY retrieval/normalization script and workflow: script commit 93df8627800ff78c364f833a4095b3bb816b7d29; workflow commit 4ff0337053c633632a1e45921212c5edba69c708. This new full-ledger workflow has not been dispatched; normalized ledger was built from the preserved raw probe response.
+- Next: compare SPY issuer distributions to canonical Parquet corporate-action rows and validate SPY/QQQ ledgers together against dividend-excluded OHLC. No explicit-cashflow backtest until date/amount/split-basis reconciliation is complete. Leading Candidate A remains frozen; 25% QQQ remains challenger only.
