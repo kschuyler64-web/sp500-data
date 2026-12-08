@@ -47,8 +47,7 @@ def wilder_rsi(values, period=14):
         out.iloc[i] = calc(ag, al)
     return out
 
-def weights_for_variant(base_signal, qqq_leads, qqq_weight):
-    dates = base_signal.index
+def weights_for_variant(dates, base_signal, qqq_leads, qqq_weight):
     rows = []
     w = {"SPY":1.0,"QQQ":0.0,"IEF":0.0,"XLP":0.0}
     for i, dt in enumerate(dates):
@@ -279,7 +278,7 @@ def main():
         (0.25,"Challenger 3 — 25% QQQ / 75% SPY when QQQ RSI leads"),
     ]
     for q_weight,base_label in variants:
-        bw=weights_for_variant(bmap,qmap,q_weight).reindex(core_dates)
+        bw=weights_for_variant(core_dates,bmap,qmap,q_weight).reindex(core_dates)
         # Keep only the common CNN-period sessions after independent validation.
         bw=bw.loc[test_dates]
         base_name=base_label+" — matched base"
