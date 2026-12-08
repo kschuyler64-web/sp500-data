@@ -1,0 +1,64 @@
+name: Weekly VIX expansion exit overlay (isolated)
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/volatility-expansion-exit-overlay.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install research dependencies
+        run: pip install duckdb pandas numpy scipy exchange-calendars
+      - name: Download canonical prices and independent VIX sources
+        run: |
+          mkdir -p research_input research_output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir research_input
+          curl -fL --retry 3 --retry-delay 2 'https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv' -o research_input/VIX_History_CBOE.csv
+          curl -fL --retry 3 --retry-delay 2 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS' -o research_input/VIXCLS_FRED.csv
+          test -s research_input/prices.parquet
+          test -s research_input/VIX_History_CBOE.csv
+          test -s research_input/VIXCLS_FRED.csv
+          sha256sum research_input/prices.parquet research_input/VIX_History_CBOE.csv research_input/VIXCLS_FRED.csv > research_output/input_sha256.txt
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Run matched Candidate A control and VIX expansion exit overlay
+        run: |
+          python research/volatility_expansion_exit_overlay.py \
+            --prices research_input/prices.parquet \
+            --vix-cboe research_input/VIX_History_CBOE.csv \
+            --vix-fred research_input/VIXCLS_FRED.csv \
+            --start 2007-01-01 --end 2026-12-03 --cost-bps 5 \
+            --repository-commit "$(cat research_output/repository_commit.txt)" \
+            --out research_output/vix_expansion_test
+      - name: Upload reproducible VIX data and test outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-vix-expansion-exit-overlay-2026-12-08
+          path: |
+            research_input/VIX_History_CBOE.csv
+            research_input/VIXCLS_FRED.csv
+            research_output/input_sha256.txt
+            research_output/repository_commit.txt
+            research_output/vix_expansion_test/summary.csv
+            research_output/vix_expansion_test/daily_equity.csv
+            research_output/vix_expansion_test/monthly_decisions.csv
+            research_output/vix_expansion_test/event_windows.csv
+            research_output/vix_expansion_test/event_study_metrics.csv
+            research_output/vix_expansion_test/event_study_events.csv
+            research_output/vix_expansion_test/vix_weekly.csv
+            research_output/vix_expansion_test/vix_daily_cboe.csv
+            research_output/vix_expansion_test/vix_cboe_fred_crosscheck.csv
+            research_output/vix_expansion_test/methodology.json
+            research_output/vix_expansion_test/output_hashes.json
+          if-no-files-found: error
