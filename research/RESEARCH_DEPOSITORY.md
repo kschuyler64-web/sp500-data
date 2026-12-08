@@ -28,3 +28,12 @@ The GitHub fork `https://github.com/kschuyler64-web/sp500-data` stores versioned
 ## Core evidence rule
 
 Separate reported results from reproduced calculations and verified input data. Do not claim a workflow run is a completed backtest unless the artifact proves it. Preserve raw data, hashes, corporate-action exceptions, code commit, execution schedule, costs, and benchmark alignment. Preserve old work; mark it ARCHIVED or SUPERSEDED rather than deleting it.
+
+
+## 2026-12-08 indicator investigation — first theory
+
+- **Theory 1: short-term SPY/XLU relative-momentum deterioration.** Initial event study completed; provisionally retain as a candidate exit-warning feature only, not as a standalone allocation or reentry signal. No overlay backtest and no model change.
+- Report: `research/SHORT_TERM_RELATIVE_MOMENTUM_EVENT_STUDY_2026-12-08.md`.
+- Reproducible script: `research/short_term_relative_momentum_event_study.py`.
+- Event data: `research/short_term_relative_momentum_events_2026-12-08.csv`; metrics: `research/short_term_relative_momentum_metrics_2026-12-08.csv`.
+- User must decide whether to retain this theory before Theory 2 begins. See latest continuity log entry.
