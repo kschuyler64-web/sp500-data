@@ -192,10 +192,10 @@ def run_one(prices,ledgers,sig,overlay=True):
             if ex not in session_set: raise ValueError(f'Ex-date not a trading session {t} {ex}')
             pay_sess=next((d for d in dates if d>=pay),None)
             # distribution amount on actual as-traded share basis. XLU source values are original pre/post-split units.
-            item={'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
+            item={'ticker':t,'ex_date':ex,'pay_date':pay,'amount':float(ev.amount),'evidence_status':ev.get('evidence_status','ISSUER_OFFICIAL')}
             pay_map.setdefault(pay_sess,[])
             if pay_sess is not None: pay_map[pay_sess].append(item)
-            dist_events.append({**item,'entitled_shares':None,'receivable':None,'paid_session':pay_sess})
+            dist_events.append({**item,'strategy':'QQQ_OVERLAY' if overlay else 'CANDIDATE_A','entitled_shares':None,'receivable':None,'paid_session':pay_sess})
     event_idx={(x['ticker'],x['ex_date']):i for i,x in enumerate(dist_events)}
     ex_map={}
     for item in dist_events: ex_map.setdefault(item['ex_date'],[]).append(item)
@@ -374,9 +374,9 @@ def main():
       'price_snapshot_sha256':hashlib.sha256(price_file.read_bytes()).hexdigest(),'distribution_input_sha256':hashlib.sha256(distribution_file.read_bytes()).hexdigest(),'reference_signal_sha256':hashlib.sha256(reference_file.read_bytes()).hexdigest() if reference_file.exists() else None,'portfolio_start':str(START.date()),'portfolio_end':str(END.date()),
       'fee_bps_per_side':5,'initial_capital':INITIAL,'signal_method':'Issuer-ledger point-in-time total-return indices; monthly SPY/XLU ratio versus 10 completed months; 14-month Wilder RSI QQQ vs SPY; two-year pre-start RSI warm-up; first valid base signal 2007-11-30 executed 2007-12-03.',
       'signal_reproduction_check':signal_comparison,
-      'accounting_method':'Position-level explicit cashflow ledger; user-approved Rule A state-transition-only rebalancing (no same-state monthly reset; holdings drift); ex-date entitlement from prior-close shares; payable-date settlement at close and reinvestment into current state target; 5bps per traded side including initial purchase and reinvestment; zero interest on temporary distribution cash/receivables.',
+      'accounting_method':'Reconstructed as-traded prices; XLU pre-split OHLC x2 and shares x2 on split date; ex-date receivable from prior-close shares; payable-date reinvestment at close into current target; 5bps purchase cost; zero interest on temporary distribution cash/receivables.',
       'distribution_inputs':{t:{'rows':len(led[t]),'sha256':hashlib.sha256(led[t].to_csv(index=False).encode()).hexdigest()} for t in led},
-      'limitations':['Secondary-only QQQ 2010-06-25 and 2011-12-27 claims are excluded from audited signal and cashflow inputs and preserved in a separate exception ledger pending any future issuer/SEC evidence.','An independent reconstruction from saved daily, trade, distribution, and signal ledgers reproduces summary metrics, gross buys/sells, 5-bps trade fees, state changes, and NAV bridge within tolerance.','Eight accounting primitive tests and two Rule A integration tests pass; final source-exception disposition and audit sign-off remain open.','The engine uses fractional shares and zero interest on dividend receivables/cash.'],
+      'limitations':['Secondary-only QQQ 2010-06-25 and 2011-12-27 claims are excluded from audited signal and cashflow inputs and preserved in a separate exception ledger pending any future issuer/SEC evidence.','This is first engine run; an independent second implementation and full end-to-end synthetic tests remain outstanding.','The engine uses fractional shares and zero interest on dividend receivables/cash.'],
       'outputs':{}}
     for f in OUT.iterdir():
         if f.is_file() and f.name!='run_manifest.json': manifest['outputs'][f.name]={'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}
