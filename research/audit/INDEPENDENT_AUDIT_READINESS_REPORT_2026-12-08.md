@@ -1,7 +1,7 @@
 # Independent Audit Readiness — Leading Candidate A with 100% QQQ Overlay
 
 **Audit opened:** 2026-12-08  
-**Status:** Phase 2B official-only QQQ input correction reproduced successfully in GitHub Actions; independent audit gates remain open  
+**Status:** Phase 2B official-only run passed automated checks, independent ledger reconstruction, and a second full-engine reproduction; final audit review remains open  
 **Subject:** Frozen Leading Candidate A with the 100% QQQ-when-leading risk-on overlay  
 **Portfolio window:** 2007-01-03 through 2026-12-03  
 **Initial capital:** $100,000  
@@ -29,7 +29,13 @@ The raw Invesco QQQ issuer ledger contains 89 events overall: 81 in the portfoli
 
 The overlay finishes $133,309.16 higher (+15.54%) and has a 0.811 percentage-point higher CAGR, but its maximum drawdown is 1.915 percentage points deeper and its Sharpe ratio is lower. The discrete monthly signals remain unchanged versus the archived exploratory reference over 239 completed months: zero base-signal mismatches and zero QQQ-lead mismatches.
 
-The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. The final official-only run was completed by GitHub Actions run `48138440255`, artifact `16203620629` (ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`). An independent reconstruction from the saved daily, trade/event, distribution-entitlement, and signal ledgers reproduces all reported summary metrics, gross buys/sells, 5-bps fees, state changes, and NAV bridge within tolerance. This is an independent ledger reconstruction, not a second full portfolio simulation from raw market data.
+The earlier Phase 2A run with provisional QQQ entries is retained in the audit history but is not the current result. The final official-only run was completed by GitHub Actions run `48138440255`, artifact `16203620629` (ZIP SHA-256 `5caf45b9083d2dfd40cf87e06dd54b7fed7192bd3e61e8fe4af49713548ac1ef`). The summary was independently reconstructed from the saved ledgers, and a second, separately implemented portfolio engine reproduced the daily equity curves, returns, fees, shares, cash, receivables, states, and monthly signals within numerical precision. The independent second-engine report is `research/audit/INDEPENDENT_SECOND_ENGINE_REPRODUCTION_RULE_A_2026-12-08.md`.
+
+
+
+### Independent second-engine reproduction
+
+A separate implementation using the same pinned OHLC/action snapshot and official-only issuer distribution ledger reproduced the full daily portfolio path. Maximum daily equity difference was $0.00000000524; maximum daily return difference was 0.000000000050; maximum daily fee difference was $0.000000000058; state mismatches were zero. The 229 valid base-signal months and all 239 QQQ leadership decisions matched; RSI and 10-month ratio-change differences were at floating-point precision. Full details and hashes are in `INDEPENDENT_SECOND_ENGINE_REPRODUCTION_RULE_A_2026-12-08.md`.
 
 ## 1. Audited model definition
 
