@@ -37,6 +37,10 @@ class RuleAStateTransitionTests(unittest.TestCase):
         self.assertIn(pd.Timestamp("2008-02-01"), rebalance_dates)
         self.assertEqual(summary["allocation_state_changes"], 1)
         self.assertEqual(summary["open_rebalance_events"], 1)
+        initial_rows = trades[trades.event == "INITIAL_PURCHASE"]
+        self.assertAlmostEqual(initial_rows.fee.sum(), 0.0005 * initial_rows.notional.sum(), places=8)
+        rebalance_rows = trades[trades.event == "REBALANCE"]
+        self.assertAlmostEqual(rebalance_rows.fee.sum(), 0.0005 * rebalance_rows.notional.sum(), places=8)
         state = daily.set_index("date")["target_state"]
         self.assertEqual(state.loc[pd.Timestamp("2007-12-03")], "SPY")
         self.assertEqual(state.loc[pd.Timestamp("2008-01-02")], "SPY")
@@ -92,6 +96,8 @@ class RuleAStateTransitionTests(unittest.TestCase):
         self.assertEqual(pd.Timestamp(event.paid_session), pd.Timestamp("2007-12-03"))
         reinvest_rows = trades[(trades.date == pd.Timestamp("2007-12-03")) & (trades.event == "DIVIDEND_REINVESTMENT")]
         self.assertEqual(set(reinvest_rows.ticker), {"IEF", "XLP"})
+        self.assertAlmostEqual(reinvest_rows.fee.sum(), 0.0005 * reinvest_rows.notional.sum(), places=8)
+        self.assertAlmostEqual(rebalance_rows.fee.sum(), 0.0005 * rebalance_rows.notional.sum(), places=8)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
