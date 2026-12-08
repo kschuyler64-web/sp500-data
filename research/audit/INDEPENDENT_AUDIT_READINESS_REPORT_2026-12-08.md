@@ -227,7 +227,7 @@ Using official issuer distributions converted to the same split-adjusted share b
 | XLU | 0.0009 bps | 0.17 bps | 2010-12-17 |
 | XLP | 0.0066 bps | 29.24 bps | 2009-12-18 |
 
-Adding the two independently corroborated 2010-06-25 and 2011-12-27 QQQ distributions reduces QQQ's maximum adjusted-close mismatch from 19.63 bps to 14.55 bps; the remaining largest difference is the Invesco 2020-09-21 $0.38824 distribution missing from Yahoo's action field. SPY's 2021 amount and XLP's 2009 amount are independently corroborated in favor of issuer records; IEF's missing 2026 event is corroborated by three independent sources. These are Yahoo action-field omissions or amount errors, not unresolved issuer values in most cases. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
+With the two unsupported 2010-06-25 and 2011-12-27 QQQ secondary entries excluded, QQQ's largest adjusted-close mismatch is 19.63 bps on 2010-06-25; the separate 14.55-bps 2020-09-21 difference reflects the Invesco $0.38824 distribution missing from Yahoo's action field. SPY's 2021 amount and XLP's 2009 amount are independently corroborated in favor of issuer records; IEF's missing 2026 event is corroborated by three independent sources. These are Yahoo action-field omissions or amount errors, not unresolved issuer values in most cases. The final audit engine must use the reconciled issuer distribution ledger, not blindly inherit Yahoo adjusted close.
 
 ### QQQ unresolved events
 
@@ -257,13 +257,13 @@ Corroborating references for the QQQ exception investigation:
 The extracted price snapshot is currently retained in the 90-day Actions artifact. Permanent archival of the extracted CSV, snapshot manifest, calendar validation, and split event file is still an open task.
 
 
-### QQQ provisional distribution ledger
+### QQQ secondary-source exception disposition
 
-A provisional reconciled QQQ ledger has now been created with 83 events in the portfolio window: 81 Invesco API records plus two separately labeled secondary-corroborated events:
-- 2010-06-25: $0.089 per share, payable 2010-06-30.
-- 2011-12-27: $0.049 per share, payable 2011-12-29.
+The earlier provisional QQQ ledger is superseded and must not be used. The audited input now contains only the 89 Invesco issuer API records available across the full history (81 events in the portfolio window and 8 in the two-year RSI warm-up). The two secondary-only claims are preserved separately in `research/audit/QQQ_secondary_unverified_distribution_exceptions.csv` and excluded from both signal total-return construction and portfolio cashflows:
+- 2010-06-25: $0.089 per share. No separate Invesco event, record date, or payable date was found; issuer/SEC quarterly totals and ETFIQ history support the 2010-06-18 $0.08930 event instead.
+- 2011-12-27: $0.049 per share. No separate Invesco event, record date, or payable date was found; the 2011 Q4 $0.26486 total reconciles to the issuer's $0.16052 December payment plus the $0.10434 September distribution paid in the quarter.
 
-Both events appear independently in Yahoo Finance, Finabase, DRIPCalc, and StocksPriceHistory. They are treated as distinct distributions, not duplicates. They remain flagged as provisional because direct issuer/SEC confirmation has not yet been obtained. The ledger is `research/audit/QQQ_provisional_reconciled_distribution_ledger.csv`, SHA-256 `667a6e393ee8ddf5ffe77d52e5507d6acddab0851cf91cbfff241c7b64f2502e`. Updated QQQ total-return diagnostic file is preserved in Phase 1B outputs. The maximum daily QQQ total-return versus Yahoo adjusted-close difference is now 14.55 bps on 2020-09-21, reflecting the $0.38824 Invesco distribution absent from Yahoo's action field.
+Some secondary histories list these dates, but the evidence is insufficient to book them as cash distributions. The official-only QQQ ledger is `research/audit/QQQ_official_distribution_ledger.csv`; the normalized five-ETF input is `research/audit/official_distributions_normalized.csv`. With the two unsupported entries excluded, QQQ's largest daily total-return versus Yahoo adjusted-close mismatch is again 19.63 bps on 2010-06-25; the separate 2020-09-21 mismatch reflects the $0.38824 Invesco event absent from Yahoo's action field.
 
 ### Accounting implementation
 
@@ -335,10 +335,10 @@ These are the first position-level explicit-cashflow results using Rule A, 5 bps
 
 | Measure | Leading Candidate A control | Candidate A + 100% QQQ overlay |
 |---|---:|---:|
-| Ending value | $857,791.36 | $993,160.75 |
-| CAGR | 11.3956% | 12.2182% |
+| Ending value | $857,791.36 | $991,100.52 |
+| CAGR | 11.3956% | 12.2065% |
 | Maximum drawdown | -17.3169% | -19.2323% |
-| Annualized volatility | 12.2568% | 14.1697% |
+| Annualized volatility | 12.2568% | 14.1699% |
 | Sharpe, risk-free rate = 0 | 0.9462 | 0.8883 |
 | Allocation-state changes | 30 | 43 |
 | Total transaction fees | $10,822.22 | $19,461.81 |
@@ -409,13 +409,13 @@ The first transition-only explicit-cashflow run uses $100,000 initial capital, a
 | CAGR | 11.3956% | 12.2182% |
 | Maximum drawdown | -17.3169% | -19.2323% |
 | Annualized volatility | 12.2568% | 14.1697% |
-| Sharpe (zero risk-free rate) | 0.9462 | 0.8883 |
-| Total trading costs | $10,822.22 | $19,461.81 |
+| Sharpe (zero risk-free rate) | 0.9462 | 0.8876 |
+| Total trading costs | $10,822.22 | $19,422.35 |
 | Allocation state changes | 30 | 43 |
 | Open rebalance events | 30 | 43 |
 | Average QQQ weight | 0.00% | 41.15% |
 
-The QQQ overlay ends with $135,369.39 more wealth than the Candidate A control (+15.78%) and has a 0.823 percentage-point higher CAGR in this preliminary run. It also has a 1.915 percentage-point deeper maximum drawdown, higher volatility, and a lower zero-rate Sharpe ratio. This is a historical trade-off, not a conclusion that the overlay is superior on every risk measure.
+The QQQ overlay ends with $133,309.16 more wealth than the Candidate A control (+15.54%) and has a 0.811 percentage-point higher CAGR in this preliminary run. It also has a 1.915 percentage-point deeper maximum drawdown, higher volatility, and a lower zero-rate Sharpe ratio. This is a historical trade-off, not a conclusion that the overlay is superior on every risk measure.
 
 Maximum drawdown episodes:
 - Candidate A control: 2011-04-29 peak, 2011-08-08 trough, recovery 2012-08-06.
@@ -445,11 +445,11 @@ The corrected results are lower than the earlier exploratory output:
 - Candidate A: $857,791.36 versus $886,913.76 previously (-3.28%).
 - QQQ overlay: $993,160.75 versus $1,024,723.30 previously (-3.08%).
 
-The main methodological changes are explicit initial-entry cost, explicit payable-date dividend cashflows and reinvestment purchase costs, reconstructed as-traded execution prices, issuer-ledger distributions, and the position-level share/cash/receivable ledger. The signal decisions themselves match the old export exactly over the completed-month overlap.
+The main methodological changes are explicit initial-entry cost, explicit payable-date dividend cashflows and reinvestment purchase costs, reconstructed as-traded execution prices, issuer-ledger distributions, and the position-level share/cash/receivable ledger. The signal decisions themselves match the old export exactly over the completed-month overlap. This official-only run supersedes the previous run that had provisionally included two unsupported secondary QQQ events; excluding them changes overlay ending wealth by about $2,060, but does not change any monthly discrete signal decisions.
 
 **The first position-level engine run has now been reproduced successfully by GitHub Actions.** Workflow run `48136196527` succeeded; artifact `16203205115` (ZIP SHA-256 `e61491a11c07c67984e6c92ab81c92911d142352133dd1f525c267bd7513ee88`). The daily portfolio ledger, trade ledger, distribution entitlement ledger, monthly signal ledger, event-window returns, and summary JSON are byte-for-byte identical between the local run and the GitHub Actions run. The signal-check JSON differs only in the local versus workflow reference-file path; all 239-month counts, mismatches, and RSI-difference values are identical. All workflow checks passed: state-transition integration test, pinned source hash, calendar validation, signal reproduction, no partial month, initial fee, transition-only trading, 22 event-window rows, and daily NAV bridge.
 
-**This is reproducible self-audit evidence, not final independent audit sign-off.** Remaining gates: official/SEC confirmation or explicit exception approval for the two provisionally corroborated QQQ special distributions; a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review of the data and accounting bridge. Do not describe the model as independently audited or validated for live investment use.
+**This is reproducible self-audit evidence, not final independent audit sign-off.** Remaining gates: a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review of the data and accounting bridge. The two secondary-only QQQ claims are excluded and documented as exceptions; they do not enter the current audited input unless future issuer/SEC evidence is obtained. Do not describe the model as independently audited or validated for live investment use.
 
 
 ### Successful automated reproduction evidence
@@ -464,3 +464,8 @@ The latest full GitHub Actions run completed successfully:
 - Every workflow step passed, including the Rule A state-transition integration test and final NAV/signal acceptance checks.
 
 This establishes that the current implementation is reproducible from the pinned inputs and committed code. It is not a second independent implementation because the workflow reruns the same code. A separate implementation remains an outstanding audit gate.
+
+
+### Official-only QQQ input correction — 2026-12-08
+
+The first successful workflow run used a provisional QQQ ledger that included two secondary-only records with unverified payable dates. That ledger is now superseded. The corrected audit input uses only Invesco issuer events. The two secondary claims are preserved in a separate exception CSV and excluded from the signal and cashflow series. The corrected local run retains zero discrete signal mismatches over 239 completed months; the QQQ RSI maximum numeric difference versus the archived exploratory export is 0.16883 points. Candidate A results are unchanged; the QQQ overlay ending value is revised to $991,100.52. A new GitHub Actions run is required to reproduce this official-only input before it becomes the current reproducible audit baseline.
