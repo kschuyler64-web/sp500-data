@@ -85,7 +85,7 @@ The attached reconciliation files preserve official issuer amounts and Yahoo act
 
 **XLP — 2009-12-18:** State Street reports $0.171410; Yahoo reports $0.249. The $0.077590 conflict is material. Preserve both source values; use the issuer value provisionally.
 
-**QQQ:** The Invesco ledger contains 89 total events from 2003-12-24 through 2026-09-21, including 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco ledger (2010-06-25, $0.089; 2011-12-27, $0.049). The 2010 event appears to duplicate the 2010-06-18 issuer distribution ($0.08930); the 2011 event is corroborated by third-party histories but still requires issuer confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
+**QQQ:** The Invesco API ledger contains 81 events in the portfolio window. Against the pinned Yahoo snapshot, 80 dates match, one Invesco event is absent from Yahoo (2020-09-21, $0.38824), and two Yahoo events are absent from the Invesco API ledger (2010-06-25, $0.089; 2011-12-27, $0.049). Further review of multiple independent dividend-history providers shows both dates as distinct events, with reported payable dates of June 30, 2010 and December 29, 2011, respectively. The 2010 event is therefore not treated as a duplicate of the June 18 issuer event. These two events are provisionally corroborated but still need official issuer/SEC confirmation. One matched amount conflict occurs on 2009-12-18 ($0.07760 Invesco vs $0.073 Yahoo). QQQ's only recorded split is 2-for-1 on 2000-03-20, before both the portfolio window and the Invesco ledger's first record, so no in-window QQQ split adjustment is needed.
 
 ### Reconciliation artifacts
 
@@ -229,10 +229,17 @@ The largest daily discrepancies are consistent with the event/amount exceptions 
 
 ### QQQ unresolved events
 
-- **2009-12-18:** Invesco $0.07760 versus Yahoo $0.073. Third-party historical listings also show approximately $0.0776; retain the issuer amount.
-- **2010-06-25:** Yahoo-only $0.089, seven days after the Invesco 2010-06-18 $0.08930 event. Third-party histories list both dates, but the second has no issuer record and appears likely to be a duplicate. Do not include it without issuer confirmation.
-- **2011-12-27:** Yahoo-only $0.049. Multiple third-party histories list it; the current Invesco API ledger does not. An SEC QQQ prospectus describes annual distributions from net realized capital gains if any, but does not itself verify this exact event. Obtain issuer or SEC evidence before final adoption.
-- **2020-09-21:** Invesco $0.38824 event absent from Yahoo. Use the issuer event, pending final ledger sign-off.
+- **2009-12-18:** Invesco $0.07760 versus Yahoo $0.073. Third-party historical listings also show approximately $0.0776; retain the issuer amount provisionally.
+- **2010-06-25:** Yahoo-only $0.089. Multiple independent sources list this as a separate event with a June 30, 2010 payable date, in addition to the June 18 issuer event. Treat as a provisionally corroborated event, not a duplicate; obtain official issuer/SEC confirmation.
+- **2011-12-27:** Yahoo-only $0.049. Multiple independent sources list this as a distinct event with a December 29, 2011 payable date. Treat as provisionally corroborated; obtain official issuer/SEC confirmation.
+- **2020-09-21:** Invesco $0.38824 event absent from Yahoo. Use the issuer event provisionally.
+
+Independent corroboration for the two omitted QQQ events:
+- Finabase lists both 2010-06-25 and 2011-12-27: https://finabase.io/symbol/qqq/dividends
+- DRIPCalc provides both events and reports payable dates: https://www.dripcalc.com/etfs/qqq/
+- StocksPriceHistory separately lists 2011-12-27: https://stockspricehistory.com/quotes/QQQ/history/2010-12-27
+
+These are secondary records, not a substitute for issuer confirmation.
 
 Corroborating references for the QQQ exception investigation:
 - Finabase QQQ distribution history: https://finabase.io/symbol/qqq/dividends
