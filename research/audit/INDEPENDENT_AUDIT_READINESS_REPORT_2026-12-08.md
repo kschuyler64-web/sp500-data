@@ -134,6 +134,7 @@ The manifest records source-file and output-file SHA-256 hashes. Existing price 
 | A-008 | Medium | The reported `one_way_turnover` is actually gross buys plus sells (sum of absolute weight changes). | Relabel gross turnover and report one-way turnover as half of gross. Cost calculation itself uses gross traded notional and 5 bps per side. |
 | A-009 | Medium | Original exploratory signal export contained a partial December 2026 observation. | Remediated in the audit signal ledger: final completed signal is November 30, 2026; no December signal is emitted. |
 | A-010 | Medium | RSI initialization needed reconciliation to the archived exploratory decisions. | Remediated for decision reproducibility: the original two-year pre-start warm-up is preserved; all 239 overlapping completed months reproduce both base and QQQ-lead decisions with zero mismatches. |
+| A-011 | High | An intermediate trade/event ledger allocated rebalance fees using a price-column vector rather than the execution-date scalar, producing malformed per-trade fee cells while portfolio-level fee totals remained correct. | Remediated: use execution-date scalar; final workflow validates every initial purchase, rebalance, and distribution-reinvestment fee equals 5 bps of that trade's notional. Maximum per-row residual is approximately $0.0000000000114. |
 
 ## 5. Required audited data and accounting design
 
@@ -277,7 +278,7 @@ Corroborating references for the QQQ exception investigation:
 - `phase1b_official_total_return_vs_yahoo_adjclose_diagnostics.csv`
 - `phase1b_manifest.json`
 
-The extracted price snapshot is currently retained in the 90-day Actions artifact. Permanent archival of the extracted CSV, snapshot manifest, calendar validation, and split event file is still an open task.
+The extracted price snapshot was subsequently archived permanently, together with its sanitized manifest, calendar validation, and split event file, in `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final_OfficialOnly/`.
 
 
 ### QQQ secondary-source exception disposition
