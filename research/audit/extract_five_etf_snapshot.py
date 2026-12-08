@@ -2,6 +2,7 @@
 """Create an immutable five-ETF raw OHLC/action snapshot for the independent audit."""
 from __future__ import annotations
 import hashlib, json, os, pathlib, tempfile
+from urllib.parse import urlsplit, urlunsplit
 from datetime import datetime, timezone
 import requests
 import duckdb
@@ -34,7 +35,8 @@ def download_and_hash():
     size = 0
     with session.get(SOURCE_URL, stream=True, allow_redirects=True, timeout=(60, 300)) as response:
         response.raise_for_status()
-        headers["resolved_url"] = response.url
+        parts = urlsplit(response.url)
+        headers["resolved_url"] = urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
         headers["http_status"] = response.status_code
         with PARQUET.open("wb") as f:
             for chunk in response.iter_content(chunk_size=8 * 1024 * 1024):
