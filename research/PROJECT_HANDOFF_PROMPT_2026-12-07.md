@@ -130,8 +130,6 @@ See research/QQQ_RSI_RESTORE_POINT_REPORT_2026-12-07.md for the ten correction e
 ## 9. Latest continuation — CNN overlay historical extension (2026-12-08)
 
 
-## 2026-12-08 — CNN Fear & Greed overlay historical extension (2011 forward)
-
 - User directed that the oldest available historical Fear & Greed dataset be selected and used, accepting that the older gauge readings are sufficiently useful for this broad threshold-based overlay. Selected the combined `whit3rabbit/fear-greed-data/fear-greed.csv`, earliest observation 2011-01-03. Its README states that 2011-01-03–2021-01-29 is a frozen archive derived from HackingtheMarkets and OpenStockAlert, while 2021-02-01 onward comes from the direct CNN endpoint. Pre-2021 values are therefore archived/reconstructed readings, not direct CNN endpoint records.
 - Extended the same four-candidate 10% BIL overlay diagnostic to 2011-01-03–2026-12-03: 4,004 XNYS valuation sessions / 4,003 return observations; $100,000 initial capital; 5 bps per traded side.
 - Used the same thresholds: Extreme Greed >=75 exits; Neutral 45–55 inclusive re-enters. The archived implementation funds a 10%-of-NAV BIL sleeve pro-rata across the current candidate allocation. This is not yet a literal 10% trim of one selected leading holding; preserve this distinction and clarify before any such corrected rerun.
