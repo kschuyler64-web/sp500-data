@@ -238,3 +238,8 @@ Overlay ends 15.78% higher than control, but with deeper drawdown, higher volati
 - Local and GitHub outputs match byte-for-byte for daily portfolio ledger, distribution entitlement ledger, event-window returns, monthly signal ledger, summary JSON, and trade/event ledger. The signal reproduction JSON differs only in the literal local-vs-workflow reference path; all numerical results are identical.
 - Workflow checks passed: Rule A state-transition integration, 239 completed months, zero base and QQQ-lead signal mismatches, no partial December signal, $49.975 initial fee, 30/43 transition-only allocation changes, 22 fixed event-window rows, and daily NAV bridge residual under $1e-6.
 - Remaining audit gates are now only: official/SEC confirmation or explicit exception approval for QQQ 2010-06-25 and 2011-12-27 special distributions; a genuinely independent second implementation; fuller end-to-end synthetic tests; and external independent review.
+
+
+## Final validated artifact pointer (2026-12-08 19:00 UTC)
+
+The final run after adding strategy identifiers to every distribution-entitlement record is GitHub Actions run `48136823980`, artifact `16201103769`, ZIP SHA-256 `c0d9b28900f83052723226d985121a5dcdd04f05bea1b7b93aebc77d7e134eed`. Two Rule A integration tests passed in that workflow. This final artifact supersedes earlier Phase 2A ZIPs and includes the strategy-tagged distribution-entitlement ledger. The summary statistics are unchanged.
