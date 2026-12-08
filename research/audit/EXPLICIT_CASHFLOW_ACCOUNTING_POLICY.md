@@ -108,21 +108,25 @@ with split events having zero economic P&L.
 - IEF 2026-12-01 issuer event missing from Yahoo is included from the issuer ledger.
 - XLU pre-split distribution amounts are converted to the correct share basis.
 
-## 8. Synthetic test requirements before historical run
+## 8. Synthetic test coverage and current status
 
-The accounting engine must pass automated tests for:
-1. Initial $100,000 SPY purchase incurs exactly 5 bps and first-day open-to-close return is included.
-2. A holder at prior close receives an ex-date distribution even if the position is sold at the ex-date open.
-3. A buyer at the ex-date open does not receive the distribution.
-4. A position sold after ex-date but before payable date retains the receivable.
-5. Payment converts receivable to cash exactly once.
-6. Distribution cash reinvests at close in the then-current target allocation and incurs a 5-bps purchase cost.
-7. A 100% SPY-to-100% QQQ rotation charges 5 bps on gross sells and 5 bps on gross buys.
-8. XLU's 2025-12-05 split doubles shares and halves the per-share price without changing NAV.
-9. A distribution payable after the final date remains in terminal receivables.
-10. Daily NAV bridge reconciles to the cent or better, with only floating-point tolerance.
-11. No trade occurs before the first valid 2007-11-30 signal is known; the first model rebalance executes 2007-12-03.
-12. No partial December 2026 signal is emitted.
+The accounting primitives and Rule A state-transition behavior have automated coverage. The historical run is preliminary; passing a workflow does not itself establish full audit sign-off.
+
+### Passed
+- Eight accounting-core primitive tests passed in GitHub Actions run `48133494584`: initial purchase cost; two-sided rotation cost; ex-date entitlement; ex-date buyer exclusion; distribution reinvestment fee; XLU split value neutrality; total-return index distribution treatment; NAV inclusion of receivables.
+- Rule A integration test passed in workflow `48135891025`: repeated signals selecting the current state cause no rebalance; a subsequent state change triggers the rebalance.
+- The preliminary full-period daily NAV bridge has maximum absolute residual approximately $0.0000000002 and zero rows above $0.000001.
+- Trade-ledger fees reconcile to reported portfolio fees within floating-point tolerance.
+- No terminal unpaid receivables remain in the preliminary run.
+
+### Still required before final audit sign-off
+1. End-to-end test where a distribution payable date coincides with a state-transition execution date; verify the payment is unavailable to the open rebalance and reinvested only at the close.
+2. End-to-end test for an ex-date sale followed by later payment, confirming the receivable remains with the prior-close holder.
+3. Independent reconstruction of all performance metrics from the archived daily and event ledgers.
+4. Formal disposition of the two provisional QQQ special distributions and remaining issuer-versus-provider exceptions.
+5. Final reconciliation of distribution accrual, payment, reinvestment, and terminal receivable records.
+
+The preliminary full-period run is complete, but these remaining checks prevent an audit-passed conclusion.
 
 ## 9. Audit limitations and approval status
 
