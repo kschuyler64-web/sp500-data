@@ -1,6 +1,6 @@
 {
   "audit_id": "CANDIDATE_A_QQQ_OVERLAY_OFFICIAL_ONLY_AUDIT_2026-12-08_RUN2",
-  "status": "Successful reproducible self-audit run; not independent third-party sign-off",
+  "status": "Two independently implemented engines reproduce the official-only historical results; self-audit complete to current gates, external third-party review still outstanding",
   "scope": {
     "subject": "Frozen Leading Candidate A with 100% QQQ-when-leading overlay",
     "control": "Unchanged Leading Candidate A",
@@ -46,7 +46,11 @@
     "conclusion": "success",
     "artifact_id": 16201888057,
     "artifact_zip_sha256": "f778188c644b1011ae37798ce0e443dd4f7b269dab8b28a3fc0f0f1a0a47dd4b",
-    "artifact_library_path": "/Investment_Research/Independent_Audit_2026-12-08/GitHub_Actions_official_only_run_48138021515_artifact.zip"
+    "artifact_library_path": "/Investment_Research/Independent_Audit_2026-12-08/GitHub_Actions_official_only_run_48138021515_artifact.zip",
+    "latest_full_workflow_run_id": 48139757056,
+    "latest_artifact_id": 16203302133,
+    "latest_artifact_zip_sha256": "12f0cc3962b2d4a40070195ef3e01e19e1465812ad9892ac968562b4f052df0f",
+    "latest_artifact_library_path": "/Investment_Research/Independent_Audit_2026-12-08/GitHub_Actions_final_two_engine_run_48139757056_artifact.zip"
   },
   "signal_reproduction": {
     "completed_months": 239,
@@ -109,9 +113,49 @@
     "signal_reproduction_check.json": "ba627c72bc02aed5bfd8dc23329417ced9d6605560559b9d0867843230154e36"
   },
   "remaining_gates": [
-    "Genuinely independent second implementation.",
-    "Additional end-to-end synthetic coverage for multiple simultaneous distributions, split/ex-date interactions, and terminal receivables.",
-    "External independent review of data, code, assumptions, and outputs."
+    "Expand synthetic end-to-end coverage for multiple simultaneous distributions, split/ex-date interactions, and terminal receivables.",
+    "Obtain external independent review of the data, written specification, code, execution assumptions, and outputs."
   ],
-  "audit_status_note": "GitHub Actions reproduced the official-only run byte-for-byte. This is not an independent second implementation; that remains the next major gate."
+  "audit_status_note": "GitHub Actions reproduced the official-only run byte-for-byte. This is not an independent second implementation; that remains the next major gate.",
+  "second_implementation": {
+    "path": "research/audit/independent_second_implementation.py",
+    "sha256": "d74c790c0895784277335fecd3a63db35e10858ccc34aaabc39f3f9543a177a3",
+    "approach": "Independent pandas month-end signal construction and bisection-based position/cashflow simulator; does not import the primary engine.",
+    "workflow_run_id": 48139757056,
+    "tests": "Passed as part of full GitHub Actions workflow.",
+    "results": {
+      "signal_months_compared": 239,
+      "base_signal_mismatches": 0,
+      "base_missingness_mismatches": 0,
+      "qqq_lead_mismatches": 0,
+      "max_abs_ratio_10m_difference": 4.000272335602517e-15,
+      "max_abs_spy_rsi_difference": 3.126388037344441e-13,
+      "max_abs_qqq_rsi_difference": 3.197442310920451e-13,
+      "daily_rows_compared": 10024,
+      "max_abs_daily_equity_difference": 9.080395102500916e-9,
+      "trade_rows_compared": 1883,
+      "trade_key_mismatches": 0,
+      "max_abs_trade_notional_difference": 8.614733815193176e-9,
+      "max_abs_trade_fee_difference": 2.3305801732931286e-12,
+      "distribution_rows_compared": 1114,
+      "distribution_key_mismatches": 0,
+      "distribution_paid_session_mismatches": 0,
+      "distribution_payable_date_mismatches": 0,
+      "max_abs_distribution_cash_difference": 1.000444171950221e-11,
+      "event_window_rows_compared": 22,
+      "event_window_key_mismatches": 0,
+      "max_abs_event_return_difference": 4.440892098500626e-16
+    },
+    "output_hashes": {
+      "second_daily_ledger.csv": "47707b00d545e8765d773849501d348fdc0ed991d76fc048e4d68ef640cc5a05",
+      "second_trade_ledger.csv": "07b608f52a2933c5c78b06de4d0bde69e62b82fd803fc67d66cf7bd1dbaf0317",
+      "second_distribution_ledger.csv": "d4ea5904f2990d6d5cf9be196b5b80959ba0b19a8f8bf77a1e1f1ca49815070c",
+      "second_monthly_signals.csv": "573775d13e5b4796c9acf85d8b0b1f6b638ac31f9407ccedc947f57ca01e1119",
+      "second_event_windows.csv": "eb3fa634fce755f304893c0d94357eeabc173bc08078ff65e6c5274669194c11",
+      "second_summary.json": "aa378d3375e4457b7c161bbeb86fd2239368ac211ec3e0f4bd3a549ce9bd8734",
+      "second_reconciliation.json": "d92bfea42fbbfc34b8347288a2f757f7315d1ddd1b798e0160a96ceaa811c600",
+      "second_signal_check.json": "8670e40abcf325aeab2c8d8c87606ff5c90d3c9af6964d8ec5a05b8fda503e9a"
+    }
+  },
+  "audit_conclusion": "The official-only historical results are reproducible in two separately implemented engines within numerical tolerances. This is a strong self-audit package, not an external audit opinion or a guarantee of future performance."
 }
