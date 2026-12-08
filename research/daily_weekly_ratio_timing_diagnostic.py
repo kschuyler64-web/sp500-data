@@ -36,6 +36,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prices", required=True)
     ap.add_argument("--start", default="2007-01-01")
+    ap.add_argument("--end", default="2026-12-03")
     ap.add_argument("--summary", default="frequency_comparison_summary.csv")
     ap.add_argument("--transitions", default="daily_weekly_transition_ledger.csv")
     args = ap.parse_args()
@@ -45,7 +46,7 @@ def main():
     ratio = (prices["SPY"] / prices["XLU"]).dropna()
     # Match the frozen Candidate A backtest: apply the in-sample start filter before
     # computing the 10-month lookback (no pre-start signal warm-up).
-    ratio = ratio.loc[ratio.index >= pd.Timestamp(args.start)]
+    ratio = ratio.loc[(ratio.index >= pd.Timestamp(args.start)) & (ratio.index <= pd.Timestamp(args.end))]
     ratio = ratio.loc[ratio.index >= pd.Timestamp(args.start)]
 
     daily_mom = calendar_momentum(ratio)
@@ -55,7 +56,9 @@ def main():
     month_mom = month_ratio / month_ratio.shift(10) - 1
     monthly = (month_mom > 0).where(month_mom.notna())
 
-    weekly_ratio = ratio.groupby(pd.Grouper(freq="W-FRI")).last().dropna()
+    weekly_ratio = ratio.groupby(pd.Grouper(freq="W-FRI")).tail(1)
+    week_ends = pd.Series(weekly_ratio.index.to_period("W-FRI").map(lambda p: p.end_time.normalize()), index=weekly_ratio.index)
+    weekly_ratio = weekly_ratio.loc[week_ends <= pd.Timestamp(args.end)]
     weekly_mom = calendar_momentum(weekly_ratio)
     weekly_raw = (weekly_mom > 0).where(weekly_mom.notna())
 
