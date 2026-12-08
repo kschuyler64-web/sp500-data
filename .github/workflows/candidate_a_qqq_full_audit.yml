@@ -66,6 +66,9 @@ jobs:
               assert (group.fee - 0.0005*group.notional).abs().max() < 1e-6, (strategy, group.head())
           events=pd.read_csv(out/"event_window_returns.csv")
           assert len(events) == 22
+          distributions=pd.read_csv(out/"distribution_entitlement_ledger.csv")
+          assert "strategy" in distributions.columns
+          assert set(distributions.strategy) == {"CANDIDATE_A", "QQQ_OVERLAY"}
           print("Completed-month, state-transition, initial-cost, event-window, and daily NAV bridge checks passed.")
           print("Reference signal differences are retained for audit review:", sig)
           PY
