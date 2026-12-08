@@ -31,6 +31,8 @@ jobs:
           run-id: 48073029405
       - name: Verify reference signal file is present
         run: test -f reference_signals/monthly_signals.csv
+      - name: Run synthetic accounting primitive tests
+        run: python -m unittest discover -s research/audit -p "test_audit_accounting_core.py" -v
       - name: Run Rule A state-transition integration tests
         run: python -m unittest discover -s research/audit -p "test_rule_a_state_transition.py" -v
       - name: Extract and validate pinned five-ETF price snapshot
