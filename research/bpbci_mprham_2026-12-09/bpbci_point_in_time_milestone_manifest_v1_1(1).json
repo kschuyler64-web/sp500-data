@@ -1,0 +1,52 @@
+{
+  "experiment": "BPBCI point-in-time recovery milestone audit v1",
+  "created_utc": "2026-12-09",
+  "method": {
+    "episode_labels": "Existing market_pattern_event_library_v1, baseline retrospective 99%-of-peak recovery segmentation.",
+    "trigger_runlow_plus3": "First close at least 3% above the lowest adjusted close observed since the episode threshold-cross date; running low updates each day. Observable at close, but may be followed by a lower low.",
+    "trigger_price_above_sma5": "First close above the trailing 5-session adjusted-close simple moving average after threshold crossing.",
+    "trigger_breadth_reversal": "Frozen BPBCI v1 breadth reversal: verified date, SPY at least 5% below rolling 63-session high, SPY below 5-session SMA, and 5-session changes in both % above 20d and 50d MAs positive.",
+    "trigger_breadth_plus_volume": "Breadth reversal plus 3-session mean advancing-volume share >=50% and increase versus its value three sessions earlier.",
+    "signal_timing": "Trigger evaluated using same-day close and features available through that close; no future trough/recovery information enters trigger.",
+    "episode_association": "Retrospective episode start/end used only to assign a signal to an event and measure whether a later lower low occurred before event recovery.",
+    "new_low_failure": "Lowest later close before retrospective episode end is more than 1% below the lowest close observed up to and including the signal date.",
+    "forward_returns": "SPY adjusted-close close-to-close returns from signal-date close to close h trading sessions later; worst close is minimum of the next h closes versus signal close.",
+    "no_execution_backtest": true
+  },
+  "inputs": {
+    "five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv": {
+      "bytes": 4857148,
+      "sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9"
+    },
+    "sp500_breadth_v21.csv": {
+      "bytes": 2744597,
+      "sha256": "9a03547a733f6686443f6d9bc4afa2d2448fce9f3a1bca3a3049a33fa23a9785"
+    },
+    "market_pattern_event_library_v1.csv": {
+      "bytes": 76613,
+      "sha256": "b4085f8e4e6d8b0073e96252d3512852406a16f01dab3a68c0ce29d9aad1263e"
+    }
+  },
+  "outputs": {
+    "bpbci_point_in_time_milestone_episode_ledger_v1.csv": {
+      "bytes": 19556,
+      "sha256": "84d8f1a5d0bcdc347d66ddc97b4bab63686a7dbac1247c4438a32010250ccda3"
+    },
+    "bpbci_point_in_time_milestone_summary_v1.csv": {
+      "bytes": 713,
+      "sha256": "dbed43542f78a7b0e578c7f0e073e4da2666cb61d596500e71f404395fd6c3ed"
+    },
+    "bpbci_point_in_time_milestone_audit_v1.py": {
+      "bytes": 9333,
+      "sha256": "0c1eefb555a5f484615dcaccdc053bd4193e79d01ce171ca5d388384f19636f9"
+    },
+    "BPBCI_POINT_IN_TIME_MILESTONE_AUDIT_2026-12-09.md": {
+      "bytes": 6967,
+      "sha256": "43dc7392780aefb831b2ed26fff978461488ec998fadf29b077ca4a18c36d434"
+    },
+    "bpbci_point_in_time_milestone_no2020_summary_v1.csv": {
+      "bytes": 330,
+      "sha256": "47c09e3104b17239aeb582cd3db6de54d1239867701b6100413b08d5f1fb710e"
+    }
+  }
+}
