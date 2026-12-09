@@ -24,23 +24,23 @@ Rates below are descriptive; always inspect sample sizes and unique events.
 
 ### +5 sessions
 
-| Horizon | Events | Snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
+| Horizon | Complete events | Complete snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 20 | 37 | 37 | 45.9% | 67.6% | 70.3% | 56.8% | 81.1% |
-| 60 | 37 | 37 | 48.6% | 70.3% | 97.3% | 86.5% | 89.2% |
-| 120 | 37 | 37 | 59.5% | 78.4% | 97.3% | 97.3% | 94.6% |
+| 20 | 36 | 36 | 44.4% | 66.7% | 72.2% | 58.3% | 83.3% |
+| 60 | 36 | 36 | 47.2% | 69.4% | 100.0% | 88.9% | 91.7% |
+| 120 | 36 | 36 | 58.3% | 77.8% | 100.0% | 100.0% | 97.2% |
 
 ### +10 sessions
 
-| Horizon | Events | Snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
+| Horizon | Complete events | Complete snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 20 | 32 | 32 | 34.4% | 50.0% | 68.8% | 53.1% | 78.1% |
-| 60 | 32 | 32 | 46.9% | 59.4% | 96.9% | 90.6% | 90.6% |
-| 120 | 32 | 32 | 59.4% | 65.6% | 96.9% | 96.9% | 93.8% |
+| 20 | 31 | 31 | 32.3% | 48.4% | 71.0% | 54.8% | 80.6% |
+| 60 | 31 | 31 | 45.2% | 58.1% | 100.0% | 93.5% | 93.5% |
+| 120 | 31 | 31 | 58.1% | 64.5% | 100.0% | 100.0% | 96.8% |
 
 ### +20 sessions
 
-| Horizon | Events | Snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
+| Horizon | Complete events | Complete snapshots | >1% lower-low | Revisit low | 20d SMA reclaim | 50d SMA reclaim | 200d SMA reclaim |
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 20 | 24 | 24 | 16.7% | 41.7% | 87.5% | 62.5% | 66.7% |
 | 60 | 24 | 24 | 37.5% | 50.0% | 100.0% | 91.7% | 91.7% |
