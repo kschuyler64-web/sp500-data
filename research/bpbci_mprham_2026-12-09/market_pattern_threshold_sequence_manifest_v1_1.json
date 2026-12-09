@@ -1,0 +1,100 @@
+{
+  "experiment": "Market-pattern threshold-anchored sequence analog diagnostic v1",
+  "as_of": "2026-12-09",
+  "inputs": {
+    "five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv": {
+      "bytes": 4857148,
+      "sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9"
+    },
+    "sp500_breadth_v21.csv": {
+      "bytes": 2744597,
+      "sha256": "9a03547a733f6686443f6d9bc4afa2d2448fce9f3a1bca3a3049a33fa23a9785"
+    },
+    "market_pattern_event_library_v1.csv": {
+      "bytes": 76613,
+      "sha256": "b4085f8e4e6d8b0073e96252d3512852406a16f01dab3a68c0ce29d9aad1263e"
+    }
+  },
+  "outputs": {
+    "market_pattern_threshold_sequence_snapshots_v1.csv": {
+      "bytes": 51579,
+      "sha256": "fd3763e3a021b773c29b151a5f5b94b3690733074af33e0675379e94c33f683b"
+    },
+    "market_pattern_threshold_sequence_analog_matches_v1.csv": {
+      "bytes": 214759,
+      "sha256": "b8ce19d397fdbfb652546040665efb1be5ec429315a7e73164fdc4dbef9327c9"
+    },
+    "market_pattern_threshold_sequence_analog_summary_v1.csv": {
+      "bytes": 6762,
+      "sha256": "841dc57c1fc7cf8a18be4fcee7aa1aa1a73468e8115b015a04c6d98f892696ea"
+    },
+    "market_pattern_threshold_sequence_analog_v1.py": {
+      "bytes": 10450,
+      "sha256": "a8fbd6dabc44bc09ad444473b6f7b1229946135f313ed869e341c349ebc61440"
+    },
+    "MARKET_PATTERN_THRESHOLD_SEQUENCE_ANALOG_DIAGNOSTIC_2026-12-09.md": {
+      "bytes": 5979,
+      "sha256": "90dc59dea7ac2a4e0c224b3b3065b9f3024ba10e0c38d25afd6f0914b69fd26f"
+    }
+  },
+  "method": {
+    "anchor": "First SPY adjusted close at least 5% below running all-time high; anchor date is observable at that close.",
+    "stages": "5, 10, and 20 SPY sessions after threshold crossing; omit a stage if the event has already reached its observable 99%-of-peak recovery boundary.",
+    "features_price_only": [
+      "drawdown63",
+      "above20",
+      "above50",
+      "above200",
+      "sma50_slope20",
+      "sma200_slope20",
+      "ret5",
+      "ret20",
+      "realized_vol20",
+      "return_since_threshold",
+      "min_return_since_threshold",
+      "max_return_since_threshold",
+      "path_volatility"
+    ],
+    "features_extended": [
+      "drawdown63",
+      "above20",
+      "above50",
+      "above200",
+      "sma50_slope20",
+      "sma200_slope20",
+      "ret5",
+      "ret20",
+      "realized_vol20",
+      "return_since_threshold",
+      "min_return_since_threshold",
+      "max_return_since_threshold",
+      "path_volatility",
+      "pct_above_20d",
+      "pct_above_50d",
+      "pct_above_200d",
+      "pct_above_20d_change_since_threshold",
+      "pct_above_50d_change_since_threshold",
+      "pct_above_200d_change_since_threshold",
+      "pct_above_20d_change5",
+      "pct_above_50d_change5",
+      "upvol_avg3",
+      "upvol_change3"
+    ],
+    "path_features": "Return from threshold-cross close, minimum and maximum close return along path, and path realized volatility through snapshot date.",
+    "training": "Only earlier same-stage event snapshots whose forward outcome had fully matured by query date.",
+    "scaling": "Median/IQR robust scaling fit only on eligible prior snapshots; standard deviation fallback; no imputation.",
+    "neighbors": [
+      5,
+      10,
+      15
+    ],
+    "forecast": "Median forward SPY adjusted-close return among nearest prior analogs.",
+    "baseline": "Median forward return among all eligible prior same-stage snapshots.",
+    "horizons": [
+      20,
+      60,
+      120
+    ],
+    "limitations": "39 baseline retrospective event labels; small sample; no portfolio or live strategy test; event recovery used only to end episode tracking, not to trigger."
+  }
+}
