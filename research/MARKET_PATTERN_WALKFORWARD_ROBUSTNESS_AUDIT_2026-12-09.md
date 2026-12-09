@@ -1,0 +1,44 @@
+# Market Pattern Walk-Forward Robustness Audit v1
+
+Date: 2026-12-09
+
+## Design
+
+Reuses the frozen +5-session snapshot and 20-session lower-low outcome. Only earlier snapshots whose 20-session label matured by the current snapshot date are eligible. Baseline requires 8 prior events. No feature thresholds are refit. The audit raises the minimum prior cohort size from 3 to 5 and 8. Positive and negative sides are evaluated separately for breadth-both-positive, price follow-through, breadth AND price, and breadth OR price. Brier score and MAE are compared with the unconditional prior-event probability on exactly the same current predictions.
+
+Eligible +5 events in source ledger: 36.
+
+## Results
+
+|   min_prior_cohort | condition             | polarity   |   n_predictions |   unique_events |   mean_prior_cohort_n |   observed_rate |   mean_predicted_risk |   brier |   baseline_brier_same_events |   brier_improvement |   mae |   baseline_mae_same_events |   mae_improvement |
+|-------------------:|:----------------------|:-----------|----------------:|----------------:|----------------------:|----------------:|----------------------:|--------:|-----------------------------:|--------------------:|------:|---------------------------:|------------------:|
+|                  3 | breadth_both_positive | positive   |              24 |              24 |                 9.250 |           0.458 |                 0.182 |   0.361 |                        0.261 |              -0.100 | 0.501 |                      0.507 |             0.006 |
+|                  3 | breadth_both_positive | negative   |              28 |              28 |                13.321 |           0.464 |                 0.585 |   0.278 |                        0.264 |              -0.014 | 0.517 |                      0.509 |            -0.008 |
+|                  3 | price_followthrough   | positive   |              28 |              28 |                12.571 |           0.464 |                 0.201 |   0.326 |                        0.264 |              -0.062 | 0.486 |                      0.509 |             0.023 |
+|                  3 | price_followthrough   | negative   |              26 |              26 |                 9.462 |           0.462 |                 0.785 |   0.357 |                        0.262 |              -0.094 | 0.520 |                      0.508 |            -0.012 |
+|                  3 | breadth_AND_price     | positive   |              17 |              17 |                 6.529 |           0.412 |                 0.000 |   0.412 |                        0.253 |              -0.158 | 0.412 |                      0.499 |             0.087 |
+|                  3 | breadth_AND_price     | negative   |              28 |              28 |                16.786 |           0.464 |                 0.550 |   0.270 |                        0.264 |              -0.005 | 0.515 |                      0.509 |            -0.006 |
+|                  3 | breadth_OR_price      | positive   |              28 |              28 |                16.036 |           0.464 |                 0.242 |   0.316 |                        0.264 |              -0.052 | 0.498 |                      0.509 |             0.011 |
+|                  3 | breadth_OR_price      | negative   |              26 |              26 |                 5.731 |           0.462 |                 1.000 |   0.538 |                        0.262 |              -0.276 | 0.538 |                      0.508 |            -0.030 |
+|                  5 | breadth_both_positive | positive   |              19 |              19 |                10.789 |           0.368 |                 0.204 |   0.291 |                        0.255 |              -0.036 | 0.448 |                      0.501 |             0.052 |
+|                  5 | breadth_both_positive | negative   |              28 |              28 |                13.321 |           0.464 |                 0.585 |   0.278 |                        0.264 |              -0.014 | 0.517 |                      0.509 |            -0.008 |
+|                  5 | price_followthrough   | positive   |              28 |              28 |                12.571 |           0.464 |                 0.201 |   0.326 |                        0.264 |              -0.062 | 0.486 |                      0.509 |             0.023 |
+|                  5 | price_followthrough   | negative   |              23 |              23 |                10.261 |           0.435 |                 0.768 |   0.357 |                        0.257 |              -0.100 | 0.533 |                      0.503 |            -0.030 |
+|                  5 | breadth_AND_price     | positive   |              12 |              12 |                 7.667 |           0.500 |                 0.000 |   0.500 |                        0.263 |              -0.237 | 0.500 |                      0.509 |             0.009 |
+|                  5 | breadth_AND_price     | negative   |              28 |              28 |                16.786 |           0.464 |                 0.550 |   0.270 |                        0.264 |              -0.005 | 0.515 |                      0.509 |            -0.006 |
+|                  5 | breadth_OR_price      | positive   |              28 |              28 |                16.036 |           0.464 |                 0.242 |   0.316 |                        0.264 |              -0.052 | 0.498 |                      0.509 |             0.011 |
+|                  5 | breadth_OR_price      | negative   |              20 |              20 |                 6.400 |           0.400 |                 1.000 |   0.600 |                        0.254 |              -0.346 | 0.600 |                      0.501 |            -0.099 |
+|                  8 | breadth_both_positive | positive   |              16 |              16 |                11.688 |           0.438 |                 0.178 |   0.323 |                        0.255 |              -0.068 | 0.469 |                      0.500 |             0.032 |
+|                  8 | breadth_both_positive | negative   |              26 |              26 |                13.808 |           0.462 |                 0.598 |   0.280 |                        0.262 |              -0.018 | 0.518 |                      0.508 |            -0.010 |
+|                  8 | price_followthrough   | positive   |              25 |              25 |                13.280 |           0.440 |                 0.207 |   0.306 |                        0.258 |              -0.047 | 0.469 |                      0.505 |             0.035 |
+|                  8 | price_followthrough   | negative   |              19 |              19 |                11.211 |           0.368 |                 0.757 |   0.394 |                        0.255 |              -0.139 | 0.577 |                      0.501 |            -0.076 |
+|                  8 | breadth_AND_price     | positive   |               6 |               6 |                 9.167 |           0.500 |                 0.000 |   0.500 |                        0.262 |              -0.238 | 0.500 |                      0.507 |             0.007 |
+|                  8 | breadth_AND_price     | negative   |              26 |              26 |                17.538 |           0.462 |                 0.559 |   0.271 |                        0.262 |              -0.009 | 0.516 |                      0.508 |            -0.008 |
+|                  8 | breadth_OR_price      | positive   |              25 |              25 |                17.160 |           0.440 |                 0.253 |   0.294 |                        0.258 |              -0.036 | 0.482 |                      0.505 |             0.022 |
+|                  8 | breadth_OR_price      | negative   |               5 |               5 |                 8.400 |           0.400 |                 1.000 |   0.600 |                        0.250 |              -0.350 | 0.600 |                      0.495 |            -0.105 |
+
+## Interpretation
+
+This is a sensitivity audit, not a new model selection exercise. Higher minimum cohort sizes reduce prediction counts and can eliminate the apparently strongest small cohorts. Conditions overlap and are not independent. Brier/MAE comparisons remain noisy because the number of distinct market events is small. This design does not establish a tradable edge, causality, or statistical significance. The current event is never included in its own historical cohort or baseline.
+
+No thresholds or triggers adopted. No Leading Candidate A, QQQ overlay, or frozen investment testing protocol changed.
