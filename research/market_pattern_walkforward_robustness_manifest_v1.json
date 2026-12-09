@@ -1,0 +1,30 @@
+{
+  "analysis": "Market Pattern Walk-Forward Robustness Audit v1",
+  "date": "2026-12-09",
+  "input": "market_pattern_conditional_persistence_snapshot_ledger_v1.csv",
+  "stage": 5,
+  "outcome_horizon": 20,
+  "minimum_prior_events": 8,
+  "minimum_prior_cohort_sensitivity": [
+    3,
+    5,
+    8
+  ],
+  "conditions": [
+    "breadth_both_positive",
+    "price_followthrough",
+    "breadth_AND_price",
+    "breadth_OR_price"
+  ],
+  "metrics": [
+    "Brier",
+    "MAE"
+  ],
+  "rows": 24,
+  "files": [
+    "MARKET_PATTERN_WALKFORWARD_ROBUSTNESS_AUDIT_2026-12-09.md",
+    "market_pattern_walkforward_robustness_v1.py",
+    "market_pattern_walkforward_robustness_summary_v1.csv",
+    "market_pattern_walkforward_robustness_manifest_v1.json"
+  ]
+}
