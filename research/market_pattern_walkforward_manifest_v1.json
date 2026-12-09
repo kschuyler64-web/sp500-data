@@ -1,0 +1,18 @@
+{
+  "analysis": "Market Pattern Walk-Forward Conditional Validation v1",
+  "date": "2026-12-09",
+  "input": "market_pattern_conditional_persistence_snapshot_ledger_v1.csv",
+  "primary_stage": 5,
+  "outcome_horizon_sessions": 20,
+  "minimum_prior_events": 8,
+  "minimum_prior_cohort": 3,
+  "walkforward_predictions": 131,
+  "unique_current_events": 28,
+  "files": [
+    "MARKET_PATTERN_WALKFORWARD_VALIDATION_2026-12-09.md",
+    "market_pattern_walkforward_validation_v1.py",
+    "market_pattern_walkforward_predictions_v1.csv",
+    "market_pattern_walkforward_summary_v1.csv",
+    "market_pattern_walkforward_event_audit_v1.csv"
+  ]
+}
