@@ -1,0 +1,18 @@
+{
+  "analysis": "Market Pattern Event-Label Integrity and Influence Audit v1",
+  "date": "2026-12-09",
+  "source_files": [
+    "market_pattern_event_library_v1.csv",
+    "market_pattern_conditional_persistence_snapshot_ledger_v1.csv",
+    "five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv",
+    "market_pattern_walkforward_robustness_summary_v1.csv"
+  ],
+  "complete_plus5_events": 36,
+  "label_mismatches": 0,
+  "overlapping_same_peak_pairs": 4,
+  "focal_predictions": 17,
+  "focal_condition_brier": 0.4117647058823529,
+  "focal_baseline_brier": 0.25349500149200466,
+  "leave_one_training_event_out_rows": 36,
+  "conclusion": "No validated incremental predictive edge; stop feature proliferation."
+}
