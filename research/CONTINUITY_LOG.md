@@ -448,3 +448,16 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Workflow ran 8 synthetic accounting primitive tests, 2 Rule A end-to-end integration tests, primary explicit-cashflow engine, independent second engine, and full signal/trade/distribution/NAV/event reconciliation. All passed.
 - Current audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`. Current run manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`.
 - Remaining gates: broaden synthetic edge-case coverage; prepare evidence package for external independent reviewer. This is not yet a third-party audit opinion.
+
+
+## 2026-12-10 — Recovery participation analysis completed
+
+- Continued the authorized follow-up to the robustness/concentration audit; no rule or parameter was changed. Compared the 4% running-low / 1% buffered reversal early-entry overlay, unfiltered versus the fixed 20-session realized-volatility-decline gate, for Candidate A and the separate QQQ100 arm.
+- Reused the independent explicit-distribution daily NAV ledgers and the pinned five-ETF OHLC/actions snapshot from the December 9 cashflow audit package. Sample: 2007-01-03–2026-12-03; 5,012 common XNYS sessions; $100,000 initial capital; 5 bps per traded side.
+- Defined completed major recovery episodes as non-overlapping SPY adjusted-close drawdowns of at least 10% from a prior peak, ending when the prior peak was recovered. Six completed episodes were identified: GFC, 2015–16, 2018 Q4, COVID, 2022, and 2025. The 2026 decline remained unrecovered at the data cutoff and was excluded as right-censored.
+- Candidate A trough-to-prior-peak recovery returns (unfiltered vs gated): GFC +81.16% vs +57.07%; 2015–16 +5.01% vs +5.71%; 2018 Q4 +13.10% vs +12.78%; COVID +31.45% vs +31.90%; 2022 +25.95% vs +18.93%; 2025 +8.47% vs +8.09%.
+- Unfiltered early entry reached at least 50% equity exposure sooner in four of six recoveries; gate was one session faster in 2015–16. Gate lagged by 4 sessions in GFC, 3 in 2018 Q4, 6 in COVID, 5 in 2022, and 4 in 2025. In the four recoveries where 90% equity exposure was reached before prior-peak recovery, both versions reached it on the same session; neither reached 90% in the other two.
+- Gate reduced average equity exposure in all six recoveries. Largest recovery givebacks were GFC (-24.08 percentage points) and 2022 (-7.02 points) for Candidate A. QQQ100 showed the same direction, with larger GFC and 2022 givebacks. This is descriptive episode evidence, not independent out-of-sample validation or pure sleeve attribution.
+- No strategy adopted; Candidate A and QQQ100 rules remain unchanged; gate remains a challenger. Monthly signal-source robustness and the known in-sample limitations remain open.
+- Report: `research/RECOVERY_PARTICIPATION_ANALYSIS_2026-12-10.md`; machine-readable episode table: `research/recovery_participation_episode_results_2026-12-10.csv`; reproducible script: `research/recovery_participation_analysis.py`.
+- GitHub commits: report `9303cb61ecee9f976b7692bf55ae3d8f336a01ae`; episode CSV `e0c48cf06d835f6655b0662492eab81c28e4e763`; script `443e8b05a736a74125ab346990139588c5a1a5b5`.
