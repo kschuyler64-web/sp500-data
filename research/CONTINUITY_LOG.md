@@ -461,3 +461,5 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - No strategy adopted; Candidate A and QQQ100 rules remain unchanged; gate remains a challenger. Monthly signal-source robustness and the known in-sample limitations remain open.
 - Report: `research/RECOVERY_PARTICIPATION_ANALYSIS_2026-12-10.md`; machine-readable episode table: `research/recovery_participation_episode_results_2026-12-10.csv`; reproducible script: `research/recovery_participation_analysis.py`.
 - GitHub commits: report `9303cb61ecee9f976b7692bf55ae3d8f336a01ae`; episode CSV `e0c48cf06d835f6655b0662492eab81c28e4e763`; script `443e8b05a736a74125ab346990139588c5a1a5b5`.
+
+- Follow-up repository hygiene: removed a stale local-artifact hash from the GitHub Markdown report; corrected report commit `2f9d0901d59d50f2d5c31769017505942771ac56`.
