@@ -1,0 +1,1 @@
+[The canonical S&P 500 Project Starter and Instructions document is archived in ChatGPT Library at `/Investment_Research/SP500_PROJECT_STARTER_AND_INSTRUCTIONS.md`. It contains standing research rules, current candidate definitions, audit summaries, the immediate next research question, repository governance, and the historical Candidate A naming caution.]
