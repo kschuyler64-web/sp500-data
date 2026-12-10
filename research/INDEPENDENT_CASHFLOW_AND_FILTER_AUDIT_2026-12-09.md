@@ -1,0 +1,1 @@
+Independent cashflow audit: see full report in Library /Investment_Research/Independent_Cashflow_Audit_2026-12-09/ and downloadable ZIP. Six-arm independent position-cashflow reconciliation passed; zero NAV mismatch days; signal-source robustness remains open. This pointer will be superseded by full report contents.
