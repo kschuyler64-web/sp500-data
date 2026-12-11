@@ -1,0 +1,66 @@
+name: Weekly OFR and Treasury exit-risk diagnostic
+on:
+  push:
+    branches: [research/ofr-treasury-exit-risk-2026-12-11]
+    paths:
+      - ".github/workflows/weekly_ofr_treasury_exit_risk.yml"
+      - "research/weekly_ofr_treasury_exit_risk.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exit-risk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ofr-treasury-exit-risk-2026-12-11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install duckdb pandas numpy scikit-learn
+      - name: Download canonical SPY price input
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 3 --retry-delay 2 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          test -s research_input/prices.parquet
+          sha256sum research_input/prices.parquet > research_output/input_sha256.txt
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Download direct OFR and Treasury primary-source data
+        run: |
+          set -e
+          curl -fL --retry 3 --retry-delay 2 'https://www.financialresearch.gov/financial-stress-index/data/fsi.csv' -o research_input/ofr_fsi.csv
+          curl -fL --retry 3 --retry-delay 2 'https://home.treasury.gov/system/files/276/yield-curve-rates-1990-2024.csv' -o research_input/treasury_yield_curve_1990_2024.csv
+          curl -fL --retry 3 --retry-delay 2 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2025' -o research_input/treasury_yield_curve_2025.xml
+          curl -fL --retry 3 --retry-delay 2 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026' -o research_input/treasury_yield_curve_2026.xml
+          for f in research_input/ofr_fsi.csv research_input/treasury_yield_curve_1990_2024.csv research_input/treasury_yield_curve_2025.xml research_input/treasury_yield_curve_2026.xml; do test -s "$f"; done
+          sha256sum research_input/ofr_fsi.csv research_input/treasury_yield_curve_*.csv research_input/treasury_yield_curve_*.xml > research_output/macro_input_sha256.txt
+      - name: Run purged expanding weekly exit-risk models
+        run: |
+          python research/weekly_ofr_treasury_exit_risk.py \
+            --prices research_input/prices.parquet \
+            --ofr research_input/ofr_fsi.csv \
+            --treasury-archive research_input/treasury_yield_curve_1990_2024.csv \
+            --treasury-2025 research_input/treasury_yield_curve_2025.xml \
+            --treasury-2026 research_input/treasury_yield_curve_2026.xml \
+            --start 2007-01-01 --end 2026-12-03 \
+            --out research_output/weekly_ofr_treasury_exit_risk
+      - name: Upload reproducible primary-source diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-ofr-treasury-exit-risk-2026-12-11
+          path: |
+            research_output/input_sha256.txt
+            research_output/repository_commit.txt
+            research_output/macro_input_sha256.txt
+            research_input/ofr_fsi.csv
+            research_input/treasury_yield_curve_1990_2024.csv
+            research_input/treasury_yield_curve_2025.xml
+            research_input/treasury_yield_curve_2026.xml
+            research_output/weekly_ofr_treasury_exit_risk/weekly_ofr_treasury_exit_risk_summary.csv
+            research_output/weekly_ofr_treasury_exit_risk/weekly_ofr_treasury_exit_risk_predictions.csv
+            research_output/weekly_ofr_treasury_exit_risk/weekly_ofr_treasury_exit_risk_manifest.json
+          if-no-files-found: error
