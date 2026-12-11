@@ -103,7 +103,7 @@ def read_treasury(archive_csv, xml_2025, xml_2026):
     if c2 is None or c10 is None: raise RuntimeError(f"Treasury archive columns not recognized: {list(x.columns)}")
     base=pd.DataFrame({"2 Yr":pd.to_numeric(x[c2],errors="coerce"),
                        "10 Yr":pd.to_numeric(x[c10],errors="coerce")},
-                      index=pd.to_datetime(x[date_col],errors="coerce")).dropna(how="all")
+                      index=pd.to_datetime(x[date_col].astype(str).str.strip(),format="%m/%d/%y",errors="coerce")).dropna(how="all")
     base.index.name="date"
     extra=pd.concat([parse_treasury_xml(xml_2025),parse_treasury_xml(xml_2026)])
     z=pd.concat([base,extra]).sort_index()
@@ -190,6 +190,8 @@ def main():
     # Treasury primary-source curve: previous XNYS session avoids same-close timing ambiguity.
     tr=read_treasury(a.treasury_archive,a.treasury_2025,a.treasury_2026)
     curve=tr.curve.reindex(spy.index).ffill(limit=5).shift(1)
+    curve_coverage=float(curve.loc[pd.Timestamp("2007-01-01"):pd.Timestamp(a.end)].notna().mean())
+    if curve_coverage < 0.95: raise RuntimeError(f"Treasury curve coverage below 95%: {curve_coverage:.3%}")
     cw=curve.reindex(weekly_dates)
     w["curve_level"]=cw.to_numpy(); w["curve_chg4w"]=w.curve_level-w.curve_level.shift(4)
     w["curve_chg13w"]=w.curve_level-w.curve_level.shift(13)
@@ -255,7 +257,9 @@ def main():
       "excluded":"BAA10Y excluded due Moody's proprietary data restrictions. FRED/Chicago Fed macro series excluded from this model because their source-use/reuse terms were not appropriate for this model-training workflow.",
       "frozen_baseline":"Leading Candidate A unchanged; this is predictive diagnostic only",
       "inputs":{"prices_sha256":sha256(a.prices),"macro":provenance},
-      "weekly_rows":int(len(d))}
+      "weekly_rows":int(len(d)),"treasury_curve_coverage":curve_coverage,
+      "treasury_observations":int(tr.curve.notna().sum()),"treasury_first_date":str(tr.index.min().date()),
+      "treasury_last_date":str(tr.index.max().date())}
     (out/"weekly_ofr_treasury_exit_risk_manifest.json").write_text(json.dumps(manifest,indent=2))
     print(pd.DataFrame(summary).to_string(index=False))
     print(json.dumps(manifest,indent=2))
