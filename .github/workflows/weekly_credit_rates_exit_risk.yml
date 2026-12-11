@@ -52,6 +52,7 @@ jobs:
             research_output/input_sha256.txt
             research_output/repository_commit.txt
             research_output/fred_sha256.txt
+            research_input/fred/*.csv
             research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_summary.csv
             research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_predictions.csv
             research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_manifest.json
