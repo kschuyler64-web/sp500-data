@@ -1,0 +1,58 @@
+name: Weekly credit and rates exit-risk diagnostic
+on:
+  push:
+    branches: [research/credit-rates-exit-risk-2026-12-11]
+    paths:
+      - ".github/workflows/weekly_credit_rates_exit_risk.yml"
+      - "research/weekly_credit_rates_exit_risk.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exit-risk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/credit-rates-exit-risk-2026-12-11
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install duckdb pandas numpy scikit-learn
+      - name: Download canonical SPY price input
+        run: |
+          mkdir -p research_input/fred research_output
+          curl -fL --retry 3 --retry-delay 2 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          test -s research_input/prices.parquet
+          sha256sum research_input/prices.parquet > research_output/input_sha256.txt
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Download public FRED series
+        run: |
+          set -e
+          for series in T10Y2Y NFCI ANFCI NFCICREDIT NFCIRISK; do
+            curl -fL --retry 3 --retry-delay 2 "https://fred.stlouisfed.org/graph/fredgraph.csv?id=${series}&cosd=2000-01-01&coed=2026-12-03" -o "research_input/fred/${series}.csv"
+            test -s "research_input/fred/${series}.csv"
+          done
+          sha256sum research_input/fred/*.csv > research_output/fred_sha256.txt
+      - name: Run purged expanding weekly exit-risk models
+        run: |
+          python research/weekly_credit_rates_exit_risk.py \
+            --prices research_input/prices.parquet \
+            --fred-dir research_input/fred \
+            --start 2007-01-01 --end 2026-12-03 \
+            --out research_output/weekly_credit_rates_exit_risk
+      - name: Upload reproducible diagnostic
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-credit-rates-exit-risk-2026-12-11
+          path: |
+            research_output/input_sha256.txt
+            research_output/repository_commit.txt
+            research_output/fred_sha256.txt
+            research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_summary.csv
+            research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_predictions.csv
+            research_output/weekly_credit_rates_exit_risk/weekly_credit_rates_exit_risk_manifest.json
+          if-no-files-found: error
