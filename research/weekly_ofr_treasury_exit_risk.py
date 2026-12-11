@@ -101,8 +101,8 @@ def read_treasury(archive_csv, xml_2025, xml_2026):
     c2=next((cmap[k] for k in ("2yr","2year","bc2year") if k in cmap),None)
     c10=next((cmap[k] for k in ("10yr","10year","bc10year") if k in cmap),None)
     if c2 is None or c10 is None: raise RuntimeError(f"Treasury archive columns not recognized: {list(x.columns)}")
-    base=pd.DataFrame({"2 Yr":pd.to_numeric(x[c2],errors="coerce"),
-                       "10 Yr":pd.to_numeric(x[c10],errors="coerce")},
+    base=pd.DataFrame({"2 Yr":pd.to_numeric(x[c2],errors="coerce").to_numpy(),
+                       "10 Yr":pd.to_numeric(x[c10],errors="coerce").to_numpy()},
                       index=pd.to_datetime(x[date_col].astype(str).str.strip(),format="%m/%d/%y",errors="coerce")).dropna(how="all")
     base.index.name="date"
     extra=pd.concat([parse_treasury_xml(xml_2025),parse_treasury_xml(xml_2026)])
