@@ -53,7 +53,7 @@ def read_ofr(path):
             for k,v in cols.items():
                 if contains in k: return v
         return None
-    total=pick(["fsi","ofr_fsi","financial_stress_index"],"fsi")
+    total=pick(["fsi","ofr_fsi","financial_stress_index"],"stressindex") or pick(["fsi","ofr_fsi"],"fsi")
     if total is None: raise RuntimeError(f"OFR total FSI column not found; columns={list(x.columns)}")
     out=pd.DataFrame(index=x.index)
     out["ofr_fsi"]=pd.to_numeric(x[total],errors="coerce")
