@@ -76,7 +76,7 @@ def make_predictions(d, features, test_start, min_train=100):
     for dt in test_dates:
         train=x[(x.index<dt)&(x.label_end<dt)]
         if len(train)<min_train or train.risk60.nunique()<2: continue
-        model=make_pipeline(StandardScaler(),LogisticRegression(C=0.1,max_iter=2000,solver="lbfgs"))
+        model=make_pipeline(StandardScaler(),LogisticRegression(alpha=10,max_iter=2000,solver="lbfgs"))
         model.fit(train[features],train.risk60.astype(int))
         p=float(model.predict_proba(x.loc[[dt],features])[:,1][0])
         rows.append({"date":dt,"actual":int(x.loc[dt,"risk60"]),"probability":p,
@@ -217,8 +217,8 @@ def main():
       "target":"future 60-session maximum close-to-close drawdown >= 8%",
       "label_purge":"training row included only after its full 60-session forward label_end is strictly before test signal date",
       "training":"expanding chronological; training history from 2000; scoring from requested start",
-      "model":"StandardScaler + LogisticRegression(C=0.1), fixed/no tuning; minimum 100 matured training rows",
-      "curve_timing":"T10Y2Y lagged one XNYS session",
+      "model":"StandardScaler + LogisticRegression(alpha=10; equivalent to C=0.1 under prior sklearn API), fixed/no tuning; minimum 100 matured training rows",
+      "curve_timing":"T10Y2Y lagged one XNYS session; series methodology/source notes should be reviewed across its 2019 source update",
       "chicago_timing":"weekly NFCI-family observation lagged seven calendar days",
       "chicago_vintage_caveat":"FRED latest-vintage history, not ALFRED real-time vintages; revised historical data can cause hindsight. Diagnostic only until vintage audit.",
       "excluded_series":"BAA10Y excluded from archived inputs because FRED series notes identify Moody's proprietary data and redistribution/storage restrictions.",
