@@ -1,0 +1,81 @@
+name: True 52-week new-high-new-low breadth research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/true-new-high-low-breadth.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas pyarrow
+      - name: Download and pin current published input snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'membership_intervals.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'recycled_tickers.csv' --dir input
+          # Explicitly pin the December 12 release snapshot. Do not silently
+          # substitute the older Dec 8 local snapshot.
+          echo "6500676c1304b9989343e5c15dd49a0425e78fe33b99ffd05638b4e27b439ce5  input/prices.parquet" | sha256sum -c -
+          echo "bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa  input/membership_intervals.parquet" | sha256sum -c -
+          echo "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375  input/recycled_tickers.csv" | sha256sum -c -
+          sha256sum input/* > output/input_sha256.txt
+          git rev-parse HEAD > output/repository_commit.txt
+          gh release view data --repo Johnbrick123/sp500-data --json tagName,publishedAt,url > output/source_release.json
+      - name: Validate script syntax
+        run: python -m py_compile research/true_new_high_low/build_true_new_high_low_breadth_v1.py
+      - name: Build true 52-week highs and lows
+        run: |
+          python research/true_new_high_low/build_true_new_high_low_breadth_v1.py \
+            --prices input/prices.parquet \
+            --membership input/membership_intervals.parquet \
+            --recycled input/recycled_tickers.csv \
+            --output output/sp500_true_new_high_low_v1.csv \
+            --source-report output/source_selection_v1.csv \
+            --manifest output/manifest_v1.json \
+            --min-coverage 0.95
+      - name: Quality checks and snapshot identity
+        run: |
+          python - <<'PY'
+          import json, pandas as pd
+          from pathlib import Path
+          p=Path("output/sp500_true_new_high_low_v1.csv")
+          d=pd.read_csv(p,parse_dates=["date"])
+          assert len(d)>0 and d.date.is_monotonic_increasing
+          assert d.date.is_unique
+          assert d[["new_52w_highs","new_52w_lows","net_new_highs"]].notna().all().all()
+          assert (d.new_52w_highs>=0).all() and (d.new_52w_lows>=0).all()
+          assert (d.active_members>0).all()
+          m=json.loads(Path("output/manifest_v1.json").read_text())
+          m["input_release_tag"]="data"
+          m["input_release_repo"]="Johnbrick123/sp500-data"
+          m["input_release_updated_at"]="2026-12-12T12:20:39Z"
+          m["input_snapshot_label"]="December 12, 2026 published release; distinct from the older Dec 8 local snapshot"
+          m["membership_provenance_era_counts"]=d.membership_provenance_era.value_counts().to_dict()
+          m["low_coverage_dates"]=int((~d.coverage_flag).sum())
+          m["low_eligible_coverage_dates"]=int((~d.eligible_coverage_flag).sum())
+          Path("output/manifest_v1.json").write_text(json.dumps(m,indent=2))
+          print(json.dumps(m,indent=2))
+          PY
+      - name: Upload immutable research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: true-new-high-low-breadth-dec12-snapshot-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
