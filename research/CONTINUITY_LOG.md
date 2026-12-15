@@ -468,3 +468,12 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - On SW's first S&P 500 membership date (2024-07-08), its prior 251 Yahoo observations span 2022-08-16 through 2024-07-03: 692 calendar days and 473 SPY trading sessions. The builder's 251-row rolling window is therefore not a 251-market-session window for SW.
 - Audit report: `research/MEMBERSHIP_SW_WRK_PRICE_LINEAGE_AUDIT_2026-12-15.md`. Extraction workflow: `49553231918`; 251-observation span workflow: `49553521688`. Data evidence stored in `/Investment_Research/SW_WRK_*`.
 - Treat the existing true-high/low series and its incremental diagnostic as provisional for SW history and per-ticker session lookback. Do not splice raw WRK to SW or use pre-listing Yahoo SW history without validated merger adjustment and source lineage. No price data or strategy rules were changed.
+
+
+## 2026-12-15 — HWM stale source selection confirmed; 251-session audit corrected
+
+- The true-high/low builder selects one source per ticker by maximum count after filtering positive high/low. For HWM, it selects `kaggle-splice` (5,206 rows) ending 2016-10-31, despite a Yahoo source with 2,543 rows from 2016-11-01 through 2026-12-14. HWM is a current member; the selected source is stale and makes the builder's 251-row eligibility flag false-positive.
+- Re-ran current-member 251-session coverage with the builder's exact OHLC-valid source filter and row-count source choice. Corrected result: 503 current members; 500 row-eligible; 499 with all 251 prior SPY sessions; HWM is the single false-eligible current member. VYLR, HONA, FDXF are recent additions and correctly lack 251 sessions.
+- The first coverage diagnostic did not apply the builder's positive high/low filter and incorrectly selected CRSP-splice sources for AEE/FE/MCO. That preliminary four-ticker false-positive result is superseded and must not be reused.
+- Workflow: `49554203262`; artifact `16886345437`. Report: `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.md`.
+- Along with SW's pre-listing Yahoo history / 473-session span issue, this means true-high/low breadth and its prior incremental validation remain provisional until source selection is recency-aware and the lookback uses a common trading-session calendar. No strategy rule changed.
