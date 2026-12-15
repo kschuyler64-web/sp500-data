@@ -1,0 +1,288 @@
+{
+  "report_date": "2026-12-15",
+  "data_through": "2026-12-14",
+  "price_source": "Yahoo source rows in frozen upstream prices.parquet; one source per ETF, all five verified through same latest date",
+  "source_snapshot_sha256": "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba",
+  "common_daily_sessions_from_2007": 5019,
+  "last_completed_month_end": "2026-11-30",
+  "prior_comparison_month_end": "2026-01-31",
+  "spy_xlu_ratio": 16.825527084568666,
+  "spy_xlu_ratio_10m_prior": 16.205255457393445,
+  "spy_xlu_ratio_change_10m": 0.03827595490895086,
+  "candidate_a_risk_on": true,
+  "rsi14_monthly_wilder_spy": 66.45396167183222,
+  "rsi14_monthly_wilder_qqq": 57.74996163601387,
+  "qqq_rsi_leads_spy": false,
+  "vol20_latest": 0.27861176771866364,
+  "vol20_3_sessions_prior": 0.2650505334951149,
+  "vol20_declining_3d_latest": false,
+  "spy_close_latest": 697.4299926757812,
+  "spy_open_latest": 707.5499877929688,
+  "next_session": "2026-12-15",
+  "candidates": {
+    "A": {
+      "state_at_latest_close": "MONTHLY_RISK_ON",
+      "base_risk_on": true,
+      "current_close_target": {
+        "SPY": 1.0,
+        "QQQ": 0.0,
+        "IEF": 0.0,
+        "XLP": 0.0
+      },
+      "pending_action": "NONE",
+      "next_open_target": {
+        "SPY": 1.0,
+        "QQQ": 0.0,
+        "IEF": 0.0,
+        "XLP": 0.0
+      },
+      "running_low": null,
+      "rebound_pct": null,
+      "pending_entry": false,
+      "pending_exit": false,
+      "entry_fill": null,
+      "recent_events": [
+        {
+          "date": "2025-04-29",
+          "event": "entry_signal",
+          "close": 554.3200073242188,
+          "running_low": 513.8800048828125,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-04-30",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 547.5700073242188,
+          "signal_date": "2025-04-29",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-07-01",
+          "event": "monthly_risk_on_override",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-01",
+          "event": "entry_signal",
+          "close": 680.27001953125,
+          "running_low": 652.530029296875,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-02",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 681.9199829101562,
+          "signal_date": "2025-12-01",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-17",
+          "event": "exit_signal",
+          "close": 671.4000244140625,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": 675.1007830810547,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-18",
+          "event": "early_exit",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 677.5999755859375,
+          "signal_date": "2025-12-17",
+          "threshold": NaN,
+          "signal_close": 671.4000244140625
+        },
+        {
+          "date": "2026-04-13",
+          "event": "entry_signal",
+          "close": 686.0999755859375,
+          "running_low": 655.239990234375,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2026-04-14",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 687.6900024414062,
+          "signal_date": "2026-04-13",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2026-05-01",
+          "event": "monthly_risk_on_override",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        }
+      ],
+      "event_counts": {
+        "entry_signal": 36,
+        "early_entry": 36,
+        "exit_signal": 27,
+        "early_exit": 27,
+        "rearmed_new_lower_close": 23,
+        "monthly_risk_on_override": 9
+      }
+    },
+    "B": {
+      "state_at_latest_close": "MONTHLY_RISK_ON",
+      "base_risk_on": true,
+      "current_close_target": {
+        "SPY": 1.0,
+        "QQQ": 0.0,
+        "IEF": 0.0,
+        "XLP": 0.0
+      },
+      "pending_action": "NONE",
+      "next_open_target": {
+        "SPY": 1.0,
+        "QQQ": 0.0,
+        "IEF": 0.0,
+        "XLP": 0.0
+      },
+      "running_low": null,
+      "rebound_pct": null,
+      "pending_entry": false,
+      "pending_exit": false,
+      "entry_fill": null,
+      "recent_events": [
+        {
+          "date": "2025-04-29",
+          "event": "entry_signal",
+          "close": 554.3200073242188,
+          "running_low": 513.8800048828125,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-04-30",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 547.5700073242188,
+          "signal_date": "2025-04-29",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-07-01",
+          "event": "monthly_risk_on_override",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-01",
+          "event": "entry_signal",
+          "close": 680.27001953125,
+          "running_low": 652.530029296875,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-02",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 681.9199829101562,
+          "signal_date": "2025-12-01",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-17",
+          "event": "exit_signal",
+          "close": 671.4000244140625,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": 675.1007830810547,
+          "signal_close": NaN
+        },
+        {
+          "date": "2025-12-18",
+          "event": "early_exit",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 677.5999755859375,
+          "signal_date": "2025-12-17",
+          "threshold": NaN,
+          "signal_close": 671.4000244140625
+        },
+        {
+          "date": "2026-04-13",
+          "event": "entry_signal",
+          "close": 686.0999755859375,
+          "running_low": 655.239990234375,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2026-04-14",
+          "event": "early_entry",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": 687.6900024414062,
+          "signal_date": "2026-04-13",
+          "threshold": NaN,
+          "signal_close": NaN
+        },
+        {
+          "date": "2026-05-01",
+          "event": "monthly_risk_on_override",
+          "close": NaN,
+          "running_low": NaN,
+          "fill": NaN,
+          "signal_date": NaN,
+          "threshold": NaN,
+          "signal_close": NaN
+        }
+      ],
+      "event_counts": {
+        "entry_signal": 36,
+        "early_entry": 36,
+        "exit_signal": 27,
+        "early_exit": 27,
+        "rearmed_new_lower_close": 23,
+        "monthly_risk_on_override": 9
+      }
+    }
+  }
+}
