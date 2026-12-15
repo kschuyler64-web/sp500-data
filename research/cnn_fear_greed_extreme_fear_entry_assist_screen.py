@@ -199,7 +199,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
         nav.append(close_nav); rets.append(dayret)
         row={"date":day,"model":model,"sentiment_assist":sentiment_assist,"state":state,
              "base_risk_on":base_risk_on,"fear_greed_score":daily_fg.loc[day,"score"],
-             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_gate_active":sentiment_gate_asof(daily_fg,day)[0],
+             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_assist_available":sentiment_gate_asof(daily_fg,day)[0],
              "fear_greed_obs_is_prev_session":bool(daily_fg.loc[day,"obs_is_prev_session"]), "fear_greed_lag_days":daily_fg.loc[day,"obs_lag_calendar_days"],
              "vol20":float(vol20.loc[day]) if pd.notna(vol20.loc[day]) else np.nan,
              "vol20_declining_3d":bool(vol_gate.loc[day]),
@@ -247,7 +247,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
     overlap_dd=(overlap_growth/overlap_growth.cummax()-1).min()
     dd=e/e.cummax()-1
     trough=dd.idxmin(); peak=e.loc[:trough].idxmax()
-    result={"model":model,"sentiment_gate":sentiment_gate,"start":str(dates[0].date()),"end":str(dates[-1].date()),
+    result={"model":model,"sentiment_assist":sentiment_assist,"start":str(dates[0].date()),"end":str(dates[-1].date()),
       "sessions":len(dates),"ending_value":float(e.iloc[-1]),"CAGR":float((e.iloc[-1]/initial)**(1/years)-1),
       "max_drawdown":float(dd.min()),"max_dd_peak":str(peak.date()),"max_dd_trough":str(trough.date()),
       "annualized_volatility":float(sd*np.sqrt(252)),"Sharpe_rf0":float(r.iloc[1:].mean()/sd*np.sqrt(252)),
@@ -277,7 +277,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--prices",required=True);ap.add_argument("--sentiment",required=True)
     ap.add_argument("--start",default="2011-01-03");ap.add_argument("--end",default="2026-12-14")
-    ap.add_argument("--out",default="daily_fg_gate_output")
+    ap.add_argument("--out",default="cnn_fear_greed_assist_output")
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     raw,close,opn,close_all,daily_fg,fg=load_inputs(a.prices,a.sentiment,a.start,a.end)
     rawclose=raw.pivot(index="date",columns="ticker",values="close").reindex(close.index)[TICKERS].astype(float)
