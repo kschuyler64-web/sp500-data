@@ -459,3 +459,12 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Corrected true high/low series archived at `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`; paired impact report and manifest also archived in `/Investment_Research/`.
 - Full audit is not complete: 153 of the 155 event rows still require independent S&P DJI primary-source reconciliation, and manual post-2026-06-30 changes require a separate audit. Do not call the entire post-2019 bridge verified.
 - No Candidate A/B rules, parameters, allocations, challenger rules, or strategy conclusions changed.
+
+
+## 2026-12-15 — SW/WRK price-lineage and 251-session lookback issue found
+
+- Repository membership handoff is WRK ending 2024-07-08 and SW beginning 2024-07-08. SEC/company filings confirm SW's NYSE shares first traded July 8, 2024; before that date there was no U.S. domestic public market for SW ordinary shares. Merger consideration was one SW share plus $5 cash per WRK share. No S&P DJI primary index-treatment release was located; Bloomberg reported S&P's statement that WestRock was the survivor for index purposes.
+- Selected price sources: SW Yahoo, 1,894 rows from 2008-06-17 to 2026-12-14; WRK Tiingo, 2,273 rows from 2015-06-24 to 2024-07-05. On 182 common pre-merger dates, adjusted-close correlation 0.763; 91.8% differ by >5%; daily return correlation 0.262; sign agreement 55.8%.
+- On SW's first S&P 500 membership date (2024-07-08), its prior 251 Yahoo observations span 2022-08-16 through 2024-07-03: 692 calendar days and 473 SPY trading sessions. The builder's 251-row rolling window is therefore not a 251-market-session window for SW.
+- Audit report: `research/MEMBERSHIP_SW_WRK_PRICE_LINEAGE_AUDIT_2026-12-15.md`. Extraction workflow: `49553231918`; 251-observation span workflow: `49553521688`. Data evidence stored in `/Investment_Research/SW_WRK_*`.
+- Treat the existing true-high/low series and its incremental diagnostic as provisional for SW history and per-ticker session lookback. Do not splice raw WRK to SW or use pre-listing Yahoo SW history without validated merger adjustment and source lineage. No price data or strategy rules were changed.
