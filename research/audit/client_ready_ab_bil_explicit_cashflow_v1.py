@@ -242,7 +242,14 @@ def simulate_explicit(model_name,variant,base,raw_open,raw_close,bil_open,bil_cl
              **{f"{t}_open":float(open_px.loc[day,t]) for t in ALL},
              **{f"{t}_close":float(close_px.loc[day,t]) for t in ALL},
              **{f"{t}_target_weight":desired[t] for t in ALL},
-             **{f"{t}_weight":actual_weights[t] for t in ALL}}
+             **{f"{t}_weight":actual_weights[t] for t in ALL},
+             "cash_weight":cash/end_nav if end_nav else 0.0,
+             "receivables_weight":outstanding/end_nav if end_nav else 0.0,
+             "securities_plus_cash_weight":(
+               sum(actual_weights.values())+(cash/end_nav if end_nav else 0.0)),
+             "accounting_weights_sum":(
+               sum(actual_weights.values())+(cash/end_nav if end_nav else 0.0)
+               +(outstanding/end_nav if end_nav else 0.0))}
         row["independent_nav_recalc"]=independent_nav_check(row)
         row["independent_nav_residual"]=row["independent_nav_recalc"]-end_nav
         daily.append(row)
@@ -389,6 +396,7 @@ def main():
     validation={"unit_tests":unit,"all_target_weights_sum_to_one":bool(np.allclose(all_daily[[f"{t}_target_weight" for t in ALL]].sum(axis=1),1.0,atol=1e-9)),
       "no_negative_actual_weights":bool((all_daily[[f"{t}_weight" for t in ALL]]>=-1e-10).all().all()),
       "no_negative_shares":bool((all_daily[[f"{t}_shares" for t in ALL]]>=-1e-10).all().all()),
+      "accounting_weights_sum_to_one":bool(np.allclose(all_daily.accounting_weights_sum,1.0,atol=1e-9)),
       "max_nav_bridge_residual":float(all_daily.nav_bridge_residual.abs().max()),
       "max_independent_nav_recalc_residual":float(all_daily.independent_nav_residual.abs().max()),
       "nav_bridge_pass":bool(all_daily.nav_bridge_residual.abs().max()<=1e-6),
@@ -400,7 +408,7 @@ def main():
       "xlu_split_session_present":bool(XLU_SPLIT_DATE in dates),
       "bil_reverse_split_basis":"Yahoo split-adjusted current-share units; no extra share split applied",
       "dgs10_availability":"H.15 next Federal business day at 4:15pm ET; next XNYS session after release; special closures 2018-12-05 and 2025-01-09"}
-    if not all(validation[k] for k in ["all_target_weights_sum_to_one","no_negative_actual_weights","no_negative_shares","nav_bridge_pass","independent_nav_recalc_pass","bil_payable_dates_complete","xlu_split_session_present"]):
+    if not all(validation[k] for k in ["all_target_weights_sum_to_one","no_negative_actual_weights","no_negative_shares","accounting_weights_sum_to_one","nav_bridge_pass","independent_nav_recalc_pass","bil_payable_dates_complete","xlu_split_session_present"]):
         raise RuntimeError("Explicit cashflow validation failed: "+json.dumps(validation,indent=2))
     (out/"engine_validation.json").write_text(json.dumps(validation,indent=2))
     sig=pd.DataFrame({"month":monthly.index.astype(str),"SPY_XLU_ratio":(monthly.SPY/monthly.XLU).values,
