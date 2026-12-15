@@ -65,7 +65,8 @@ def build_event_maps(ledgers,dates):
             item={"ticker":ticker,"ex_date":ex,"record_date":r.get("record_date",pd.NaT),
                   "payable_date":pay,"pay_session":pay_session,"amount_per_share":amount,
                   "evidence_status":str(r.get("evidence_status","ISSUER_OFFICIAL")),
-                  "source":str(r.get("source","")),"override":bool(r.get("distribution_override",False) or r.get("date_override",False)),\n                  "date_override":bool(r.get("date_override",False))}
+                  "source":str(r.get("source","")),"override":bool(r.get("distribution_override",False) or r.get("date_override",False)),
+                  "date_override":bool(r.get("date_override",False))}
             ex_map.setdefault(ex,[]).append(item)
             if pd.notna(pay_session): pay_map.setdefault(pay_session,[]).append(item)
             events.append(item.copy())
@@ -347,7 +348,8 @@ def main():
     pd.DataFrame(paired).to_csv(out/"paired_comparison_vs_control.csv",index=False)
     pd.concat(dailies,ignore_index=True).to_csv(out/"daily_portfolio_ledger.csv",index=False,float_format="%.15g")
     pd.concat(trades,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False,float_format="%.15g")
-    pd.concat(entitlements,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False,float_format="%.15g")\n    pd.concat(payable_ledgers,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False,float_format="%.15g")
+    pd.concat(entitlements,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False,float_format="%.15g")
+    pd.concat(payable_ledgers,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False,float_format="%.15g")
     pd.concat(base_states,ignore_index=True).to_csv(out/"base_states_and_signals.csv",index=False,float_format="%.15g")
     if events:pd.concat(events,ignore_index=True).to_csv(out/"early_entry_events.csv",index=False)
     pd.DataFrame(corrections).to_csv(out/"correction_windows.csv",index=False)
@@ -372,7 +374,8 @@ def main():
       "independent_nav_recalc_pass":bool(all_daily.independent_nav_residual.abs().max()<=1e-6),
       "bil_distribution_rows":len(ledgers["BIL"]),
       "bil_payable_dates_complete":bool(ledgers["BIL"].payable_date.notna().all()),
-      "bil_override_rows":int(ledgers["BIL"].distribution_override.astype(bool).sum()),\n      "bil_date_correction_rows":int(ledgers["BIL"].date_override.astype(bool).sum()),
+      "bil_override_rows":int(ledgers["BIL"].distribution_override.astype(bool).sum()),
+      "bil_date_correction_rows":int(ledgers["BIL"].date_override.astype(bool).sum()),
       "xlu_split_session_present":bool(XLU_SPLIT_DATE in dates),
       "bil_reverse_split_basis":"Yahoo split-adjusted current-share units; no extra share split applied",
       "dgs10_availability":"H.15 next Federal business day at 4:15pm ET; next XNYS session after release; special closures 2018-12-05 and 2025-01-09"}
@@ -407,7 +410,8 @@ def main():
     for p in out.iterdir():
       if p.is_file() and p.name not in ["run_manifest.json"]:
         pass
-    manifest["outputs"]={p.name:{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in out.iterdir() if p.is_file() and p.name!="run_manifest.json"}\n    (out/"run_manifest.json").write_text(json.dumps(manifest,indent=2,default=str))
+    manifest["outputs"]={p.name:{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in out.iterdir() if p.is_file() and p.name!="run_manifest.json"}
+    (out/"run_manifest.json").write_text(json.dumps(manifest,indent=2,default=str))
     print(summary.to_string(index=False))
     print("Validation:",json.dumps(validation,indent=2))
 if __name__=="__main__":main()
