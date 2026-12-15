@@ -107,7 +107,7 @@ def monthly_signals(close,start,end):
     qm={d.to_period("M"):bool(v) for d,v in lead.items()}
     return bm,qm,all_month,change,rs_spy,rs_qqq
 
-def sentiment_gate_asof(daily_fg,day):
+def sentiment_assist_asof(daily_fg,day):
     obs=daily_fg.loc[day,"obs_date"]
     score=daily_fg.loc[day,"score"]
     active=bool(pd.notna(obs) and obs>=pd.Timestamp("2021-02-01") and day>=pd.Timestamp("2021-02-02") and daily_fg.loc[day,"obs_is_prev_session"])
@@ -199,7 +199,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
         nav.append(close_nav); rets.append(dayret)
         row={"date":day,"model":model,"sentiment_assist":sentiment_assist,"state":state,
              "base_risk_on":base_risk_on,"fear_greed_score":daily_fg.loc[day,"score"],
-             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_assist_available":sentiment_gate_asof(daily_fg,day)[0],
+             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_assist_available":sentiment_assist_asof(daily_fg,day)[0],
              "fear_greed_obs_is_prev_session":bool(daily_fg.loc[day,"obs_is_prev_session"]), "fear_greed_lag_days":daily_fg.loc[day,"obs_lag_calendar_days"],
              "vol20":float(vol20.loc[day]) if pd.notna(vol20.loc[day]) else np.nan,
              "vol20_declining_3d":bool(vol_gate.loc[day]),
@@ -222,7 +222,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
                 running_low=min(running_low,close_spy)
                 rebound=close_spy>=running_low*1.04
                 if rebound:
-                    active,score,obs=sentiment_gate_asof(daily_fg,day)
+                    active,score,obs=sentiment_assist_asof(daily_fg,day)
                     vol_confirm=bool(vol_gate.loc[day])
                     fear_confirm=bool(active and pd.notna(score) and float(score)<=25)
                     if vol_confirm or (sentiment_assist and fear_confirm):
@@ -268,7 +268,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
         p=pd.Timestamp(p);t=pd.Timestamp(t)
         if p in e.index and t in e.index:
             z=e.loc[p:t]
-            ev.append({"model":model,"sentiment_gate":sentiment_gate,"event":name,
+            ev.append({"model":model,"sentiment_assist":sentiment_assist,"event":name,
               "peak_to_trough_return":float(e.loc[t]/e.loc[p]-1),
               "worst_drawdown_in_window":float((z/z.cummax()-1).min())})
     return result,d.reset_index(),pd.DataFrame(trades),pd.DataFrame(ev)
