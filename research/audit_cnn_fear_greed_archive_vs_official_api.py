@@ -24,10 +24,16 @@ def main():
  payload=resp.json()
  hist=(payload.get("fear_and_greed_historical") or {}).get("data") or []
  if not hist:raise ValueError("CNN endpoint returned no historical headline data")
- api=pd.DataFrame([{"date":datetime.fromtimestamp(x["x"]/1000,tz=UTC).date().isoformat(),
+ api=pd.DataFrame([{"timestamp_utc":datetime.fromtimestamp(x["x"]/1000,tz=UTC),
+   "date":datetime.fromtimestamp(x["x"]/1000,tz=UTC).date().isoformat(),
    "api_score":float(x["y"]),"api_rating":str(x.get("rating",""))} for x in hist])
  api["date"]=pd.to_datetime(api.date)
- if api.date.duplicated().any():raise ValueError("Duplicate dates in CNN API")
+ raw_points=len(api)
+ duplicate_groups=api[api.duplicated("date",keep=False)].sort_values(["date","timestamp_utc"])
+ duplicate_groups.to_csv(os.path.join(a.out,"cnn_api_duplicate_intraday_points.csv"),index=False)
+ duplicate_date_count=int(duplicate_groups.date.nunique())
+ api=api.sort_values(["date","timestamp_utc"]).groupby("date",as_index=False).tail(1).sort_values("date")
+ if api.date.duplicated().any():raise ValueError("CNN daily deduplication failed")
  archive=pd.read_csv(a.archive)
  date_col=next(c for c in archive.columns if c.strip().lower()=="date")
  score_col=next(c for c in archive.columns if c.strip().lower().replace("_"," ")=="fear greed")
@@ -47,7 +53,7 @@ def main():
  latest_api=api.sort_values("date").iloc[-1];latest_arch=archive.sort_values("date").iloc[-1]
  summary={
   "source":{"url":URL,"archive_sha256":hashlib.sha256(open(a.archive,"rb").read()).hexdigest()},
-  "coverage":{"api_rows":len(api),"archive_rows_from_2021":len(archive),"matched_dates":len(both),
+  "coverage":{"api_raw_points":raw_points,"api_daily_rows_after_latest-per-date":len(api),"api_duplicate_date_groups":duplicate_date_count,"archive_rows_from_2021":len(archive),"matched_dates":len(both),
     "api_only_dates":[str(x.date()) for x in comp.loc[comp._merge=="right_only","date"]],
     "archive_only_dates":[str(x.date()) for x in comp.loc[comp._merge=="left_only","date"]],
     "api_start":str(api.date.min().date()),"api_end":str(api.date.max().date()),
