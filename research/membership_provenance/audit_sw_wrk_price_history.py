@@ -24,6 +24,27 @@ post=con.execute(f"""
  ORDER BY ticker,date,source
 """).df()
 post.to_csv(O/"sw_wrk_merger_window_prices.csv",index=False)
+# Measure the builder's 251-prior-row lookback for SW on its first membership
+# date, and compare it with the actual SPY trading-session calendar.
+lookback=con.execute(f"""
+ WITH sw AS (
+  SELECT date,ROW_NUMBER() OVER(ORDER BY date DESC) rn
+  FROM read_parquet('{p}') WHERE ticker='SW' AND source='yahoo'
+    AND date<DATE '2024-07-08'
+ ), lb AS (
+  SELECT min(date) first_date,max(date) last_date,count(*) observations
+  FROM sw WHERE rn<=251
+ ), cal AS (
+  SELECT count(*) spy_sessions
+  FROM (SELECT DISTINCT date FROM read_parquet('{p}') WHERE ticker='SPY')
+  WHERE date>(SELECT first_date FROM lb) AND date<DATE '2024-07-08'
+ )
+ SELECT lb.*,cal.spy_sessions,
+        date_diff('day',lb.first_date,DATE '2024-07-08') calendar_days
+ FROM lb CROSS JOIN cal
+""").df()
+lookback.to_csv(O/"sw_251_observation_lookback_at_membership_start.csv",index=False)
+print("SW 251-observation lookback:",lookback.to_dict(orient="records"))
 manifest={}
 for f in sorted(I.iterdir()):
  manifest[f.name]={"sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"bytes":f.stat().st_size}
