@@ -82,14 +82,12 @@ def load_inputs(prices_path,sentiment_path,start,end):
     daily_fg=pd.merge_asof(pd.DataFrame({"date":common}).sort_values("date"),
         fg[["available_date","obs_date","score"]].sort_values("available_date"),
         left_on="date",right_on="available_date",direction="backward")
-    # From the start of the CNN-era overlap, every market session must have the prior
-    # market session's observation; this prevents silent forward fills over missing rows.
-    overlap=pd.Timestamp("2021-02-02")
-    chk=daily_fg[daily_fg.date>=overlap]
+    # Mark exact one-session matches. If a daily observation is missing, the gate is
+    # disabled for that session rather than carrying a stale sentiment value forward.
     prevmap=dict(zip(common[1:],common[:-1]))
-    expected_prev=chk.date.map(prevmap)
-    if chk.obs_date.isna().any() or not (chk.obs_date.reset_index(drop=True)==expected_prev.reset_index(drop=True)).all():
-        raise ValueError("Missing or misaligned prior-session Fear & Greed data in CNN overlap")
+    daily_fg["prev_session_date"]=daily_fg.date.map(prevmap)
+    daily_fg["obs_is_prev_session"]=daily_fg.obs_date.eq(daily_fg.prev_session_date)
+    daily_fg["obs_lag_calendar_days"]=(daily_fg.date-daily_fg.obs_date).dt.days
     daily_fg=daily_fg.set_index("date")
     return raw,close,opn,close_all,daily_fg,fg
 
@@ -112,7 +110,7 @@ def monthly_signals(close,start,end):
 def sentiment_gate_asof(daily_fg,day):
     obs=daily_fg.loc[day,"obs_date"]
     score=daily_fg.loc[day,"score"]
-    active=bool(pd.notna(obs) and obs>=pd.Timestamp("2021-02-01") and day>=pd.Timestamp("2021-02-02"))
+    active=bool(pd.notna(obs) and obs>=pd.Timestamp("2021-02-01") and day>=pd.Timestamp("2021-02-02") and daily_fg.loc[day,"obs_is_prev_session"])
     return active,score,obs
 
 def rebalance(holdings,open_px,target,fee_rate=0.0005):
@@ -201,7 +199,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
         nav.append(close_nav); rets.append(dayret)
         row={"date":day,"model":model,"sentiment_gate":sentiment_gate,"state":state,
              "base_risk_on":base_risk_on,"fear_greed_score":daily_fg.loc[day,"score"],
-             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_gate_active":sentiment_gate_asof(daily_fg,day)[0],
+             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_gate_active":sentiment_gate_asof(daily_fg,day)[0],\n             "fear_greed_obs_is_prev_session":bool(daily_fg.loc[day,"obs_is_prev_session"]), "fear_greed_lag_days":daily_fg.loc[day,"obs_lag_calendar_days"],
              "vol20":float(vol20.loc[day]) if pd.notna(vol20.loc[day]) else np.nan,
              "vol20_declining_3d":bool(vol_gate.loc[day]),
              "entry_fill":entry_fill if entry_fill is not None else np.nan,
@@ -248,7 +246,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
       "sessions":len(dates),"ending_value":float(e.iloc[-1]),"CAGR":float((e.iloc[-1]/initial)**(1/years)-1),
       "max_drawdown":float(dd.min()),"max_dd_peak":str(peak.date()),"max_dd_trough":str(trough.date()),
       "annualized_volatility":float(sd*np.sqrt(252)),"Sharpe_rf0":float(r.iloc[1:].mean()/sd*np.sqrt(252)),
-      "CNN_overlap_start":"2021-02-01","CNN_overlap_sessions":len(overlap_returns),
+      "CNN_overlap_start":"2021-02-01","CNN_overlap_sessions":len(overlap_returns),\n      "CNN_overlap_exact_prior_session_coverage":float(daily_fg.loc[daily_fg.index>=pd.Timestamp("2021-02-01"),"obs_is_prev_session"].mean()),
       "CNN_overlap_ending_multiple":float(overlap_growth.iloc[-1]),
       "CNN_overlap_CAGR":float(overlap_growth.iloc[-1]**(1/overlap_years)-1),
       "CNN_overlap_max_drawdown":float(overlap_dd),
