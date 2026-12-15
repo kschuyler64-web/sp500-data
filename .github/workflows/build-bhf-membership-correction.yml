@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/build-bhf-membership-correction.yml"
+      - "research/membership_provenance/build_bhf_2019_04_02_correction.py"
   workflow_dispatch:
 
 permissions:
