@@ -331,6 +331,26 @@ def main():
             corrections.append({"model":m,"variant":variant,"event":name,
               "peak_to_trough_return":float(q.loc[tdate,"equity"]/q.loc[p,"equity"]-1.0),
               "worst_drawdown_in_window":float((z/z.cummax()-1.0).min())})
+    # Matched SPY buy-and-hold benchmark with the same share/distribution/cost engine.
+    bnh=base_map.copy()
+    bnh["state"]="BUY_AND_HOLD"
+    bnh["base_risk_on"]=True
+    for t in ALL:bnh[f"{t}_weight"]=1.0 if t=="SPY" else 0.0
+    for col in ["fear_greed_score","yield10_asof","yield10_change_13w_pp"]:
+        if col not in bnh:bnh[col]=np.nan
+    for col in ["yield_rising_13w","vol20_declining_3d","fear_greed_assist_available"]:
+        if col not in bnh:bnh[col]=False
+    sb,db,tb,eb,rb=simulate_explicit("SPY_B&H","BUY_AND_HOLD",bnh,rawopen,rawclose,bil_open,bil_close,ledgers,override_mode="0.022")
+    sb["sentiment_assisted_entries"]=0;sb["unconfirmed_entry_signals"]=0
+    sb["buffered_reversal_exits"]=0;sb["early_entries"]=0
+    summaries.append(sb);dailies.append(db);trades.append(tb);entitlements.append(eb);payable_ledgers.append(rb)
+    for name,p,tdate in EVENTS:
+      p=pd.Timestamp(p);tdate=pd.Timestamp(tdate)
+      if p in db.date.values and tdate in db.date.values:
+        q=db.set_index("date");z=q.loc[p:tdate,"equity"]
+        corrections.append({"model":"SPY_B&H","variant":"BUY_AND_HOLD","event":name,
+          "peak_to_trough_return":float(q.loc[tdate,"equity"]/q.loc[p,"equity"]-1.0),
+          "worst_drawdown_in_window":float((z/z.cummax()-1.0).min())})
     summary=pd.DataFrame(summaries)
     summary.to_csv(out/"summary.csv",index=False)
     paired=[]
