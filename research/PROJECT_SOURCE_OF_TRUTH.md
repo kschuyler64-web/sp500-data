@@ -458,3 +458,8 @@ Research discipline: one clearly defined theory per run; no threshold sweeps unl
 ### Additional macro screen (2026-12-15)
 
 The Chicago Fed NFCI Credit Subindex below-zero early-entry gate was tested as a separate challenger and rejected. It reduced Candidate A/B ending wealth by roughly 15.5%, lowered CAGR by about 0.94 percentage points, and did not materially improve maximum drawdown. Do not use or tune this rule. See research/NFCI_CREDIT_SUBINDEX_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The next research arm is a separate technical confirmation filter for the existing 4%/1% early-entry mechanism, followed by a sentiment hypothesis if a defensible historical dataset and publication-timing convention are available.
+
+
+### Technical early-entry screen (2026-12-15)
+
+The weekly SPY MACD histogram > 0 early-entry gate was screened and rejected. It materially reduced ending wealth and CAGR, worsened maximum drawdown (particularly for Candidate B), and lowered Sharpe. Do not adopt or parameter-tune this rule. See research/WEEKLY_MACD_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. Next test a sentiment-based reentry confirmation using the CNN Fear & Greed overlap period from 2021-02-01, with a one-session lag and clearly stated historical data provenance.
