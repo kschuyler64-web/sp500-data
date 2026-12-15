@@ -21,9 +21,10 @@ raw=con.execute(f"""
  WHERE upper(ticker) IN ({sql}) AND lower(source)='yahoo'
  ORDER BY date,ticker
 """).df()
+raw['date']=pd.to_datetime(raw['date'])
 assert set(raw.ticker.unique())==set(tickers),raw.ticker.unique()
 assert raw.groupby("ticker").date.max().nunique()==1,raw.groupby("ticker").date.max()
-assert raw.groupby("ticker").date.max().iloc[0]==pd.Timestamp("2026-12-14"),raw.groupby("ticker").date.max()
+assert pd.Timestamp(raw.groupby("ticker").date.max().iloc[0])==pd.Timestamp("2026-12-14"),raw.groupby("ticker").date.max()
 assert not raw.duplicated(["date","ticker"]).any()
 assert raw[["open","high","low","close","adj_close"]].notna().all().all()
 source_report=raw.groupby(["ticker","source"]).agg(rows=("date","size"),first_date=("date","min"),last_date=("date","max")).reset_index()
@@ -38,7 +39,7 @@ adj=wide["adj_close"]
 # Latest fully completed month-end; exclude the partial current month.
 latest_daily=calendar[-1]
 month_all=adj[tickers].resample("ME").last().dropna()
-month_all=month_all.loc[month_all.index < latest_daily.to_period("M").start_time + pd.offsets.MonthBegin(1)]
+month_all=month_all.loc[month_all.index.to_period("M") < latest_daily.to_period("M")]
 ratio=month_all.SPY/month_all.XLU
 ratio_change=ratio/ratio.shift(10)-1
 base_signal=ratio_change.gt(0).where(ratio_change.notna())
