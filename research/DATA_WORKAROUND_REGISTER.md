@@ -623,3 +623,12 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Authoritative corrected screen: research/DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md; script research/dgs10_yield_trend_defensive_bil_half_substitution_corrected_release_screen.py; workflow .github/workflows/dgs10-h15-release-corrected-half-bil-screen.yml; successful run 49564885833; artifact 16892323196; digest 73b0adfeb172800bd7588c51098f6928c230228effa916426d576e6467371b25.
 - Latest raw DGS10 4.88% (2026-12-11), H.15 release 2026-12-14 4:15 p.m., usable 2026-12-15 close. Latest usable at 2026-12-14 close was 4.93% (2026-12-10), 65-session change +0.10pp. The current base model remains 100% SPY risk-on, so this has no current allocation effect.
 - Earlier scripts research/dgs10_yield_trend_defensive_bil_screen.py and research/dgs10_yield_trend_defensive_bil_half_substitution_screen.py used the premature one-calendar-day shortcut; treat as preliminary/superseded. The full 75% BIL replacement has not yet been rerun under the corrected calendar.
+
+
+## 2026-12-15 — corrected DGS10 H.15 convention adopted for combined tests
+
+- Supersedes all earlier next-calendar-day DGS10 availability notes. The Federal Reserve H.15 release is at 4:15 p.m. ET on the next Federal business day after the observation, after the 4:00 p.m. ET equity close. The observation becomes usable for a close-based XNYS signal at the close of the next XNYS session after H.15 release.
+- Standard Federal holidays plus special Board closure dates 2018-12-05 and 2025-01-09 are included. Official Board calendars show H.15 releases postponed on those dates to Dec 6, 2018 and Jan 10, 2025 respectively.
+- Corrected implementation: research/dgs10_yield_trend_defensive_bil_half_substitution_corrected_release_screen.py and research/combined_cnn_extreme_fear_dgs10_half_bil_ablation.py. Use DGS10 `release_date` and `available_date` columns; do not infer availability from observation date +1 calendar day.
+- The final corrected 2x2 ablation run 49565263891 (artifact 16892198801) uses the corrected H.15 convention. Full report research/COMBINED_CNN_EXTREME_FEAR_DGS10_HALF_BIL_2X2_ABLATION_REPORT_2026-12-15.md. DGS10 timing impact report research/DGS10_H15_RELEASE_TIMING_CORRECTION_2026-12-15.md.
+- DGS10 FRED input SHA-256 in the corrected 2x2 run: a7fd97300ceab88575e387043854d621e6bdfad10d8a31e70de268d02a8dd8f5. Current history is not ALFRED vintage history; point-in-time release timing is corrected, but vintage revision risk remains.
