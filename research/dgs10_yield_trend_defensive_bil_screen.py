@@ -102,14 +102,16 @@ def load_inputs(parquet,dgs_csv,bil_csv,bil_dist_csv,start,end):
     # Treasury daily observations are treated as available the next calendar day,
     # conservatively preventing same-day post-close data from leaking into signals.
     dgs["available_date"]=dgs.obs_date+pd.Timedelta(days=1)
-    daily_dgs=pd.merge_asof(pd.DataFrame({"date":common}).sort_values("date"),
+    warm_dates=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2007-01-03",end)).tz_localize(None)
+    daily_dgs=pd.merge_asof(pd.DataFrame({"date":warm_dates}).sort_values("date"),
         dgs[["available_date","obs_date","yield10"]].sort_values("available_date"),
         left_on="date",right_on="available_date",direction="backward")
-    if daily_dgs.yield10.isna().any():raise ValueError("DGS10 history does not cover test period")
+    if daily_dgs.yield10.isna().any():raise ValueError("DGS10 history does not cover warmup/test period")
     daily_dgs=daily_dgs.set_index("date")
     # 13-week trend: current as-of yield minus its value 65 XNYS sessions earlier.
     daily_dgs["change_13w_pp"]=daily_dgs.yield10-daily_dgs.yield10.shift(65)
     daily_dgs["yield_rising_13w"]=daily_dgs.change_13w_pp>0
+    daily_dgs=daily_dgs.loc[common]
     return raw,common,core_open,core_close,rawopen,rawclose,close_all,bil_open,bil_close,bil_dist,daily_dgs,dgs
 
 def monthly_signals(close_all):
