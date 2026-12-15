@@ -22,6 +22,7 @@ def main():
  resp=requests.get(URL,headers=HEADERS,timeout=60)
  resp.raise_for_status()
  payload=resp.json()
+ with open(os.path.join(a.out,"cnn_official_api_response.json"),"w") as f:json.dump(payload,f,separators=(",",":"))
  hist=(payload.get("fear_and_greed_historical") or {}).get("data") or []
  if not hist:raise ValueError("CNN endpoint returned no historical headline data")
  api=pd.DataFrame([{"timestamp_utc":datetime.fromtimestamp(x["x"]/1000,tz=UTC),
@@ -52,7 +53,8 @@ def main():
  both=comp[comp._merge=="both"];dif=both.score_diff.dropna()
  latest_api=api.sort_values("date").iloc[-1];latest_arch=archive.sort_values("date").iloc[-1]
  summary={
-  "source":{"url":URL,"archive_sha256":hashlib.sha256(open(a.archive,"rb").read()).hexdigest()},
+  "source":{"url":URL,"archive_sha256":hashlib.sha256(open(a.archive,"rb").read()).hexdigest(),
+    "official_api_response_sha256":hashlib.sha256(open(os.path.join(a.out,"cnn_official_api_response.json"),"rb").read()).hexdigest()},
   "coverage":{"api_raw_points":raw_points,"api_daily_rows_after_latest-per-date":len(api),"api_duplicate_date_groups":duplicate_date_count,"archive_rows_from_2021":len(archive),"matched_dates":len(both),
     "api_only_dates":[str(x.date()) for x in comp.loc[comp._merge=="right_only","date"]],
     "archive_only_dates":[str(x.date()) for x in comp.loc[comp._merge=="left_only","date"]],
