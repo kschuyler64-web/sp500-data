@@ -1,0 +1,40 @@
+# Research continuity addendum — 2026-12-15
+
+This addendum supplements the main continuity log and data workaround register. Frozen Candidates A and B remain unchanged.
+
+## Completed explicit-cashflow audit
+
+- GitHub Actions run: https://github.com/kschuyler64-web/sp500-data/actions/runs/49610733748
+- Artifact ID: 16914146538; artifact SHA-256: fc01ab00c4ed421d674772442e761e0a7f6926ce14b560a1e658a83d164e2d80.
+- Period 2007-06-01 to 2026-12-14, 4,916 XNYS sessions, $100,000 initial, 5 bps per traded side.
+- Cashflow-position ledger validated: distribution entitlement to prior-close holders on ex-date; receivables; payable date; reinvestment; XLU split; no negative positions; weights sum to one. Max NAV bridge residual 4.66e-10; independent NAV residual 2.33e-10; no terminal receivables.
+- Core performance values: A control $923,980 /12.0538% CAGR/-17.3169% MaxDD; A combined $928,219/12.0801%/-17.3169%; B control $1,064,336/12.8678%/-19.2416%; B combined $1,069,085/12.8935%/-17.0346%; SPY B&H $643,721/10.0000%/-55.0890%.
+- B combined's +$4,749 end value (+0.45%), +0.0257pp CAGR, 2.207pp lower MaxDD vs B control is a modest risk-reduction challenger, not proof of durable alpha. 2018Q4 and 2022 Jan-Oct windows did not show a uniform advantage. No baseline changes.
+- Full report: research/audit/CLIENT_READY_AB_BIL_EXPLICIT_CASHFLOW_AUDIT_RESULTS_2026-12-15.md (commit e316d9f6be6cce6a7ca063d1fed278f68f75d12d).
+
+## BIL sleeve fraction test
+
+- Varying the fraction of the 75% defensive IEF sleeve swapped to BIL from 0,25,50,75,100% reproduced 0% and 50% positions in the explicit audit within $0.05 and numerical precision.
+- Candidate B + CNN results: 25% sleeve substitute ($1,085,380 /12.9810%/-18.1705% DD/Sharpe .9190); 50% ($1,069,085/12.8935%/-17.0346%/.9154); 75% ($1,052,683/12.8042%/-16.6643%/.9109); 100% ($1,036,186/12.7131%/-16.6643%/.9056). Candidate B 25% and 50% are retained as challengers only. 100% dominated 75% in this sample. Candidate A's full-period MaxDD remained its 2011 trough.
+- Full report: research/audit/BIL_DEFENSIVE_SLEEVE_FRACTION_DOSE_RESPONSE_2026-12-15.md (commit a558d07a65ce3753609e7229f7db8e7134412c09). Local CSV outputs are fractional_bil_dose_response_results.csv and fractional_bil_reconciliation.csv.
+
+## Credit and VIX predictive screens — negative
+
+- BAA10Y run 49574534038 / artifact 16897261168: holdout Jan 2 2019–Sep 18 2026, n=1939. AUC price-only .6576/.6204; credit-only .5806/.4988; price+credit .6212/.5263 for 20-session -5% and 60-session -8% drawdown labels. Brier also worse when adding credit.
+- VIX/VIX3M run 49574750132 / artifact 16898200657: same holdout. AUC price-only .6470/.6249; vol-only .6025/.5111; combined .6446/.5561. Tiny Brier movements, but ranking metrics deteriorated.
+- Do not add the exact BAA10Y or VIX/VIX3M feature bundles to Candidates A/B; close these definitions on this holdout rather than tuning.
+- Combined report: research/credit_vol/BAA10Y_AND_VIX_TERM_STRUCTURE_HOLDOUT_RESULTS_2026-12-15.md (commit 026f38e9ed2114eff628473a6667a71d12ebda49).
+
+## Point-in-time quarterly corporate-profit screen
+
+- Code: research/corporate_profits_alfred_incremental_screen.py (commit f08afcf63e6d2868c3aa17fd5a9f5a2a00be49bc).
+- Workflow: .github/workflows/corporate-profits-alfred-screen.yml (commit 161016af4053449513557567c2eee4ab1512f0b4).
+- Run 49623256122: https://github.com/kschuyler64-web/sp500-data/actions/runs/49623256122.
+- Uses public ALFRED as-of graph endpoint to retrieve CPATAX, BEA corporate profits after tax with IVA/CCAdj. One vintage per completed XNYS month-end; each vintage only joined from its own date forward, preventing future vintage leakage. Features are current published quarterly profit year-over-year growth and its two-quarter change. Compare SPY price-only, profits-only, price+profits on same price/drawdown forecast setup; train through 2018-09-30 and 2019+ holdout.
+- CPATAX is broad nominal aggregate quarterly profits, not S&P500 analyst revisions or revision breadth; daily repeated data produces serial dependence, limiting effective n. If this screen fails or lacks predictive value, do not pretend it is an analyst revision proxy.
+- At last check on Dec 15, job was in progress at vintage calculation step; dependencies and pinned SPY hash check passed; no result artifact yet. Recheck run before drawing conclusions.
+
+## Project decision
+
+- Keep Candidate A and B as frozen. The completed accounting audit validates accounting mechanics, not a model rule adoption.
+- Continue independent earnings data work only where publication dates and historical point-in-time values are verifiable. Commercial I/B/E/S, FactSet and Capital IQ data are unavailable publicly as continuous constituent-level exports; do not relabel CPATAX as analyst revisions.
