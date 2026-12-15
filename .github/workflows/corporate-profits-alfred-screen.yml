@@ -7,6 +7,7 @@ on:
     paths:
       - "research/corporate_profits_alfred_incremental_screen.py"
       - ".github/workflows/corporate-profits-alfred-screen.yml"
+      - "research/earnings/CPATAX_MONTH_END_VINTAGE_FEATURES_2007-2026.csv"
   workflow_dispatch:
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
           sha256sum research_input/prices.parquet > research_output/input_sha256.txt
       - name: Run ALFRED point-in-time corporate profits screen
         run: |
-          python research/corporate_profits_alfred_incremental_screen.py --parquet research_input/prices.parquet --out research_output/corporate_profits_alfred
+          python research/corporate_profits_alfred_incremental_screen.py --parquet research_input/prices.parquet --vintage-csv research/earnings/CPATAX_MONTH_END_VINTAGE_FEATURES_2007-2026.csv --out research_output/corporate_profits_alfred
       - name: Upload derived vintage panel and holdout metrics
         uses: actions/upload-artifact@v4
         with:
