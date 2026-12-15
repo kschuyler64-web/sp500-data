@@ -104,7 +104,9 @@ def load_inputs(parquet,dgs_csv,bil_csv,bil_dist_csv,start,end):
     # after the 4:00 p.m. ET equity-market close. The observation is first usable
     # at the close of the next XNYS session after that H.15 release.
     fed_special_closures=pd.to_datetime(["2018-12-05","2025-01-09"])
-    fed_business_day=pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar(),holidays=fed_special_closures)
+    standard_fed_holidays=USFederalHolidayCalendar().holidays(start="2006-12-15",end=end)
+    all_fed_holidays=standard_fed_holidays.union(pd.DatetimeIndex(fed_special_closures))
+    fed_business_day=pd.offsets.CustomBusinessDay(holidays=all_fed_holidays)
     dgs["release_date"]=(dgs.obs_date+fed_business_day).astype("datetime64[ns]")
     all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2006-12-15",end)).tz_localize(None)
     release_idx=all_xnys.searchsorted(pd.DatetimeIndex(dgs.release_date),side="right")
