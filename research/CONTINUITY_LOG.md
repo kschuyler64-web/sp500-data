@@ -653,3 +653,15 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Current BAA10Y last reported value is 1.60 percentage points for 2026-12-11, updated 2026-12-14 at 4:02 p.m. CT. It is a low absolute level, but no full 20-/63-session historical trend or percentile should be inferred from the five observations surfaced in the current page. No model conclusion can be made without the actual full-history run.
 - Source: FRED BAA10Y page https://fred.stlouisfed.org/series/BAA10Y/1000. The page explicitly defines the series as Moody's seasoned Baa corporate bond yield less 10-year Treasury constant maturity and includes Moody's licensing restrictions.
 - A secondary market-data dashboard reports BAA10Y 1.60 and ICE HY OAS 3.80 on Dec 11, with HY OAS up about 0.92 percentage points year-over-year. Treat this as a contextual cross-check only, not a replacement for the reproducible test or a canonical data source.
+
+
+## 2026-12-15 — VIX/VIX3M term-structure screen added
+
+- Added and merged PR #5, merge commit `4d73445bccc24d361ef6c83710e55e43cabbfff7`.
+- New code: `research/options_vol_term_structure_incremental_screen.py`; workflow: `.github/workflows/options-vol-term-structure-screen.yml`.
+- Tests whether CBOE VIX / 3-month VIX3M term structure adds predictive information beyond the same SPY price-only baseline. Inputs: VIX five-year percentile, 5-/20-session VIX change, VIX/VIX3M ratio, 5-session ratio change, and inversion flag.
+- Chronological design: train 2009 through 2018-09-30; 60-session purge; 2019+ holdout. Outcomes next-20-session minimum SPY adjusted close <= -5%, and next-60-session minimum <= -8%. Metrics: Brier vs constant-rate, AUC, fixed top-decile alert precision/recall, forward return and drawdown context.
+- VIXCLS and VXVCLS are CBOE daily close observations available through FRED. FRED/CBOE pages show the prior close updated around 8:38 a.m. CT next business day, so the screen maps each observation to the next XNYS session's open (unlike BAA10Y, which has a later 4:02 p.m. publication time and uses a two-session lag).
+- Current visible values for Dec 11, 2026: VIX 23.25, VIX3M 24.22, term ratio about 0.960; curve is not inverted. Latest five VIX closes Dec 7-11: 23.26, 21.83, 20.73, 26.23, 23.25. This is contextual only, not evidence of predictive improvement.
+- No successful workflow run is yet confirmed. Manually dispatch from https://github.com/kschuyler64-web/sp500-data/actions/workflows/options-vol-term-structure-screen.yml if automatic push event did not start.
+- Candidate A and B remain frozen. No portfolio simulation or allocation change.
