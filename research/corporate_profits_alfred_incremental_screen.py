@@ -19,6 +19,20 @@ PRICE=["spy_mom20","spy_vol20","spy_dist252_high","spy_sma50_gap"]
 PROFIT=["cpat_yoy_growth","cpat_yoy_accel_2q"]
 WORKBOOK_SHA256="06c6f878f8602d296aa726e1987c93313973be6011845cfae181140ee3640a78"
 
+def sha(path):
+    h=hashlib.sha256()
+    with open(path,"rb") as f:
+        for b in iter(lambda:f.read(8*1024*1024),b""): h.update(b)
+    return h.hexdigest()
+
+def load_spy(path):
+    con=duckdb.connect(); p=str(Path(path).resolve()).replace("'","''")
+    src=con.execute(f"SELECT source FROM read_parquet('{p}') WHERE upper(ticker)='SPY' GROUP BY source ORDER BY count(*) DESC,source LIMIT 1").fetchone()[0]
+    d=con.execute(f"SELECT CAST(date AS DATE) date,CAST(adj_close AS DOUBLE) adj_close FROM read_parquet('{p}') WHERE upper(ticker)='SPY' AND source={src!r} ORDER BY date").df()
+    con.close(); d.date=pd.to_datetime(d.date); d=d.set_index("date").sort_index().loc[START:END]
+    if d.index.duplicated().any() or d.adj_close.isna().any() or (d.adj_close<=0).any(): raise ValueError("Invalid SPY adjusted-close input")
+    return d,str(src)
+
 def vintage_features(path,spy_index):
     """Load and strictly validate month-end features derived from the supplied ALFRED vintage matrix."""
     expected=["vintage_date","source_vintage_date","latest_profit_observation",
