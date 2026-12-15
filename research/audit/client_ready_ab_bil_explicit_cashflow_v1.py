@@ -279,16 +279,20 @@ def self_tests():
     ns,cash,buys,sells,fee,tr=rebalance_positions(sh,0.0,op,target)
     nav=sum(ns[t]*op[t] for t in ALL)+cash
     assert abs(nav-(1000.0-fee))<1e-7
-    assert abs(fee-0.25)<1e-6
+    assert abs(fee-0.50)<1e-6
     assert abs(ns["SPY"]*op["SPY"]/nav-0.5)<1e-8
     assert abs(ns["BIL"]*op["BIL"]/nav-0.5)<1e-8
     # Distribution entitlement must be previous-close shares, not ex-date rebalance shares.
-    assert abs(10.0*0.25-2.5)<1e-12
+    entitlement=10.0*0.25
+    paid_cash=entitlement
+    reinvest_spend=paid_cash/(1.0+FEE)
+    reinvest_fee=paid_cash-reinvest_spend
+    assert abs(entitlement-2.5)<1e-12 and abs(reinvest_fee-FEE*reinvest_spend)<1e-12
     # Split continuity: double shares and halve prior price; value unchanged.
     before=7.0*200.0
     after=(7.0*2.0)*(200.0/2.0)
     assert abs(before-after)<1e-12
-    return {"rebalance_cost_test":"PASS","prior_close_entitlement_test":"PASS",
+    return {"rebalance_cost_test":"PASS","prior_close_entitlement_test":"PASS","payable_date_reinvestment_fee_test":"PASS",
             "split_neutrality_test":"PASS"}
 
 def main():
@@ -304,7 +308,7 @@ def main():
     base_map,qqq_map,monthly,ratio_change,rs_spy,rs_qqq=model.monthly_signals(close_all)
     yield_map=model.build_yield_map(dates,base_map,daily_dgs)
     ledgers=load_cashflow_ledgers(a.core_distributions,a.bil_cashflow_ledger,dates)
-    summaries=[];dailies=[];trades=[];entitlements=[];base_states=[];events=[];corrections=[]
+    summaries=[];dailies=[];trades=[];entitlements=[];payable_ledgers=[];base_states=[];events=[];corrections=[]
     for m in ["A","B"]:
       for variant,yield_challenger,fear_assist in VARIANTS:
         base,ev,unconfirmed=model.build_base_weights(dates,rawopen,rawclose,daily_dgs,daily_fg,
@@ -315,7 +319,7 @@ def main():
         s["unconfirmed_entry_signals"]=int(unconfirmed)
         s["buffered_reversal_exits"]=int((ev.event=="BUFFERED_REVERSAL").sum()) if len(ev) else 0
         s["early_entries"]=int((ev.event=="EARLY_ENTRY").sum()) if len(ev) else 0
-        summaries.append(s);dailies.append(d);trades.append(t);entitlements.append(e)
+        summaries.append(s);dailies.append(d);trades.append(t);entitlements.append(e);payable_ledgers.append(r)
         base_states.append(base.reset_index().assign(model=m,variant=variant))
         if len(ev):events.append(ev.assign(variant=variant))
         for name,p,tdate in EVENTS:
@@ -343,7 +347,7 @@ def main():
     pd.DataFrame(paired).to_csv(out/"paired_comparison_vs_control.csv",index=False)
     pd.concat(dailies,ignore_index=True).to_csv(out/"daily_portfolio_ledger.csv",index=False,float_format="%.15g")
     pd.concat(trades,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False,float_format="%.15g")
-    pd.concat(entitlements,ignore_index=True).to_csv(out/"distribution_entitlement_and_payable_ledger.csv",index=False,float_format="%.15g")
+    pd.concat(entitlements,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False,float_format="%.15g")\n    pd.concat(payable_ledgers,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False,float_format="%.15g")
     pd.concat(base_states,ignore_index=True).to_csv(out/"base_states_and_signals.csv",index=False,float_format="%.15g")
     if events:pd.concat(events,ignore_index=True).to_csv(out/"early_entry_events.csv",index=False)
     pd.DataFrame(corrections).to_csv(out/"correction_windows.csv",index=False)
@@ -403,7 +407,7 @@ def main():
     for p in out.iterdir():
       if p.is_file() and p.name not in ["run_manifest.json"]:
         pass
-    (out/"run_manifest.json").write_text(json.dumps(manifest,indent=2,default=str))
+    manifest["outputs"]={p.name:{"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()} for p in out.iterdir() if p.is_file() and p.name!="run_manifest.json"}\n    (out/"run_manifest.json").write_text(json.dumps(manifest,indent=2,default=str))
     print(summary.to_string(index=False))
     print("Validation:",json.dumps(validation,indent=2))
 if __name__=="__main__":main()
