@@ -144,11 +144,11 @@ def build(overlay):
     elif pending_exit:
         next_target=saved.copy()
         pending_action="RESTORE_SAVED_PRE_ENTRY_ALLOCATION"
-    return d,e,pending_action,next_target
+    final_state=('ENTRY_SIGNAL_PENDING_NEXT_OPEN' if pending_entry else ('REVERSAL_SIGNAL_PENDING_NEXT_OPEN' if pending_exit else state))\n    final_running_low=None if not np.isfinite(running_low) else float(running_low)\n    return d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit
 
 reports=[]
 for model,overlay in [("A",False),("B",True)]:
-    d,e,pending_action,next_target=build(overlay)
+    d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit=build(overlay)
     d.to_csv(O/f"candidate_{model}_daily_state.csv",index=False,float_format="%.12g")
     e.to_csv(O/f"candidate_{model}_events.csv",index=False,float_format="%.12g")
     reports.append((model,d,e,pending_action,next_target))
@@ -184,7 +184,7 @@ summary={
 summary["candidates"]={}
 for model,d,e,pending_action,next_target in reports:
  last=d.iloc[-1]
- state=str(last.state)
+ state=str(final_state)
  current={k:float(last[k+"_weight"]) for k in ["SPY","QQQ","IEF","XLP"]}
  summary["candidates"][model]={
   "state_at_latest_close":state,"base_risk_on":bool(last.base_risk_on),
