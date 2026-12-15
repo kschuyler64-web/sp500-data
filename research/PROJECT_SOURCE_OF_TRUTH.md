@@ -483,3 +483,8 @@ A predeclared macro challenger was tested: when the base model is risk-off, repl
 ### Half IEF-to-BIL substitution under rising 10-year yields — promising, pending audit (2026-12-15)
 
 The fixed half-substitution challenger uses 37.5% IEF /37.5% BIL /25% XLP in the defensive state when DGS10 is above its value 65 XNYS sessions earlier at month-end; otherwise it keeps 75% IEF /25% XLP. Risk-on and 4%/1% early-entry rules remain unchanged. This improved both candidates' 2021-2026 overlap CAGR, drawdown, and Sharpe, and improved Candidate B's full-sample maximum drawdown, but reduced full-sample CAGR by about 0.19pp and slightly lowered full-sample Sharpe. It is the strongest current challenger but is not adopted. Next action is targeted BIL OHLC/distribution and DGS10 release-time/vintage validation, followed by explicit-cashflow rerun. See research/DGS10_13W_TREND_HALF_IEF_BIL_DEFENSIVE_SUBSTITUTION_SCREEN_2026-12-15.md.
+
+
+### CNN Extreme Fear entry assist — promising, not adopted (2026-12-15)
+
+A challenger allows prior-session CNN Fear & Greed <=25 to substitute for the declining 20-session realized-volatility gate after the mandatory 4% rebound. The 1% buffered reversal and saved-allocation rules remain unchanged. It improved full-sample CAGR by about 0.235pp for A and 0.236pp for B and improved Sharpe, but Candidate B max drawdown worsened slightly and the selected 2022 correction became materially worse for both candidates. Keep as a promising return-enhancement challenger only. Next test is a 2x2 ablation with the half IEF-to-BIL rising-yield defensive substitution. See research/CNN_FEAR_GREED_EXTREME_FEAR_ENTRY_ASSIST_SCREEN_REPORT_2026-12-15.md.
