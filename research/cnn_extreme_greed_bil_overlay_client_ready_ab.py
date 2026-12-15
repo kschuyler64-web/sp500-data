@@ -277,7 +277,7 @@ def simulate(model,overlay,base,core_open,core_close,bil_open,bil_close,bil_dist
         daily.append({"date":day,"model":model,"overlay":overlay,"equity":wealth,
           "daily_return":dayret,"CNN_score":score,"BIL_active":bool(new_active),
           **{f"{k}_weight":eff[k] for k in ALL}})
-        eff=target;active=new_active
+        active=new_active
     idx=pd.DatetimeIndex(ret_dates);r=pd.Series(rets,index=idx);e=pd.Series(equity,index=idx)
     return metrics(r,e,turnover_total,changes,exits,reentries,bil_days,model,overlay),pd.DataFrame(daily),pd.DataFrame(events),r,e
 
