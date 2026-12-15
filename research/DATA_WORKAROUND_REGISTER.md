@@ -676,3 +676,10 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Dose response in A/B, CNN off/on is recorded in continuity log and results table. Candidate B + CNN with 25% IEF-sleeve substitution (18.75% total portfolio BIL in defensive state) produced $1,085,380 ending value, 12.9810% CAGR, -18.1705% MaxDD, Sharpe .9190; B control was $1,064,336, 12.8678%, -19.2416%, .9123. Candidate B + CNN with 50% sleeve substitution produced $1,069,085, 12.8935%, -17.0346%, .9154. 75% produced -16.6643% MaxDD but lower ending wealth/CAGR; 100% gave same MaxDD as 75% but worse return and Sharpe.
 - Replication: 0% and 50% fractions reproduce explicit-cashflow audit metrics within machine precision for ratios and <$0.05 on terminal NAV; residuals <7e-10.
 - Keep 25% and 50% as named challenger sizes for chronological holdout. Not selected/promoted. Full data/reconciliation CSVs accompany the audit.
+
+
+## 2026-12-15 — Execution status correction: credit and volatility artifacts now verified
+
+- The BAA10Y workflow did run successfully: run 49574534038; artifact 16897261168; results are recorded in research/credit_vol/BAA10Y_AND_VIX_TERM_STRUCTURE_HOLDOUT_RESULTS_2026-12-15.md.
+- The VIX/VIX3M workflow did run successfully: run 49574750132; artifact 16898200657; same report. Earlier notes saying execution was pending are superseded.
+- BAA10Y credit and VIX/VIX3M term-structure bundles both failed to add out-of-sample predictive value versus the respective price-only benchmark. Do not repeat the same model/feature bundle on the same holdout or promote to a portfolio overlay.
