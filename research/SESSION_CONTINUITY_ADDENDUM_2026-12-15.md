@@ -38,3 +38,12 @@ This addendum supplements the main continuity log and data workaround register. 
 
 - Keep Candidate A and B as frozen. The completed accounting audit validates accounting mechanics, not a model rule adoption.
 - Continue independent earnings data work only where publication dates and historical point-in-time values are verifiable. Commercial I/B/E/S, FactSet and Capital IQ data are unavailable publicly as continuous constituent-level exports; do not relabel CPATAX as analyst revisions.
+
+
+## Estimize point-in-time analyst-estimate data feasibility
+
+- Official Estimize data dictionary: https://www.estimize.com/data_dictionary. Its published documentation states that U.S. equity/ADR quarterly EPS/revenue estimates cover 3,000+ companies since January 2012, with every estimate/revision timestamped and daily consensus history; consensus snapshots are point-in-time, never restated. Stable instrument IDs should be used, not current tickers.
+- Full 2012+ institutional daily files/history packs require onboarding/licensing. Premium Plus API offers only one year of history; academic/testing history packs may be available, with academic licensing required if research is published. No public full historical download has been established. Do not scrape or use gated data without authorization.
+- Best identified source for real point-in-time estimate revisions. If sample/history pack obtained, test percentage of current point-in-time S&P500 constituents with downward EPS revisions, median 30/90-day next-fiscal-year consensus change, net revision breadth, and sector-neutral diffusion. Use dated membership/security IDs, minimum contributor and constituent coverage rules, and avoid including post-release estimates. Since history begins 2012, evaluate as a separate 2012+ research arm.
+- Feasibility report: research/earnings/ESTIMIZE_POINT_IN_TIME_DATA_FEASIBILITY_2026-12-15.md (commit a0f6da76ddd366b7ad4b61674d6a38f44726600a).
+- Source refs used: Estimize data dictionary and FAQ at https://www.estimize.com/data_dictionary and https://www.estimize.com/data_access_faq.
