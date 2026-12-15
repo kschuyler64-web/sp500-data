@@ -1,0 +1,46 @@
+name: Run client-ready Candidates A and B daily allocation report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/client-ready-daily-allocation-report.yml"
+      - "research/client_ready_daily_report/run_client_ready_daily_allocation_report.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB and report dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow
+      - name: Download and verify latest upstream price snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir input
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  input/prices.parquet" | sha256sum -c -
+      - name: Inspect source coverage
+        run: |
+          python research/client_ready_daily_report/inspect_etf_sources.py
+          cp output/etf_source_summary.csv output/etf_source_summary_preflight.csv
+      - name: Run frozen client-ready Candidates A and B
+        run: python research/client_ready_daily_report/run_client_ready_daily_allocation_report.py
+      - name: Create client-ready Markdown report
+        run: python research/client_ready_daily_report/render_client_ready_daily_report.py
+      - name: Upload report and calculation audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-ready-daily-allocation-report-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
