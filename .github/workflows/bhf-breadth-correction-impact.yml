@@ -1,0 +1,69 @@
+name: Measure BHF membership correction impact on true high-low breadth
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bhf-breadth-correction-impact.yml"
+      - "research/membership_provenance/build_bhf_2019_04_02_correction.py"
+      - "research/membership_provenance/compare_bhf_breadth_correction.py"
+      - "research/true_new_high_low/build_true_new_high_low_breadth_v1.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas pyarrow
+      - name: Download and verify pinned December 15, 2026 source release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'members.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'membership_intervals.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'recycled_tickers.csv' --dir input
+          echo "bcae0361a39346ad3515603d6c57b7e12a1f307459f706d08ab6a0da44327c11  input/members.parquet" | sha256sum -c -
+          echo "bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa  input/membership_intervals.parquet" | sha256sum -c -
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  input/prices.parquet" | sha256sum -c -
+          echo "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375  input/recycled_tickers.csv" | sha256sum -c -
+          sha256sum input/* > output/input_sha256.txt
+      - name: Build corrected membership version
+        run: python research/membership_provenance/build_bhf_2019_04_02_correction.py
+      - name: Build breadth on original membership intervals
+        run: |
+          python research/true_new_high_low/build_true_new_high_low_breadth_v1.py \
+            --prices input/prices.parquet \
+            --membership input/membership_intervals.parquet \
+            --recycled input/recycled_tickers.csv \
+            --output output/true_new_high_low_baseline.csv \
+            --source-report output/source_selection_baseline.csv \
+            --manifest output/manifest_baseline.json --min-coverage 0.95
+      - name: Build breadth on corrected membership intervals
+        run: |
+          python research/true_new_high_low/build_true_new_high_low_breadth_v1.py \
+            --prices input/prices.parquet \
+            --membership output/membership_intervals_corrected_v1.parquet \
+            --recycled input/recycled_tickers.csv \
+            --output output/true_new_high_low_corrected.csv \
+            --source-report output/source_selection_corrected.csv \
+            --manifest output/manifest_corrected.json --min-coverage 0.95
+      - name: Assert isolated breadth impact
+        run: python research/membership_provenance/compare_bhf_breadth_correction.py
+      - name: Upload paired data outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhf-corrected-true-high-low-breadth-impact-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
