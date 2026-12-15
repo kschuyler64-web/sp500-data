@@ -1,0 +1,60 @@
+{
+  "upstream_release": "Johnbrick123/sp500-data release tag data",
+  "price_file_sha256": "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba",
+  "source_selection": "Yahoo only, explicitly verified sole source for SPY, XLU, QQQ, IEF, XLP in frozen price file",
+  "ticker_source_summary": [
+    {
+      "ticker": "IEF",
+      "source": "yahoo",
+      "rows": 6134,
+      "first_date": "2002-07-30 00:00:00",
+      "last_date": "2026-12-14 00:00:00"
+    },
+    {
+      "ticker": "QQQ",
+      "source": "yahoo",
+      "rows": 6985,
+      "first_date": "1999-03-10 00:00:00",
+      "last_date": "2026-12-14 00:00:00"
+    },
+    {
+      "ticker": "SPY",
+      "source": "yahoo",
+      "rows": 8041,
+      "first_date": "1995-01-03 00:00:00",
+      "last_date": "2026-12-14 00:00:00"
+    },
+    {
+      "ticker": "XLP",
+      "source": "yahoo",
+      "rows": 7037,
+      "first_date": "1998-12-22 00:00:00",
+      "last_date": "2026-12-14 00:00:00"
+    },
+    {
+      "ticker": "XLU",
+      "source": "yahoo",
+      "rows": 7037,
+      "first_date": "1998-12-22 00:00:00",
+      "last_date": "2026-12-14 00:00:00"
+    }
+  ],
+  "data_through": "2026-12-14",
+  "rule_parameters": {
+    "monthly_spy_xlu_ratio_lookback_months": 10,
+    "qqq_overlay_rsi_period_months": 14,
+    "early_entry_rebound_pct": 4,
+    "reversal_buffer_pct": 1,
+    "volatility_lookback_sessions": 20,
+    "volatility_gate_lag_sessions": 3,
+    "trading_cost_bps_per_side": 5
+  },
+  "execution": "Completed-close signal; next eligible common XNYS session open",
+  "account_holdings": "Not supplied; report must show UNKNOWN",
+  "limitations": [
+    "No brokerage positions or fills available",
+    "This is a model-target report, not an order or personalized recommendation",
+    "Monthly Candidate A ratio initialization follows the audited implementation",
+    "No independent cashflow accounting or performance calculation is performed in this daily status run"
+  ]
+}
