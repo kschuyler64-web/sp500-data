@@ -420,3 +420,10 @@ Remaining work is final source-exception review and audit sign-off. Do not chang
 - Workflow ran 8 synthetic accounting primitive tests, 2 Rule A end-to-end integration tests, primary explicit-cashflow engine, independent second engine, and full signal/trade/distribution/NAV/event reconciliation. All passed.
 - Current audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`. Current run manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`.
 - Remaining gates: broaden synthetic edge-case coverage; prepare evidence package for external independent reviewer. This is not yet a third-party audit opinion.
+
+
+## 11.4. Membership provenance audit status (2026-12-15)
+
+Post-2019 membership history is under an independent S&P DJI primary-source reconciliation. The archived Wikipedia change table contains 155 rows (2019-01-18 through 2026-06-30). Two effective-date errors are confirmed and isolated in corrected membership version v2: Brighthouse Financial (BHF) should remain through 2019-04-02 and be removed effective 2019-04-03; Fluor (FLR) should remain through 2019-06-03 and be removed effective 2019-06-04. See `research/MEMBERSHIP_FULL_LEDGER_AUDIT_ADDENDUM_2026-12-15.md` and `research/MEMBERSHIP_OFFICIAL_DATE_FIXES_V2_2019_MANIFEST.json`.
+
+The corrected v2 membership files are separate from the original release and stored in `/Investment_Research/`. The corrected true-high/low breadth series is stored as `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`. The matched-input rebuild showed output differences only on the two corrected dates; this is a data-quality correction, not a strategy performance test. The other 153 archived event rows and post-June-2026 manual events remain to be reconciled. Do not treat post-2019 membership as fully certified, and do not alter any strategy model based on this data audit.
