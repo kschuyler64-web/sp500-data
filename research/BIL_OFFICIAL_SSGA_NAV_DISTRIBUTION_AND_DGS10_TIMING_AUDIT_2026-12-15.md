@@ -61,7 +61,7 @@ Daily correlation is only about 0.32 because BIL's daily returns are very small 
 
 The DGS10 series is sourced from the Federal Reserve's H.15 Selected Interest Rates release. H.15 is published at **4:15 p.m. Eastern**, after the regular U.S. equity close. <Cite ref="turn939293search0"/>
 
-The test maps an observation to the next calendar day and evaluates the monthly signal after the close, executing at the next eligible open. This is conservative for ordinary sessions and avoids using the same-day Treasury observation before publication. The latest value available for the 2026-12-14 signal was 4.88% (2026-12-11 observation), and the 65-XNYS-session change was -0.07 percentage points; the rising-yield BIL switch was therefore inactive.
+**Timing correction:** the initial screen's next-calendar-day shortcut was too early. The corrected rule maps each observation to the next Federal business day H.15 release, then makes it usable at the close of the next XNYS session after release. This avoids using a Treasury observation before its 4:15 p.m. publication. Under that corrected calendar, the latest raw observation was 4.88% on 2026-12-11, released 2026-12-14 at 4:15 p.m. and usable at the 2026-12-15 close. As of the 2026-12-14 close, the latest usable observation was 4.93% on 2026-12-10, and the 65-XNYS-session change was **+0.10 percentage points**. The corrected half-substitution screen is documented in `DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md`.
 
 ## Conclusion for the half IEF-to-BIL challenger
 
