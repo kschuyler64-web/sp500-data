@@ -632,3 +632,10 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Corrected implementation: research/dgs10_yield_trend_defensive_bil_half_substitution_corrected_release_screen.py and research/combined_cnn_extreme_fear_dgs10_half_bil_ablation.py. Use DGS10 `release_date` and `available_date` columns; do not infer availability from observation date +1 calendar day.
 - The final corrected 2x2 ablation run 49565263891 (artifact 16892198801) uses the corrected H.15 convention. Full report research/COMBINED_CNN_EXTREME_FEAR_DGS10_HALF_BIL_2X2_ABLATION_REPORT_2026-12-15.md. DGS10 timing impact report research/DGS10_H15_RELEASE_TIMING_CORRECTION_2026-12-15.md.
 - DGS10 FRED input SHA-256 in the corrected 2x2 run: a7fd97300ceab88575e387043854d621e6bdfad10d8a31e70de268d02a8dd8f5. Current history is not ALFRED vintage history; point-in-time release timing is corrected, but vintage revision risk remains.
+
+
+## 2026-12-15 — BIL 2008 payable-date correction for explicit cashflow
+
+- SSGA historical distributions workbook row for BIL ex-date 2008-03-03 / amount $0.086739 incorrectly repeats record date 2008-02-05 and payable date 2008-02-11 from the February distribution. This is chronologically impossible (payable before ex-date).
+- Three independent public dividend-history sources corroborate record date 2008-03-05 and payable date 2008-03-11: TradersUnion (https://tradersunion.com/etfs/dividends/bil/), FinanceCharts (https://www.financecharts.com/etfs/BIL/dividends/dividends), and DividendSpot (https://dividendspot.com/bil). Keep SSGA ex-date and amount unchanged; correct only record/payable dates and flag `date_override=true`.
+- Builder: research/audit/build_bil_cashflow_distribution_ledger.py. The original SSGA workbook remains preserved. This date correction is separate from the $0.022 2022-03-01 amount override. Explicit cashflow engine must preserve both flags separately.
