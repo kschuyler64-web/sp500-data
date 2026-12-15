@@ -463,3 +463,8 @@ The Chicago Fed NFCI Credit Subindex below-zero early-entry gate was tested as a
 ### Technical early-entry screen (2026-12-15)
 
 The weekly SPY MACD histogram > 0 early-entry gate was screened and rejected. It materially reduced ending wealth and CAGR, worsened maximum drawdown (particularly for Candidate B), and lowered Sharpe. Do not adopt or parameter-tune this rule. See research/WEEKLY_MACD_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. Next test a sentiment-based reentry confirmation using the CNN Fear & Greed overlap period from 2021-02-01, with a one-session lag and clearly stated historical data provenance.
+
+
+### CNN Fear & Greed early-entry screen (2026-12-15)
+
+The CNN Fear & Greed >25 (outside Extreme Fear) prior-session early-entry gate was screened on current client-ready Candidates A and B over the CNN-era overlap beginning 2021-02-01 and rejected. It reduced CAGR and worsened maximum drawdown for both candidates; do not adopt or tune. See research/CNN_FEAR_GREED_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. This is distinct from the user's previously proposed Extreme Greed 10% trim / Neutral re-entry overlay. The older four-candidate archive test trimmed 10% of total portfolio NAV pro-rata, not literally 10% of the currently held leading position; that exact interpretation remains a separate potential test on current A/B.
