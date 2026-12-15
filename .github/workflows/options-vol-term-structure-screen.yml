@@ -1,0 +1,56 @@
+name: VIX term structure incremental-value screen
+run-name: VIX term structure ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/options_vol_term_structure_incremental_screen.py"
+      - ".github/workflows/options-vol-term-structure-screen.yml"
+  pull_request:
+    paths:
+      - "research/options_vol_term_structure_incremental_screen.py"
+      - ".github/workflows/options-vol-term-structure-screen.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow scikit-learn
+      - name: Fetch pinned SPY and CBOE volatility series
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 4 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  research_input/prices.parquet" | sha256sum -c -
+          curl -fL --retry 4 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS' -o research_input/VIXCLS.csv
+          curl -fL --retry 4 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=VXVCLS' -o research_input/VXVCLS.csv
+          python - <<'PY'
+          import pandas as pd
+          for sid in ["VIXCLS","VXVCLS"]:
+              d=pd.read_csv(f"research_input/{sid}.csv")
+              dc="observation_date" if "observation_date" in d else d.columns[0]
+              x=pd.to_datetime(d[dc],errors="coerce").dropna()
+              assert len(x)>3500 and x.min()<=pd.Timestamp("2007-12-04") and x.max()>=pd.Timestamp("2026-12-08"), (sid,len(x),x.min(),x.max())
+              print(sid,len(x),x.min(),x.max())
+          PY
+          sha256sum research_input/* > research_output/input_sha256.txt
+      - name: Run chronological screen
+        run: |
+          python research/options_vol_term_structure_incremental_screen.py \
+            --parquet research_input/prices.parquet \
+            --vix research_input/VIXCLS.csv \
+            --vxv research_input/VXVCLS.csv \
+            --out research_output/vix_term_structure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vix-term-structure-screen-${{ github.run_id }}
+          path: research_output/
+          if-no-files-found: error
+          retention-days: 90
