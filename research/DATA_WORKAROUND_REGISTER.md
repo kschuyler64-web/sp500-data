@@ -575,3 +575,13 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Reused the previously reconciled SSGA BIL distribution ledger at data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv (SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a). No ledger changes were made.
 - Refreshed Yahoo BIL split-adjusted dividend-excluded OHLC through 2026-12-14 for the client-ready A/B overlay screen (SHA-256 b7dcf23d3a8faf54faf387dab1a0d536564c68b045a21e2b256082f032a7afd5). SSGA distributions are credited to prior-close BIL holders in the overnight gap. The test remains a preliminary mixed-source proxy; if an overlay had shown promise, BIL price/distribution alignment would require a deeper audit.
 - Literal CNN Extreme Greed 10% leading-position trim overlay on current A/B was rejected; see research/CNN_EXTREME_GREED_10PCT_LEADING_POSITION_OVERLAY_CLIENT_READY_AB_REPORT_2026-12-15.md.
+
+
+## 2026-12-15 — DGS10 daily yield trend and release timing
+
+- FRED series DGS10 (10-Year Treasury Constant Maturity Rate) download: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10
+- Screen CSV SHA-256: a7fd97300ceab88575e387043854d621e6bdfad10d8a31e70de268d02a8dd8f5. DGS10 observation is treated as available the next calendar day, then merged as-of onto XNYS sessions. This avoids using the same-day post-close Treasury rate before publication.
+- The 13-week trend uses the as-of daily series and a 65-XNYS-session lag. The signal is evaluated at completed month-end and applied only to risk-off defensive allocation. This is a current-history FRED series, not an ALFRED point-in-time vintage.
+- Latest observation used at 2026-12-14 close: 4.88% for 2026-12-11; 65-session change -0.07 percentage points. Current signal therefore does not select BIL.
+- BIL data and distribution lineage reused: Yahoo split-adjusted OHLC SHA-256 b7dcf23d3a8faf54faf387dab1a0d536564c68b045a21e2b256082f032a7afd5; SSGA reconciled distribution ledger SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a. The ledger is reconciled, but the BIL OHLC/ledger alignment was not re-audited in this run.
+- DGS10/BIL challenger results are regime-dependent and not adopted. See research/DGS10_13W_TREND_DEFENSIVE_BIL_SUBSTITUTION_SCREEN_2026-12-15.md.
