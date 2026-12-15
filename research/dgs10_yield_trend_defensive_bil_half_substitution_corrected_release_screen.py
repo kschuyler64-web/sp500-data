@@ -103,7 +103,7 @@ def load_inputs(parquet,dgs_csv,bil_csv,bil_dist_csv,start,end):
     # H.15 is published on the next Federal business day at 4:15 p.m. ET,
     # after the 4:00 p.m. ET equity-market close. The observation is first usable
     # at the close of the next XNYS session after that H.15 release.
-    fed_business_day=pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+    fed_special_closures=pd.to_datetime(["2018-12-05","2025-01-09"])\n    fed_business_day=pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar(),holidays=fed_special_closures)
     dgs["release_date"]=(dgs.obs_date+fed_business_day).astype("datetime64[ns]")
     all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2006-12-15",end)).tz_localize(None)
     release_idx=all_xnys.searchsorted(pd.DatetimeIndex(dgs.release_date),side="right")
@@ -309,7 +309,7 @@ def main():
     meta={"hypothesis":"At each completed month-end risk-off signal, if the latest available DGS10 is above its value 65 XNYS sessions earlier (approximately 13 weeks), use 37.5% IEF / 37.5% BIL / 25% XLP instead of 75% IEF / 25% XLP. If the 13-week yield change is zero or negative, retain 75% IEF / 25% XLP.",
       "models":"Current client-ready Candidate A/B including frozen 4%/1% early-entry state machine. A=SPY/XLU 10-month monthly relative strength. B adds QQQ 14-month monthly Wilder RSI leadership in risk-on.",
       "early_entry":"4% rebound from running low; 50% SPY plus 50% saved pre-entry target allocation; 20-session realized volatility lower than 3 sessions earlier; stop if raw SPY close falls below 99% of actual raw entry-session open; restore saved allocation next open; rearm only after fresh lower close.",
-      "signal_timing":"H.15 release is on the next Federal business day at 4:15 p.m. ET, after the 4:00 p.m. ET equity close. A DGS10 observation becomes usable at the close of the next XNYS session after its H.15 release; monthly signals use only values available by the month-end close.",
+      "signal_timing":"H.15 release is on the next Federal business day at 4:15 p.m. ET, after the 4:00 p.m. ET equity close; special Board closures on 2018-12-05 and 2025-01-09 are included. A DGS10 observation becomes usable at the close of the next XNYS session after its H.15 release; monthly signals use only values available by the month-end close.",
       "execution":"Completed monthly signals execute next XNYS open. Core ETFs use adjusted-open/adjusted-close total-return proxy. BIL uses Yahoo split-adjusted dividend-excluded OHLC plus SSGA reconciled distributions credited to prior-close BIL holders in the overnight gap.",
       "transaction_cost":"5 bps per traded side; cost applied to gross absolute weight changes at actual rebalance opens.",
       "inputs":{"price_sha256":hashlib.sha256(open(a.parquet,"rb").read()).hexdigest(),
