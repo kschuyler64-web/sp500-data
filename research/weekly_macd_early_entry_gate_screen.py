@@ -131,8 +131,6 @@ def simulate(close,opn,rawclose,rawopen,weekly_macd,base_map,qqq_map,model,macd_
     spy_ret=rawclose.SPY.pct_change()
     vol20=spy_ret.rolling(20).std(ddof=1)*np.sqrt(252)
     vol_gate=(vol20<vol20.shift(3)).fillna(False)
-    raw_spy_open=opn.SPY # adjusted open proxy for returns; raw fill reconstructed below from source is not needed for adjusted stop ratio
-    # The 1% reversal uses the actual entry-session open on the same adjusted-price basis.
     holdings={t:0.0 for t in TICKERS}
     initial=100000.0; first=dates[0]
     first_value=initial/(1+0.0005)
@@ -189,9 +187,8 @@ def simulate(close,opn,rawclose,rawopen,weekly_macd,base_map,qqq_map,model,macd_
         dayret=close_nav/prev_nav-1.0
         nav.append(close_nav); rets.append(dayret)
         row={"date":day,"model":model,"macd_gate":macd_gate,"state":state,
-             "base_risk_on":base_risk_on,"nfci":float(daily_nfci.loc[day,"nfci"]),
-             "nfci_obs_date":daily_nfci.loc[day,"obs_date"],
-             "nfci_available_date":daily_nfci.loc[day,"available_date"],
+             "base_risk_on":base_risk_on,"weekly_macd_hist":float(weekly_macd.loc[day,"macd_hist"]),
+             "weekly_macd_obs_date":weekly_macd.loc[day,"obs_date"],
              "vol20":float(vol20.loc[day]) if pd.notna(vol20.loc[day]) else np.nan,
              "vol20_declining_3d":bool(vol_gate.loc[day]),
              "entry_fill":entry_fill if entry_fill is not None else np.nan,
@@ -213,7 +210,7 @@ def simulate(close,opn,rawclose,rawopen,weekly_macd,base_map,qqq_map,model,macd_
                 running_low=min(running_low,close_spy)
                 rebound=close_spy>=running_low*1.04
                 if rebound and bool(vol_gate.loc[day]):
-                    if (not macro_gate) or float(daily_nfci.loc[day,"nfci"])<0:
+                    if (not macd_gate) or float(weekly_macd.loc[day,"macd_hist"])>0:
                         pending_entry=True; state="EARLY_ENTRY_PENDING"
                     else:
                         blocked+=1
@@ -283,9 +280,7 @@ def main():
       "No threshold sweep or rule optimization was performed.",
       "This test does not change either frozen candidate."],
       "inputs":{"price_sha256":hashlib.sha256(Path(a.prices).read_bytes()).hexdigest(),
-      "nfci_sha256":hashlib.sha256(Path(a.nfci).read_bytes()).hexdigest(),
-      "data_through":str(close.index[-1].date()),"nfci_last_obs":str(nf.obs_date.max().date()),
-      "nfci_last_available":str(nf.available_date.max().date()),"nfci_latest":float(nf.sort_values("available_date").nfci.iloc[-1])}}
+      "data_through":str(close.index[-1].date()),"weekly_macd_latest":float(weekly_macd.macd_hist.iloc[-1]),"weekly_macd_latest_obs":str(weekly_macd.obs_date.iloc[-1].date())}}
     (out/"methodology.json").write_text(json.dumps(meta,indent=2))
     print(summary.to_string(index=False))
     print(json.dumps(meta["inputs"],indent=2))
