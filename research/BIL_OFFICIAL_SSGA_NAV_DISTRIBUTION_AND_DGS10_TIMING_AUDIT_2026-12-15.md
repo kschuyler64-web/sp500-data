@@ -85,3 +85,10 @@ This removes a major concern about the BIL input series. It does **not** validat
 - SSGA distribution workbook: `7012b78bb2fea80ba3c341f571c26e22a90f60923a94cabfcf6ed2c900efdc3a`
 - Yahoo BIL OHLC: `7a3d4e67f50017d15d1b390f406a556f59736b14573eb606429fd4e3df859c39`
 - Repository distribution ledger: `a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a`
+
+
+## Superseding DGS10 timing correction — 2026-12-15
+
+The prior section above describing the next-calendar-day mapping as conservative is superseded. H.15 is published at 4:15 p.m. ET on the next Federal business day after the DGS10 observation, after the 4:00 p.m. ET equity close. The observation is first usable by a close-based XNYS signal at the close of the next XNYS session after that release. Special Federal Reserve Board closures on 2018-12-05 and 2025-01-09 are included. A Friday DGS10 observation is therefore not available at Monday's close; it is published Monday at 4:15 p.m. ET and first usable Tuesday at the close.
+
+The latest as-of value at the 2026-12-14 close is therefore the 2026-12-10 observation (4.93%), not the 2026-12-11 observation (4.88%), and the 13-week change is +0.10 pp, not -0.07 pp. The corrected half-BIL screen is documented in research/DGS10_H15_RELEASE_TIMING_CORRECTION_2026-12-15.md. The corrected 2x2 ablation uses the same convention (run 49565263891). Do not use the earlier one-calendar-day mapping or its first combined run 49564789551.
