@@ -715,3 +715,12 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - A has no full-history MaxDD improvement at any fraction because the trough remains in 2011 (before CNN sample). Higher BIL fraction reduces A CAGR/Sharpe but improves CNN-overlap drawdown and CAGR, without affecting the earlier full-history maxDD.
 - Fraction 25% is an interesting balanced challenger to carry forward for B, not an optimum and not a new baseline. Fraction 50% remains a stronger drawdown-reduction alternative. No fraction is promoted. Next validation: define 25% and 50% ahead of test, evaluate chronological holdout and all major drawdown windows. Distinguish CNN off/on effects and keep underlying state machine frozen.
 - Full local results: /mnt/data/fractional_bil_dose_response_results.csv; exact reconciliation: /mnt/data/fractional_bil_reconciliation.csv; script at /mnt/data/fractional_bil_test.py currently uses fixed /mnt/data/cf_audit path and requires refactoring before repository use.
+
+
+## 2026-12-15 — Previously pending credit and VIX screens executed and dispositioned
+
+- Corrected the earlier status note: both screens ran successfully on push and artifacts were inspected.
+- BAA10Y run 49574534038, artifact 16897261168, digest sha256:69a307ff6673c321ac8500d482572f6f3a886ced546a3a93f1f8d461eca6487a. Holdout Jan 2 2019–Sep 18 2026, n=1939. Price-only AUC .6576/.6204 for 5%/20s and 8%/60s events; credit-only .5806/.4988; price+credit .6212/.5263. Combined model has worse Brier than price-only and worse AUC for both labels. BAA10Y is not ICE HY OAS. No overlay promoted.
+- VIX/VIX3M run 49574750132, artifact 16898200657, digest sha256:563e1c4142695e88b2884a34216931ecec3d71c4c1ac5a39256e001ab441ba45. Same 1939-observation holdout. Price-only AUC .6470/.6249; vol-only .6025/.5111; price+vol .6446/.5561. Combined Brier shifts are tiny and AUC deteriorates; no overlay promoted.
+- Full report: research/credit_vol/BAA10Y_AND_VIX_TERM_STRUCTURE_HOLDOUT_RESULTS_2026-12-15.md, commit 026f38e9ed2114eff628473a6667a71d12ebda49.
+- Decision: close these exact feature bundles/definitions to avoid tuning on the same holdout. Neither is added to Candidates A/B. The point-in-time earnings/profits research remains the next distinct research arm.
