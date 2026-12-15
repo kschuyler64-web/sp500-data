@@ -505,3 +505,19 @@ Final archive: `/Investment_Research/Independent_Audit_2026-12-08/Phase_2B_Final
 - Workflow ran 8 synthetic accounting primitive tests, 2 Rule A end-to-end integration tests, primary explicit-cashflow engine, independent second engine, and full signal/trade/distribution/NAV/event reconciliation. All passed.
 - Current audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`. Current run manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`.
 - Remaining gates: broaden synthetic edge-case coverage; prepare evidence package for external independent reviewer. This is not yet a third-party audit opinion.
+
+
+## 7.2. Sparse membership event-snapshot correction and official effective-date overrides (2026-12-15)
+
+The membership bridge's `members.parquet` is a sparse **event-snapshot** table, not a daily membership table. The `build_intervals()` routine defines each interval as [start,end), with end equal to the next snapshot date. Do not rebuild these intervals by assuming every trading day is present in `members.parquet`.
+
+Two S&P DJI announcements exposed a recurring source-table problem: the archived change log can record the addition date and deletion date as one row date even when the official effective dates differ by one session.
+
+- BHF: add/continue on 2019-04-02; remove before 2019-04-03 open. Source: S&P DJI March 26, 2019 Dow/Brighthouse release.
+- FLR: CTVA added 2019-06-03; FLR removed before 2019-06-04 open. Source: S&P DJI May 28, 2019 Corteva/Fluor release.
+
+Reproducible fix: `research/membership_provenance/build_membership_official_date_fixes_v2.py`, workflow `49552421390`. The script adds the missing ticker to the original event snapshot and inserts the next event snapshot with that ticker removed, then rebuilds intervals using the exact sparse-snapshot semantics. It asserts that only the two intended ticker intervals change. Do not overwrite the original source release.
+
+For downstream true-high/low breadth, paired rebuild workflow `49552608593` uses identical pinned price and recycled-ticker inputs on baseline and corrected membership intervals. Differences are confined to 2019-04-02 and 2019-06-03. Corrected series: `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`.
+
+The full 155-row event ledger is not yet fully audited; keep all remaining post-2019 events provisional until independently matched to S&P DJI primary sources.
