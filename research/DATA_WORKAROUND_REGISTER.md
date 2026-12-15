@@ -528,3 +528,14 @@ The full 155-row event ledger is not yet fully audited; keep all remaining post-
 SW membership begins 2024-07-08 and WRK membership ends 2024-07-08, but the selected SW Yahoo history starts 2008-06-17 even though SEC/company filings say SW ordinary shares first traded on the NYSE July 8, 2024 and there was no earlier U.S. public market. SW Yahoo and WRK Tiingo histories are not interchangeable (182 common dates; adjusted-close correlation 0.763; 91.8% differ by >5%; daily return correlation 0.262). Bloomberg reported S&P's statement that WestRock was the index survivor, but the underlying S&P primary communication has not been located.
 
 At SW's first S&P membership date, 251 prior Yahoo observations span 692 calendar days and 473 SPY sessions. The high/low builder's 251-row window counts available rows, not common-market sessions. For a valid 52-week high/low feature, build a common trading-session calendar and require 251 prior actual sessions with valid prices, or use a validated corporate-action chain (one SW share plus $5 cash per WRK share). Do not directly rename WRK to SW, and do not use prelisting SW history as established NYSE SW history. The true-high/low output and prior validation remain provisional until this is resolved.
+
+
+## 7.4. Source selection must be recency- and calendar-aware (2026-12-15)
+
+The true-high/low builder's max-row-count source choice can select a stale source. HWM is the confirmed example: selected `kaggle-splice` has 5,206 rows but ends 2016-10-31; Yahoo has 2,543 rows from 2016-11-01 through 2026-12-14. HWM is currently an S&P 500 member. A 251-row rolling window on the stale source can incorrectly satisfy the history count while the current ticker has no recent prices.
+
+A corrected source-coverage audit replicated the builder's exact `high>0 AND low>0` filter and source-selection tie-break. It found one false-eligible current constituent (HWM) on 2026-12-14. An earlier audit omitted the OHLC filter and falsely selected CRSP splice rows for AEE/FE/MCO; that preliminary result is superseded.
+
+SW has a separate source-lineage issue: Yahoo SW begins 2008 but NYSE SW began trading July 8, 2024; the 251 observations before its first S&P membership span 473 SPY sessions. A common market-session calendar is required; `ROWS BETWEEN 251 PRECEDING` is not a 251-session lookback for sparse series.
+
+See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.md`. Do not rely on the current true-high/low output or its incremental diagnostic until source selection considers recency, valid-session coverage, and price-lineage continuity, and lookback eligibility is calculated on a common trading calendar.
