@@ -90,7 +90,7 @@ The BHF-only correction changed breadth output on April 2, 2019 only:
 - Percent new highs: 8.7824% -> 8.7649%.
 - Percent new lows: 0.5988% -> 0.5976%.
 
-This is a data-quality impact diagnostic, not a portfolio test. It does not change any model conclusion. A paired rebuild using the cumulative BHF+FLR v2 correction is now running and will replace the BHF-only comparison as the cumulative corrected series.
+This is a data-quality impact diagnostic, not a portfolio test. It does not change any model conclusion. A paired rebuild using cumulative BHF+FLR v2 correction completed successfully. Workflow: https://github.com/kschuyler64-web/sp500-data/actions/runs/49552608593; artifact ID 16883549423. It used identical December 15 price and recycled-ticker inputs for the baseline and corrected membership runs. Differences were confined to April 2 and June 3, 2019. On June 3, the corrected new-low count is 17 rather than 16, and net new highs are -2 rather than -1. The corrected series is stored at `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`; the paired impact CSV/JSON and manifest are also archived.
 
 ## Strategy/model status
 
