@@ -273,7 +273,7 @@ def main():
       "QQQ_leads_SPY":rs_qqq.gt(rs_spy).fillna(False).values}).to_csv(out/"monthly_signal_inputs.csv",index=False)
     meta={"hypothesis":"NFCI below zero permits the existing 4% rebound/1% buffered reversal early-entry sleeve; NFCI >=0 vetoes only new early-entry signals.",
       "models":"Client-ready Candidate A and B; A is SPY/XLU 10-month relative strength; B adds QQQ 14-month monthly Wilder RSI leadership during risk-on.",
-      "early_entry":"4% rebound from running low; 50% SPY plus 50% saved pre-entry allocation; exit if SPY adjusted close falls below 99% of adjusted entry-session open; restore saved allocation next session; rearm only after a fresh lower close.",
+      "early_entry":"4% rebound from running low; 50% SPY plus 50% saved pre-entry allocation; exit if raw SPY close falls below 99% of the actual raw entry-session open; restore saved allocation next session; rearm only after a fresh lower close.",
       "volatility_gate":"20-session annualized realized volatility lower than its value three sessions earlier.",
       "nfci_release_lag":"Chicago Fed NFCI is released Wednesday at 8:30 ET for the prior Friday; implementation uses observation date + 6 calendar days (Thursday) as conservative availability date.",
       "execution":"Close-based signal, next XNYS session open; adjusted-open proxy; adjusted-close valuation includes distributions.",
