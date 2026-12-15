@@ -17,98 +17,44 @@ START="2007-01-01"; END="2026-12-14"
 TRAIN_END="2018-09-30"; TEST_START="2019-01-01"
 PRICE=["spy_mom20","spy_vol20","spy_dist252_high","spy_sma50_gap"]
 PROFIT=["cpat_yoy_growth","cpat_yoy_accel_2q"]
-URL="https://fred.stlouisfed.org/graph/fredgraph.csv"  # Public keyless vintage-aware graph CSV; same vintage_date semantics, different host
+WORKBOOK_SHA256="06c6f878f8602d296aa726e1987c93313973be6011845cfae181140ee3640a78"
 
-def sha(path):
-    h=hashlib.sha256()
-    with open(path,"rb") as f:
-        for b in iter(lambda:f.read(8*1024*1024),b""): h.update(b)
-    return h.hexdigest()
-
-def load_spy(path):
-    con=duckdb.connect(); p=str(Path(path).resolve()).replace("'","''")
-    src=con.execute(f"SELECT source FROM read_parquet('{p}') WHERE upper(ticker)='SPY' GROUP BY source ORDER BY count(*) DESC,source LIMIT 1").fetchone()[0]
-    d=con.execute(f"SELECT CAST(date AS DATE) date,CAST(adj_close AS DOUBLE) adj_close FROM read_parquet('{p}') WHERE upper(ticker)='SPY' AND source={src!r} ORDER BY date").df()
-    con.close(); d.date=pd.to_datetime(d.date); d=d.set_index("date").sort_index().loc[START:END]
-    if d.index.duplicated().any() or d.adj_close.isna().any() or (d.adj_close<=0).any(): raise ValueError("Invalid SPY adjusted-close input")
-    return d,str(src)
-
-def vintage_features(spy_index,workers):
-    """Retrieve point-in-time snapshots in small, retried, strictly validated batches.
-
-    The public ALFRED graph endpoint can be slow or intermittently unresponsive.
-    Small batches reduce response size; retries handle transient transport failures.
-    Every returned vintage column is validated exactly before any values are used.
-    """
-    idx=pd.DatetimeIndex(spy_index)
-    groups=pd.Series(idx,index=idx).groupby(idx.to_period("M"))
-    vintages=pd.DatetimeIndex([g.iloc[-1] for _,g in groups])
-    if len(vintages)==0 or vintages.max().date()>pd.Timestamp.today().date():
-        raise ValueError("Invalid or future ALFRED vintage dates")
-    all_frames=[]
-    batch_size=3
-    session=requests.Session()
-    headers={"User-Agent":"SP500-Capital-Allocation-Research/1.0"}
-    for offset in range(0,len(vintages),batch_size):
-        chunk=vintages[offset:offset+batch_size]
-        dates=[v.strftime("%Y-%m-%d") for v in chunk]
-        params={"id":",".join(["CPATAX"]*len(dates)),
-                "vintage_date":",".join(dates)}
-        response=None
-        for attempt in range(4):
-            try:
-                response=session.get(URL,params=params,timeout=(15,75),headers=headers)
-                response.raise_for_status()
-                break
-            except (requests.Timeout,requests.ConnectionError) as exc:
-                if attempt==3:
-                    raise RuntimeError(
-                        f"ALFRED transport failed after 4 attempts for "
-                        f"{dates[0]}..{dates[-1]}: {exc}") from exc
-                wait=5*(2**attempt)
-                print(f"ALFRED transient network error for {dates[0]}..{dates[-1]}; "
-                      f"retry {attempt+1}/3 in {wait}s: {exc}",flush=True)
-                time.sleep(wait)
-        if response is None:
-            raise RuntimeError(f"No ALFRED response for batch {dates[0]}..{dates[-1]}")
-        frame=pd.read_csv(io.StringIO(response.text),na_values=["."])
-        expected=["observation_date"]+[f"CPATAX_{d.replace('-','')}" for d in dates]
-        if frame.columns.tolist()!=expected:
-            raise ValueError(
-                f"ALFRED batch header mismatch for {dates[0]}..{dates[-1]}; "
-                f"expected {expected}, received {frame.columns.tolist()}. "
-                "Refusing possible silent vintage truncation or date mislabeling.")
-        frame["observation_date"]=pd.to_datetime(frame["observation_date"],errors="raise")
-        for date,col in zip(chunk,expected[1:]):
-            one=frame[["observation_date",col]].dropna(subset=[col]).copy()
-            one.columns=["observation_date","value"]
-            one["vintage_date"]=date
-            if len(one)<20:
-                raise ValueError(f"Too few CPATAX observations for vintage {date}: {len(one)}")
-            all_frames.append(one)
-        if offset+batch_size<len(vintages):
-            time.sleep(1.5)
-    session.close()
-    raw=pd.concat(all_frames,ignore_index=True).sort_values(
-        ["vintage_date","observation_date"])
-    rows=[]
-    for date,g in raw.groupby("vintage_date",sort=True):
-        s=g.set_index("observation_date").value.sort_index()
-        yoy=s/s.shift(4)-1
-        if yoy.notna().sum()<3:
-            raise ValueError("Not enough history to calculate CPATAX growth")
-        rows.append({"vintage_date":pd.Timestamp(date),
-          "latest_profit_observation":s.index[-1],
-          "latest_profit_level_saar_billions":float(s.iloc[-1]),
-          "cpat_yoy_growth":float(yoy.iloc[-1]),
-          "cpat_yoy_accel_2q":float(yoy.iloc[-1]-yoy.iloc[-3]),
-          "vintage_observations":len(s)})
-    panel=pd.DataFrame(rows).sort_values("vintage_date")
-    if panel.vintage_date.duplicated().any() or panel[PROFIT].isna().any().any():
-        raise ValueError("Invalid vintage feature panel")
-    if len(panel)!=len(vintages):
-        raise ValueError(f"Vintage count mismatch: requested {len(vintages)}, got {len(panel)}")
-    return raw,panel
+def vintage_features(path,spy_index):
+    """Load and strictly validate month-end features derived from the supplied ALFRED vintage matrix."""
+    expected=["vintage_date","source_vintage_date","latest_profit_observation",
+              "cpat_yoy_growth","cpat_yoy_accel_2q"]
+    frame=pd.read_csv(path)
+    if frame.columns.tolist()!=expected:
+        raise ValueError(f"Vintage feature CSV header mismatch: {frame.columns.tolist()}")
+    for col in ["vintage_date","source_vintage_date","latest_profit_observation"]:
+        frame[col]=pd.to_datetime(frame[col],errors="raise")
+    for col in PROFIT:
+        frame[col]=pd.to_numeric(frame[col],errors="raise")
+    if frame.empty or frame.vintage_date.isna().any() or frame.vintage_date.duplicated().any():
+        raise ValueError("Missing or duplicate month-end vintage dates")
+    frame=frame.sort_values("vintage_date").reset_index(drop=True)
+    if not frame.vintage_date.is_monotonic_increasing:
+        raise ValueError("Vintage feature dates are not ordered")
+    if frame.vintage_date.dt.to_period("M").duplicated().any():
+        raise ValueError("More than one feature row for a calendar month")
+    if (frame.source_vintage_date>frame.vintage_date).any():
+        raise ValueError("A source vintage occurs after its month-end signal date")
+    if (frame.latest_profit_observation>frame.source_vintage_date).any():
+        raise ValueError("A profit observation occurs after its source vintage")
+    if frame[PROFIT].isna().any().any() or not np.isfinite(frame[PROFIT].to_numpy()).all():
+        raise ValueError("Missing or non-finite CPATAX features")
+    available=set(pd.DatetimeIndex(spy_index))
+    missing_sessions=[d for d in frame.vintage_date if d not in available]
+    if missing_sessions:
+        raise ValueError(f"Feature dates are not XNYS sessions in pinned SPY data: {missing_sessions[:5]}")
+    if frame.vintage_date.min()<pd.Timestamp(START) or frame.vintage_date.max()>pd.Timestamp(END):
+        raise ValueError("Vintage feature panel falls outside the declared screen period")
+    if len(frame)<100:
+        raise ValueError(f"Insufficient month-end vintage rows: {len(frame)}")
+    print(f"Validated {len(frame)} XNYS month-end CPATAX rows; "
+          f"source vintages {frame.source_vintage_date.nunique()} distinct; "
+          f"source workbook SHA-256 {WORKBOOK_SHA256}",flush=True)
+    return frame.copy(),frame.copy()
 
 def panel_daily(spy,vintages):
     d=spy.copy(); p=d.adj_close
@@ -157,14 +103,15 @@ def evaluate(train,test,features,target,name):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--parquet",required=True); ap.add_argument("--out",required=True)
-    ap.add_argument("--workers",type=int,default=5); args=ap.parse_args()
+    ap.add_argument("--vintage-csv",required=True); args=ap.parse_args()
     out=Path(args.out); out.mkdir(parents=True,exist_ok=True)
     spy,source=load_spy(args.parquet)
-    raw,vintages=vintage_features(spy.index,args.workers)
+    raw,vintages=vintage_features(args.vintage_csv,spy.index)
     d=targets(panel_daily(spy,vintages))
     need=PRICE+PROFIT+["event_dd5_20","event_dd8_60","fwd_min_dd20","fwd_min_dd60","fwd_ret20","fwd_ret60"]
     d=d.replace([np.inf,-np.inf],np.nan).dropna(subset=need)
-    train=d.loc[(d.index>=pd.Timestamp("2007-01-01"))&(d.index<pd.Timestamp(TRAIN_END))]
+    future60_end=pd.Series(d.index,index=d.index).shift(-60)
+    train=d.loc[(d.index>=pd.Timestamp("2007-01-01"))&(d.index<pd.Timestamp(TRAIN_END))&(future60_end<=pd.Timestamp(TRAIN_END))]
     test=d.loc[d.index>=pd.Timestamp(TEST_START)]
     if len(train)<1000 or len(test)<1000: raise ValueError(f"Insufficient train/test sizes: {len(train)}/{len(test)}")
     metrics=[]; predictions=[]
@@ -173,23 +120,24 @@ def main():
             s,p=evaluate(train,test,features,target,name); metrics.append(s); predictions.append(p)
     pd.DataFrame(metrics).to_csv(out/"holdout_metrics.csv",index=False)
     pd.concat(predictions,ignore_index=True).to_csv(out/"holdout_predictions.csv",index=False)
-    raw.to_csv(out/"cpat_tax_alfred_vintage_observations.csv",index=False)
+    raw.to_csv(out/"cpat_tax_month_end_vintage_features_input.csv",index=False)
     vintages.to_csv(out/"cpat_tax_month_end_vintage_features.csv",index=False)
-    d[["adj_close"]+PRICE+PROFIT+["vintage_date","latest_profit_observation",
+    d[["adj_close"]+PRICE+PROFIT+["vintage_date","source_vintage_date","latest_profit_observation",
        "event_dd5_20","event_dd8_60","fwd_min_dd20","fwd_min_dd60"]].to_csv(out/"daily_aligned_features_and_labels.csv")
     last=vintages.iloc[-1]
     manifest={"screen":"ALFRED point-in-time BEA corporate profits proxy incremental-value screen",
       "price_source":source,"train_start":str(train.index.min().date()),"train_end":str(train.index.max().date()),
       "test_start":str(test.index.min().date()),"test_end":str(test.index.max().date()),
-      "train_observations":len(train),"test_observations":len(test),"month_end_vintages":len(vintages),
+      "train_observations":len(train),"test_observations":len(test),"training_cutoff":"2018-09-30","training_label_purge_sessions":60,"month_end_vintages":len(vintages),
       "profit_series":{"id":"CPATAX","title":"Corporate Profits After Tax with IVA and CCAdj",
       "source":"BEA via FRED/ALFRED","unit":"quarterly seasonally adjusted annual rate, billions USD",
       "url":"https://fred.stlouisfed.org/series/CPATAX",
-      "vintage_method":"Public ALFRED as-of graph CSV, one snapshot per completed XNYS month-end; values joined from vintage date forward only."},
+      "vintage_method":"User-supplied ALFRED Observations-by-Vintage-Date matrix; one source vintage selected as of each completed XNYS month-end; only latest available vintage at or before that session is used; joined forward only."},
       "features":{"price":PRICE,"profit":PROFIT,"cpat_yoy_growth":"latest available quarterly value divided by value four quarters earlier minus one",
       "cpat_yoy_accel_2q":"current y/y growth less y/y growth two quarters earlier"},
-      "method":"Train through 2018-09-30; 2019-01-01 onward holdout; StandardScaler+L2 logistic C=1; fixed top-decile alert budget. Predictive screen only.",
+      "method":"Training cutoff 2018-09-30 with a 60-session label-horizon purge; 2019-01-01 onward holdout; StandardScaler+L2 logistic C=1; fixed top-decile alert budget. Predictive screen only.",
       "latest_vintage":{"date":str(pd.Timestamp(last.vintage_date).date()),
+      "source_vintage_date":str(pd.Timestamp(last.source_vintage_date).date()),
       "latest_profit_observation":str(pd.Timestamp(last.latest_profit_observation).date()),
       "cpat_yoy_growth":float(last.cpat_yoy_growth),"cpat_yoy_accel_2q":float(last.cpat_yoy_accel_2q)},
       "limitations":["CPATAX is aggregate corporate profits, not S&P 500 analyst EPS revisions or constituent revision breadth.",
