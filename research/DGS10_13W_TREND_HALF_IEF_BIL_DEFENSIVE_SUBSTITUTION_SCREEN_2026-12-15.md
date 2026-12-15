@@ -1,5 +1,8 @@
 # DGS10 13-Week Yield Trend — Half IEF-to-BIL Defensive Substitution — 2026-12-15
 
+> **Superseded for DGS10 timing.** This initial screen used a one-calendar-day availability shortcut that was too early for H.15's 4:15 p.m. ET release. Use the authoritative H.15 release-aware rerun in [DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md](DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md), run 49564885833. The corrected run preserves the 2021-2026 improvement but modestly changes full-sample results and the latest as-of yield signal. This original artifact remains only as an audit trail.
+
+
 **Status: PROMISING RISK-REDUCTION CHALLENGER; not adopted pending validation.** Candidate A and Candidate B remain unchanged.
 
 ## Rule tested
