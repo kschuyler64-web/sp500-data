@@ -82,7 +82,9 @@ def load_inputs(prices_path,nfci_path,start,end):
         nf[["available_date","obs_date","nfci"]].sort_values("available_date"),
         left_on="date",right_on="available_date",direction="backward")
     if daily_nf.nfci.isna().any(): raise ValueError("NFCI history does not cover the portfolio period")
-    return raw,close,opn,daily_nf,nf
+    daily_nf=daily_nf.set_index("date")
+    close_all=wide["adj_close"][TICKERS].dropna(how="all").astype(float)
+    return raw,close,opn,daily_nf,nf,close_all
 
 def monthly_signals(close,start,end):
     # Exclude the partial current month; use only completed month-end observations.
@@ -251,10 +253,10 @@ def main():
     ap.add_argument("--start",default="2007-01-03");ap.add_argument("--end",default="2026-12-14")
     ap.add_argument("--out",default="nfci_gate_output")
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
-    raw,close,opn,daily_nf,nf=load_inputs(a.prices,a.nfci,a.start,a.end)
+    raw,close,opn,daily_nf,nf,close_all=load_inputs(a.prices,a.nfci,a.start,a.end)
     rawclose=raw.pivot(index="date",columns="ticker",values="close").reindex(close.index)[TICKERS].astype(float)
     rawopen=raw.pivot(index="date",columns="ticker",values="open").reindex(close.index)[TICKERS].astype(float)
-    base,qqq,monthly,ratio_change,rs_spy,rs_qqq=monthly_signals(close,a.start,a.end)
+    base,qqq,monthly,ratio_change,rs_spy,rs_qqq=monthly_signals(close_all,a.start,a.end)
     results=[];dailies=[];trades=[];events=[]
     for model in ["A","B"]:
         for gate in [False,True]:
