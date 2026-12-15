@@ -448,3 +448,14 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Workflow ran 8 synthetic accounting primitive tests, 2 Rule A end-to-end integration tests, primary explicit-cashflow engine, independent second engine, and full signal/trade/distribution/NAV/event reconciliation. All passed.
 - Current audit report: `research/audit/INDEPENDENT_AUDIT_READINESS_REPORT_2026-12-08.md`. Current run manifest: `research/audit/audit_run_2026-12-08_official_only_manifest.json`.
 - Remaining gates: broaden synthetic edge-case coverage; prepare evidence package for external independent reviewer. This is not yet a third-party audit opinion.
+
+
+## 2026-12-15 — post-2019 membership audit: two confirmed effective-date errors
+
+- Extracted the archived Wikipedia change table from revision 1361794875 (2026-06-30): 155 rows from 2019-01-18 through 2026-06-30. Raw post-2019 CSV SHA-256: `d98e1762226bd3aacad148e713ea5be1a802ae5d5c9831573b9230f2b32d8e75`. Library copy: `/Investment_Research/wiki_change_log_post_2019_2026-06-30.csv`.
+- Confirmed two effective-date errors in the replay: BHF was removed one session early (official removal 2019-04-03, not 2019-04-02); FLR was removed one session early (official removal 2019-06-04, not 2019-06-03). Primary sources are the S&P DJI Dow/Brighthouse release (2019-03-26) and Corteva/Fluor release (2019-05-28).
+- Built isolated cumulative correction v2; original release files remain unchanged. Successful workflow: `49552421390`; artifact `16884168817`; corrected members SHA-256 `e226a6177da19bb063ca06530b77db8be41efb5f67a3f8a8d0da9ccf16653320`; corrected intervals SHA-256 `79ad43f47ff03759adad50c7683cbee6a5aa7ed6b5f97daabbc6ba6962dcd1f9`. Only BHF and FLR intervals changed.
+- Rebuilt true 52-week highs/lows twice with identical December 15 price and recycled-ticker inputs, once with original membership intervals and once with corrected v2 intervals. Successful workflow: `49552608593`; artifact `16883549423`. Outputs differ only on 2019-04-02 and 2019-06-03. On 2019-06-03, new lows change 16 -> 17 and net new highs -1 -> -2. This is a data-impact check, not a portfolio or strategy test.
+- Corrected true high/low series archived at `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`; paired impact report and manifest also archived in `/Investment_Research/`.
+- Full audit is not complete: 153 of the 155 event rows still require independent S&P DJI primary-source reconciliation, and manual post-2026-06-30 changes require a separate audit. Do not call the entire post-2019 bridge verified.
+- No Candidate A/B rules, parameters, allocations, challenger rules, or strategy conclusions changed.
