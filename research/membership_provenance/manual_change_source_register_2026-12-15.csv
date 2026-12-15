@@ -1,0 +1,23 @@
+effective_date,action,ticker,other_ticker,company,event_type,primary_source_url,verification_status
+2019-03-19,add,FOXA-201903,,Twenty-First Century Fox Class A,spin-off/share-class transition,https://press.spglobal.com/2019-03-14-Fox-Set-to-Join-S-P-500-Adobe-to-Join-S-P-100,verified
+2019-03-19,add,FOX-201903,,Twenty-First Century Fox Class B,spin-off/share-class transition,https://press.spglobal.com/2019-03-14-Fox-Set-to-Join-S-P-500-Adobe-to-Join-S-P-100,verified
+2019-03-20,delete,FOXA-201903,,Twenty-First Century Fox Class A,merger removal,https://press.spglobal.com/2019-03-14-Fox-Set-to-Join-S-P-500-Adobe-to-Join-S-P-100,verified
+2019-03-20,delete,FOX-201903,,Twenty-First Century Fox Class B,merger removal,https://press.spglobal.com/2019-03-14-Fox-Set-to-Join-S-P-500-Adobe-to-Join-S-P-100,verified
+2020-04-01,add,ARNC-202308,,Arconic Corp,spin-off,https://press.spglobal.com/2020-04-01-Arconic-Set-to-Join-S-P-SmallCap-600,verified
+2020-04-06,delete,ARNC-202308,,Arconic Corp,transfer to S&P SmallCap 600,https://press.spglobal.com/2020-04-01-Arconic-Set-to-Join-S-P-SmallCap-600,verified
+2020-12-15,add,AIRC,,Apartment Income REIT,spin-off,https://press.spglobal.com/2020-12-11-Tesla-Set-to-Join-S-P-500-100-Apartment-Income-REIT-to-Join-S-P-MidCap-400,verified
+2020-12-21,delete,AIRC,,Apartment Income REIT,transfer to S&P MidCap 400,https://press.spglobal.com/2020-12-11-Tesla-Set-to-Join-S-P-500-100-Apartment-Income-REIT-to-Join-S-P-MidCap-400,verified
+2023-07-03,add,FTRE,,Fortrea,spin-off,https://press.spglobal.com/2023-06-28-Fortrea-Holdings-and-PHINIA-Set-to-Join-S-P-SmallCap-600,verified
+2023-07-06,delete,FTRE,,Fortrea,transfer to S&P SmallCap 600,https://press.spglobal.com/2023-06-28-Fortrea-Holdings-and-PHINIA-Set-to-Join-S-P-SmallCap-600,verified
+2024-07-08,replace,SW,WRK,Smurfit WestRock,merger/index-survivor treatment,,primary S&P DJI announcement not located; Bloomberg reports S&P said WestRock was survivor
+2026-08-05,replace,FERG,EA,Ferguson Enterprises,quarterly/replacement,https://press.spglobal.com/2026-07-31-Ferguson-Enterprises-Set-to-Join-S-P-500-and-ADI-Global-Distribution-to-Join-S-P-SmallCap-600,verified
+2026-08-18,replace,RDDT,AVB,Reddit,merger/replacement,https://press.spglobal.com/2026-08-13-Reddit-Set-to-Join-S-P-500-and-Sun-Communities-to-Join-S-P-MidCap-400,verified
+2026-09-21,replace,BE,TAP,Bloom Energy,quarterly rebalance,https://press.spglobal.com/2026-09-04-Bloom-Energy,-Illumina,-and-Everpure-Set-to-Join-S-P-500-Others-to-Join-S-P-100,-S-P-MidCap-400,-and-S-P-SmallCap-600,verified
+2026-09-21,replace,P,TTD,Everpure,quarterly rebalance,https://press.spglobal.com/2026-09-04-Bloom-Energy,-Illumina,-and-Everpure-Set-to-Join-S-P-500-Others-to-Join-S-P-100,-S-P-MidCap-400,-and-S-P-SmallCap-600,verified
+2026-09-21,replace,ILMN,BLDR,Illumina,quarterly rebalance,https://press.spglobal.com/2026-09-04-Bloom-Energy,-Illumina,-and-Everpure-Set-to-Join-S-P-500-Others-to-Join-S-P-100,-S-P-MidCap-400,-and-S-P-SmallCap-600,verified
+2026-10-01,add,VYLR,,Vylor,spin-off,https://press.spglobal.com/2026-10-01-Vylor-Added-to-the-S-P-500-Twilio-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600,verified
+2026-10-06,delete,CTVA,,Corteva,transfer to S&P MidCap 400,https://press.spglobal.com/2026-10-01-Vylor-Added-to-the-S-P-500-Twilio-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600,verified
+2026-10-06,replace,TWLO,WBD,Twilio,merger/replacement,https://press.spglobal.com/2026-10-01-Vylor-Added-to-the-S-P-500-Twilio-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600,verified
+2026-11-04,replace,OKTA,KVUE,Okta,merger/replacement,https://press.spglobal.com/2026-10-30-Okta-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600,verified
+2026-12-02,replace,SN,AES,SharkNinja,merger/replacement,https://press.spglobal.com/2026-11-23-SharkNinja-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600,verified
+2026-12-04,replace,RKT,TECH,Rocket Companies,merger/replacement,https://press.spglobal.com/2026-12-01-Rocket-Companies-Set-to-Join-S-P-500,verified
