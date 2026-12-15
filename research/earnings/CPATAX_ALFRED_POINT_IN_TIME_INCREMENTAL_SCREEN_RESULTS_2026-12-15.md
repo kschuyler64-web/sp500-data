@@ -104,8 +104,9 @@ The monthly-only check also fails to show incremental improvement from CPATAX. I
 
 ## Run and artifact
 
-- Successful GitHub Actions run #10: `49647261036`
-- Workflow: ALFRED corporate profits point-in-time incremental screen.
-- Artifact ID: `16929288002`
-- Artifact SHA-256: `dca3a9d25eb0c223cb4014ac1228e380fb383368c0cc09a0302fce20ee84f97e`
-- Run URL: https://github.com/kschuyler64-web/sp500-data/actions/runs/49647261036
+- Initial successful GitHub Actions run #10: `49647261036`; results were reproduced unchanged in clean rerun #11.
+- Final clean run #11: `49647654353`; all steps passed and the pandas chained-assignment warnings were eliminated.
+- Final artifact ID: `16929802294`
+- Final artifact SHA-256: `3d9a5abd13ea409c61af9187284ee4b7a6081bd840bf9efadef7a1bdc83a842d`
+- Final month-end vintage-feature input SHA-256: `53dbf1c84cc043c1ea69fdf32617a4c5b0633f3a028bf9426865de1aab20c899`
+- Run URL: https://github.com/kschuyler64-web/sp500-data/actions/runs/49647654353
