@@ -568,3 +568,10 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Coverage in the test: 99.9322% exact prior-session availability during 2021-02-01 through 2026-12-14. The pinned CSV ended 2026-12-11, available to the model on 2026-12-14.
 - CSV SHA-256: d21365e1ac273153c94661961ab1e8e458b9c345baf2e8f2182732e455b082b1. Test report research/CNN_FEAR_GREED_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The tested score >25 early-entry gate was rejected; no threshold tuning.
 - Note separately: the user's extreme-greed 10% trim / neutral re-entry idea is a different overlay. Older archive test used pro-rata total-portfolio trim; literal 10% of currently held leading position remains to be tested on current A/B if requested.
+
+
+## 2026-12-15 — BIL inputs reused for current A/B CNN overlay screen
+
+- Reused the previously reconciled SSGA BIL distribution ledger at data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv (SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a). No ledger changes were made.
+- Refreshed Yahoo BIL split-adjusted dividend-excluded OHLC through 2026-12-14 for the client-ready A/B overlay screen (SHA-256 b7dcf23d3a8faf54faf387dab1a0d536564c68b045a21e2b256082f032a7afd5). SSGA distributions are credited to prior-close BIL holders in the overnight gap. The test remains a preliminary mixed-source proxy; if an overlay had shown promise, BIL price/distribution alignment would require a deeper audit.
+- Literal CNN Extreme Greed 10% leading-position trim overlay on current A/B was rejected; see research/CNN_EXTREME_GREED_10PCT_LEADING_POSITION_OVERLAY_CLIENT_READY_AB_REPORT_2026-12-15.md.
