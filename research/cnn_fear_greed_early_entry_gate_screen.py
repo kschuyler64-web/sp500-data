@@ -306,7 +306,7 @@ def main():
       "No threshold sweep or rule optimization was performed.",
       "This test does not change either frozen candidate."],
       "inputs":{"price_sha256":hashlib.sha256(Path(a.prices).read_bytes()).hexdigest(),
-      "data_through":str(close.index[-1].date()),"sentiment_sha256":hashlib.sha256(Path(a.sentiment).read_bytes()).hexdigest(),"sentiment_source_commit":"2e6bcba4b7f7fd7d57c1f47738c68c1b80b67f2","sentiment_last_obs":str(fg.obs_date.max().date()),"sentiment_last_available":str(fg.available_date.max().date()),"sentiment_latest":float(fg.sort_values("available_date").score.iloc[-1]),"data_through":str(close.index[-1].date())}}
+      "sentiment_sha256":hashlib.sha256(Path(a.sentiment).read_bytes()).hexdigest(),"sentiment_source_commit":"2e6bcba4cb7f7fd7d57c1f47738c68c1b80b67f2","sentiment_last_obs":str(fg.obs_date.max().date()),"sentiment_last_available":str(fg.available_date.max().date()),"sentiment_latest":float(fg.sort_values("available_date").score.iloc[-1]),"data_through":str(close.index[-1].date())}}
     (out/"methodology.json").write_text(json.dumps(meta,indent=2))
     print(summary.to_string(index=False))
     print(json.dumps(meta["inputs"],indent=2))
