@@ -85,8 +85,10 @@ def load_inputs(prices_path,nfci_path,start,end):
     return raw,close,opn,daily_nf,nf
 
 def monthly_signals(close,start,end):
-    # Use completed month-end observations only.
+    # Exclude the partial current month; use only completed month-end observations.
+    latest=close.index.max()
     all_month=close[TICKERS].resample("ME").last().dropna()
+    all_month=all_month.loc[all_month.index.to_period("M") < latest.to_period("M")]
     ratio=all_month.SPY/all_month.XLU
     change=ratio/ratio.shift(10)-1
     base=change.gt(0).where(change.notna())
@@ -122,9 +124,9 @@ def target_state(weights):
     if weights.get("SPY",0)>0 and weights.get("IEF",0)>0:return "EARLY_ENTRY"
     return "OTHER"
 
-def simulate(close,opn,daily_nfci,base_map,qqq_map,model,macro_gate,start,end):
+def simulate(close,opn,rawclose,rawopen,daily_nfci,base_map,qqq_map,model,macro_gate,start,end):
     dates=close.index
-    spy_ret=close.SPY.pct_change()
+    spy_ret=rawclose.SPY.pct_change()
     vol20=spy_ret.rolling(20).std(ddof=1)*np.sqrt(252)
     vol_gate=(vol20<vol20.shift(3)).fillna(False)
     raw_spy_open=opn.SPY # adjusted open proxy for returns; raw fill reconstructed below from source is not needed for adjusted stop ratio
@@ -165,7 +167,7 @@ def simulate(close,opn,daily_nfci,base_map,qqq_map,model,macro_gate,start,end):
             saved=current_target.copy()
             desired={t:0.5*saved.get(t,0.0) for t in TICKERS}
             desired["SPY"]=desired.get("SPY",0.0)+0.5
-            entry_fill=float(opn.loc[day,"SPY"])
+            entry_fill=float(rawopen.loc[day,"SPY"])
             state="EARLY_ACTIVE"; pending_entry=False; entries+=1
         if pending_exit and state=="EXIT_PENDING":
             desired=saved.copy()
@@ -201,7 +203,7 @@ def simulate(close,opn,daily_nfci,base_map,qqq_map,model,macro_gate,start,end):
         if state=="EARLY_ACTIVE": early_days+=1
         # Close-based early-entry and reversal logic; execute next session open.
         if i==len(dates)-1: continue
-        close_spy=float(close.loc[day,"SPY"])
+        close_spy=float(rawclose.loc[day,"SPY"])
         if not base_risk_on and state=="DEFENSIVE" and not pending_entry and not pending_exit:
             if not armed and close_spy<rearm_ref:
                 running_low=close_spy; armed=True
@@ -250,6 +252,8 @@ def main():
     ap.add_argument("--out",default="nfci_gate_output")
     a=ap.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     raw,close,opn,daily_nf,nf=load_inputs(a.prices,a.nfci,a.start,a.end)
+    rawclose=raw.pivot(index="date",columns="ticker",values="close").reindex(close.index)[TICKERS].astype(float)
+    rawopen=raw.pivot(index="date",columns="ticker",values="open").reindex(close.index)[TICKERS].astype(float)
     base,qqq,monthly,ratio_change,rs_spy,rs_qqq=monthly_signals(close,a.start,a.end)
     results=[];dailies=[];trades=[];events=[]
     for model in ["A","B"]:
@@ -264,7 +268,7 @@ def main():
     nf.to_csv(out/"nfci_release_calendar.csv",index=False)
     pd.DataFrame({"month":monthly.index.astype(str),"SPY_XLU_ratio":(monthly.SPY/monthly.XLU).values,
       "ratio_10m_change":ratio_change.values,"SPY_RSI14":rs_spy.values,"QQQ_RSI14":rs_qqq.values,
-      "QQQ_leads_SPY":qqq.get(pd.Period("2007-01"),False)}).to_csv(out/"monthly_signal_inputs.csv",index=False)
+      "QQQ_leads_SPY":rs_qqq.gt(rs_spy).fillna(False).values}).to_csv(out/"monthly_signal_inputs.csv",index=False)
     meta={"hypothesis":"NFCI below zero permits the existing 4% rebound/1% buffered reversal early-entry sleeve; NFCI >=0 vetoes only new early-entry signals.",
       "models":"Client-ready Candidate A and B; A is SPY/XLU 10-month relative strength; B adds QQQ 14-month monthly Wilder RSI leadership during risk-on.",
       "early_entry":"4% rebound from running low; 50% SPY plus 50% saved pre-entry allocation; exit if SPY adjusted close falls below 99% of adjusted entry-session open; restore saved allocation next session; rearm only after a fresh lower close.",
