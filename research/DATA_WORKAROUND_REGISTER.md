@@ -539,3 +539,13 @@ A corrected source-coverage audit replicated the builder's exact `high>0 AND low
 SW has a separate source-lineage issue: Yahoo SW begins 2008 but NYSE SW began trading July 8, 2024; the 251 observations before its first S&P membership span 473 SPY sessions. A common market-session calendar is required; `ROWS BETWEEN 251 PRECEDING` is not a 251-session lookback for sparse series.
 
 See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.md`. Do not rely on the current true-high/low output or its incremental diagnostic until source selection considers recency, valid-session coverage, and price-lineage continuity, and lookback eligibility is calculated on a common trading calendar.
+
+
+## 2026-12-15 — Chicago Fed NFCI research input
+
+- FRED series NFCI provides the Chicago Fed National Financial Conditions Index, weekly ending Friday. Negative readings indicate looser-than-average financial conditions; positive readings indicate tighter-than-average conditions.
+- Chicago Fed release convention: Wednesday 8:30 a.m. ET for the prior Friday; Thursday when a Wednesday/earlier-week holiday affects release. For the preliminary early-entry gate screen, use observation date + 6 calendar days as a conservative availability date. Do not use the observation date as if it were available that day.
+- Download URL used: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI
+- Screen input SHA-256: e359d520835439a1749f3bd0f96bb7ccddd873160011cf5dd541a5ad295ce936. Last available observation in the run: 2026-12-04, value -0.422, availability date 2026-12-10.
+- Historical NFCI revisions are possible; current FRED history is not a point-in-time ALFRED vintage. This is acceptable for preliminary theory screening only. If the NFCI or a related financial-conditions theory shows material incremental value, obtain vintage/release-date history before promoting it.
+- Successful screen workflow 49557339803; artifact 16886287958; report research/NFCI_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The tested NFCI < 0 gate did not improve ending wealth or maximum drawdown and is excluded in this form; do not run threshold optimizations.
