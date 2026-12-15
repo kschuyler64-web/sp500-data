@@ -177,7 +177,7 @@ def build_base_weights(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_ma
                       {"SPY":1.0,"XLU":0.0,"QQQ":0.0,"IEF":0.0,"XLP":0.0,"BIL":0.0})
                     state="MONTHLY_RISK_ON";saved=None;entry_fill=None
                     armed=True;running_low=np.inf;rearm_ref=None
-                    pending_entry=False;pending_exit=False;exit_signal_close=None
+                    pending_entry=False;pending_exit=False;exit_signal_close=None;pending_entry_assisted=False
                 elif state not in ("EARLY_ACTIVE","EARLY_ENTRY_PENDING","EXIT_PENDING"):
                     use_bil=bool(yield_map.get(period,False)) if yield_challenger else False
                     desired={"SPY":0.0,"XLU":0.0,"QQQ":0.0,
@@ -233,6 +233,9 @@ def build_base_weights(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_ma
                         state="EARLY_ENTRY_PENDING"
                     else:
                         unconfirmed+=1
+        elif state=="EARLY_ACTIVE" and not pending_exit:
+            if close_spy<entry_fill*0.99:
+                pending_exit=True;state="EXIT_PENDING";exit_signal_close=close_spy
     base=pd.DataFrame(rows).set_index("date")
     return base,pd.DataFrame(events),unconfirmed
 
