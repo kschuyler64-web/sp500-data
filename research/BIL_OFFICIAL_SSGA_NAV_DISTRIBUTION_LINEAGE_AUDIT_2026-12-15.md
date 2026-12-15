@@ -86,3 +86,12 @@ This is sufficient to proceed to the next research step: rerun the 13-week DGS10
 - Yahoo BIL OHLC SHA-256: `7a3d4e67f50017d15d1b390f406a556f59736b14573eb606429fd4e3df859c39`
 - Reconciled BIL distribution ledger SHA-256: `a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a`
 - Output includes daily NAV/price/total-return comparison, annual comparisons, distribution reconciliation, and premium/discount outliers.
+
+
+## Payable-date anomaly found while preparing explicit cashflow ledger — 2026-12-15
+
+The SSGA historical distribution workbook has one additional date-field anomaly: the BIL distribution with ex-date **2008-03-03** and amount **$0.086739** carries record date **2008-02-05** and payable date **2008-02-11**, duplicating the February distribution's dates and placing payment before the March ex-date. This is not a valid payable sequence.
+
+Three independent public dividend-history sources corroborate the correct dates as record date **2008-03-05** and payable date **2008-03-11**: TradersUnion, FinanceCharts, and DividendSpot. The ex-date and amount remain the SSGA workbook values. The BIL cashflow ledger builder therefore applies a separately flagged **date-only correction** for this row; it does not alter the distribution amount. The 2022-03-01 $0.022 amount override remains a separate issue.
+
+This date correction is included in `research/audit/build_bil_cashflow_distribution_ledger.py` and will appear as `date_override=true` in the explicit-cashflow ledger. The source workbook itself is preserved unchanged. References: <https://tradersunion.com/etfs/dividends/bil/>; <https://www.financecharts.com/etfs/BIL/dividends/dividends>; <https://dividendspot.com/bil>.
