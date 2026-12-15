@@ -520,3 +520,8 @@ BIL Yahoo OHLC has exact XNYS session coverage 2007-05-30 to 2026-12-14 and pass
 
 ### Next mandatory research step
 Build a **versioned explicit-cashflow 2x2 engine** for the exact frozen client-ready A/B and the four variants. Preserve exact signals and state transitions; do not alter monthly rules or the 4%/1% mechanism. For BIL, use split-adjusted current-share-basis OHLC for market fills, accrue distribution receivables to holders at ex-date, and pay receivables on the official SSGA payable date. Derive BIL record/payable dates from the official SSGA historical distributions workbook; apply the 2022-03-01 override only as a separately flagged sensitivity. Apply 5 bps per traded side. Compare COMBINED Candidate B against FEAR_ASSIST_ONLY Candidate B and CONTROL Candidate B, with the same data, cashflows, dates, and costs. Do not change the base candidates or promote the challenger until the explicit-cashflow audit is complete and the user approves.
+
+
+### CNN sentiment source update (2026-12-15)
+
+Use CNN's official graphdata endpoint `https://production.dataviz.cnn.io/index/fearandgreed/graphdata/2021-02-01` for future runs. Save raw JSON and SHA-256, retain latest timestamp per date, and map observations to the next XNYS session with exact prior-session matching. The third-party archive matched 1,473/1,474 common daily scores; one threshold-crossing mismatch was 2026-12-11 (archive 24.457 vs official 27.8). On 2026-12-14 the model was MONTHLY_RISK_ON, so this mismatch did not affect the 2x2 result through that date. The official endpoint is revisable and not a point-in-time vintage archive. See research/CNN_FEAR_GREED_OFFICIAL_API_VALIDATION_2026-12-15.md.
