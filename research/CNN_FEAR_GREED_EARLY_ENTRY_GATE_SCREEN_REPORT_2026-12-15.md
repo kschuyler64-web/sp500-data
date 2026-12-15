@@ -69,3 +69,38 @@ This was an early-entry gate, **not** the separate user-proposed overlay that tr
 - Artifact SHA-256 digest: `8c57ed0dfc1efe05aa8354455f29924a233c0b555296aab3d446ae8d62502fd9`
 - Code commit: `370bfde9fb8e353db3fe82e3c1ec98027f163114`
 - This is an adjusted-open / adjusted-close preliminary screening engine, not the previous explicit-cashflow audit engine. Absolute figures are not replacements for the established 4%/1% benchmarks.
+
+## Completed matched screen results — 2026-12-15
+
+The initial draft above is superseded by this completed run. The tested rule required the immediately preceding XNYS-session CNN Fear & Greed score to be above 25 before allowing a new early-entry signal. The gate had no exit authority and was active only from the CNN-era overlap beginning 2021-02-01.
+
+Data:
+- 4,011 common sessions, 2011-01-03 to 2026-12-14; 1,475 CNN-overlap sessions.
+- Pinned ETF prices SHA-256: 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
+- Third-party CNN-era Fear & Greed archive pinned to whit3rabbit/fear-greed-data commit 2e6bcba4cb7f7fd7d57c1f47738c68c1b80b67f2; CSV SHA-256 d21365e1ac273153c94661961ab1e8e458b9c345baf2e8f2182732e455b082b1.
+- Exact prior-XNYS-session coverage 99.932%; missing/stale sessions disable the gate rather than forward-fill.
+- Latest observation 2026-12-11, score 24.4571, available 2026-12-14.
+
+| Model | Version | Ending value | CAGR | Max drawdown | Volatility | Sharpe (rf=0) |
+|---|---|---:|---:|---:|---:|---:|
+| A | Existing control | $672,619 | 12.6972% | -17.3093% | 12.3084% | 1.0340 |
+| A | Wait for F&G > 25 | $653,197 | 12.4903% | -18.1553% | 12.2786% | 1.0212 |
+| B | Existing control | $745,141 | 13.4233% | -19.2467% | 14.5579% | 0.9392 |
+| B | Wait for F&G > 25 | $723,625 | 13.2150% | -21.7216% | 14.5328% | 0.9279 |
+
+CNN overlap only (2021-02-01 to 2026-12-14):
+- A control: 11.1518% CAGR / -15.6410% max DD / 0.8979 Sharpe; gate: 10.5978% / -18.1553% / 0.8630.
+- B control: 9.6316% CAGR / -19.2467% max DD / 0.6695 Sharpe; gate: 9.0852% / -21.7216% / 0.6393.
+
+The gate lowered ending wealth 2.89% for both candidates, reduced CAGR about 0.21 percentage points, and worsened maximum drawdown by 0.85 pp for A and 2.47 pp for B. It vetoed 10 qualifying entry-signal days. There were 22 early entries and 16 reversals in each control and gate portfolio, but timing and sleeve duration changed.
+
+**Disposition: reject; do not optimize the 25 threshold.** Waiting for fear to subside delayed recovery participation and worsened drawdown. A distinct contrarian hypothesis remains: extreme fear could relax the existing declining-volatility requirement while retaining the 4% rebound and 1% reversal protections.
+
+Caveat: matched adjusted-open/adjusted-close proxy accounting, not explicit-cashflow benchmark accounting. Do not substitute these absolute values for the established 4%/1% benchmarks.
+
+Reproducibility:
+- Script research/cnn_fear_greed_early_entry_gate_screen.py
+- Workflow .github/workflows/cnn-fear-greed-early-entry-gate-screen.yml
+- Successful run 49559600657; https://github.com/kschuyler64-web/sp500-data/actions/runs/49559600657
+- Artifact 16888980795; SHA-256 8c57ed0dfc1efe05aa8354455f29924a233c0b555296aab3d446ae8d62502fd9
+- Code commit 370bfde9fb8e353db3fe82e3c1ec98027f163114
