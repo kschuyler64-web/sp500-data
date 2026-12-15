@@ -95,3 +95,14 @@ This is a data-quality impact diagnostic, not a portfolio test. It does not chan
 ## Strategy/model status
 
 No strategy rule, Candidate A or B parameter, challenger rule, allocation, or research priority has been changed. The correction is solely to historical constituent membership and derived breadth data.
+
+
+## Additional effective-date control checks (2020–2022)
+
+To determine whether the date-compression issue is universal or limited to selected archived rows, three additional split-off cases were compared with S&P DJI's official announcements. These cases show that the archived table sometimes preserves the distinct effective dates correctly:
+
+- **Vontier / Noble Energy, October 2020:** VNT was added before the October 9 open; NBL was removed before the October 12 open. The archived ledger records the two events on separate dates. Official source: https://press.spglobal.com/2020-10-05-Vontier-Set-to-Join-S-P-500
+- **Organon / HollyFrontier, June 2021:** OGN was added before the June 3 open; HFC was removed before the June 4 open. The archived ledger records the two events on separate dates. Official source: https://press.spglobal.com/2021-05-27-Organon-Set-to-Join-S-P-500-HollyFrontier-to-Join-S-P-MidCap-400-Service-Properties-Trust-to-Join-S-P-SmallCap-600
+- **MasterBrand / First Solar, December 2022:** MBC was added as a temporary S&P 500 spin-off member on December 15, then removed on December 19 when FSLR entered and FBHS left. The archived ledger records the temporary MBC addition on December 15 and its removal on December 19. Official source: https://press.spglobal.com/2022-12-12-First-Solar-Set-to-Join-S-P-500-Fortune-Brands-Innovations-to-Join-S-P-MidCap-400-MasterBrand-to-Join-S-P-SmallCap-600
+
+These are control checks, not a full reconciliation. They support a targeted audit of every addition and deletion date rather than assuming that all paired rows share the same effective date or that all paired rows are wrong.
