@@ -33,14 +33,49 @@ jobs:
           gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir input
           gh release download data --repo Johnbrick123/sp500-data --pattern 'membership_intervals.parquet' --dir input
           gh release download data --repo Johnbrick123/sp500-data --pattern 'recycled_tickers.csv' --dir input
-          # Explicitly pin the December 12 release snapshot. Do not silently
-          # substitute the older Dec 8 local snapshot.
-          echo "6500676c1304b9989343e5c15dd49a0425e78fe33b99ffd05638b4e27b439ce5  input/prices.parquet" | sha256sum -c -
+          # Explicitly pin the December 15 release snapshot. Do not silently
+          # substitute the older Dec 8 local or overwritten Dec 12 asset snapshot.
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  input/prices.parquet" | sha256sum -c -
           echo "bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa  input/membership_intervals.parquet" | sha256sum -c -
           echo "58cf35bc54c5c7d93c5ea60039965bc4293cf8fdfb29bedef0b8aac369c16375  input/recycled_tickers.csv" | sha256sum -c -
           sha256sum input/* > output/input_sha256.txt
           git rev-parse HEAD > output/repository_commit.txt
           gh release view data --repo Johnbrick123/sp500-data --json tagName,publishedAt,url > output/source_release.json
+          # Export SPY price history from the exact same pinned source snapshot.
+          python - <<'PY'
+          import duckdb
+          con=duckdb.connect()
+          con.execute("""
+            CREATE VIEW p AS
+            SELECT CAST(date AS DATE) date, CAST(close AS DOUBLE) close,
+                   CAST(adj_close AS DOUBLE) adj_close,
+                   CAST(source AS VARCHAR) source
+            FROM read_parquet('input/prices.parquet')
+            WHERE UPPER(ticker)='SPY'
+          """)
+          source=con.execute("""
+            SELECT source FROM p GROUP BY source
+            ORDER BY COUNT(*) DESC, source ASC LIMIT 1
+          """).fetchone()[0]
+          con.execute(f"""
+            COPY (
+              SELECT date, close AS spy_close, adj_close AS spy_adj_close,
+                     source
+              FROM p WHERE source={source!r}
+              ORDER BY date
+            ) TO 'output/spy_price_series_dec15.csv'
+            (HEADER, DELIMITER ',')
+          """)
+          spy=con.execute("""
+            SELECT COUNT(*), COUNT(DISTINCT date), MIN(date), MAX(date),
+                   COUNT(*) FILTER (WHERE adj_close IS NULL OR adj_close<=0)
+            FROM p WHERE source=?
+          """,[source]).fetchone()
+          assert spy[0]==spy[1] and spy[4]==0 and spy[0]>5000, spy
+          print({"spy_source":source,"rows":spy[0],"first_date":str(spy[2]),
+                 "last_date":str(spy[3]),"missing_adj_close":spy[4]})
+          con.close()
+          PY
       - name: Validate script syntax
         run: python -m py_compile research/true_new_high_low/build_true_new_high_low_breadth_v1.py
       - name: Build true 52-week highs and lows
@@ -68,8 +103,9 @@ jobs:
           m=json.loads(Path("output/manifest_v1.json").read_text())
           m["input_release_tag"]="data"
           m["input_release_repo"]="Johnbrick123/sp500-data"
-          m["input_release_updated_at"]="2026-12-12T12:20:39Z"
-          m["input_snapshot_label"]="December 12, 2026 published release; distinct from the older Dec 8 local snapshot"
+          m["input_release_updated_at"]="2026-12-15"
+          m["input_snapshot_label"]="December 15, 2026 published release; distinct from the older Dec 8 local and overwritten Dec 12 release-asset snapshots"
+          m["spy_price_export"]="spy_price_series_dec15.csv; dominant source selected by row count then alphabetical tie-break; adj_close is total-return adjusted"
           m["membership_provenance_era_counts"]=d.membership_provenance_era.value_counts().to_dict()
           m["low_coverage_dates"]=int((~d.coverage_flag).sum())
           m["low_eligible_coverage_dates"]=int((~d.eligible_coverage_flag).sum())
