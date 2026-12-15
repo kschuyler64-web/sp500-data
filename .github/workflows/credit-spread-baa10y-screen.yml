@@ -1,0 +1,63 @@
+name: Baa-10Y credit spread incremental-value screen
+run-name: Credit spread screen ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/credit_spread_baa10y_incremental_screen.py"
+      - ".github/workflows/credit-spread-baa10y-screen.yml"
+  pull_request:
+    paths:
+      - "research/credit_spread_baa10y_incremental_screen.py"
+      - ".github/workflows/credit-spread-baa10y-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow scikit-learn
+      - name: Download and pin SPY prices and BAA10Y
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 4 --retry-delay 3 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  research_input/prices.parquet" | sha256sum -c -
+          curl -fL --retry 4 --retry-delay 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y' -o research_input/BAA10Y.csv
+          python - <<'PY'
+          import pandas as pd
+          d=pd.read_csv("research_input/BAA10Y.csv")
+          date_col="observation_date" if "observation_date" in d.columns else d.columns[0]
+          value_col="BAA10Y" if "BAA10Y" in d.columns else d.columns[1]
+          x=pd.to_datetime(d[date_col],errors="coerce")
+          v=pd.to_numeric(d[value_col],errors="coerce")
+          assert x.notna().sum()>9000, (x.min(),x.max(),x.notna().sum())
+          assert x.min()<=pd.Timestamp("1986-01-02")
+          assert x.max()>=pd.Timestamp("2026-12-08"), x.max()
+          assert v.notna().sum()>9000
+          print({"rows":int(v.notna().sum()),"first":str(x.min().date()),"last":str(x.max().date())})
+          PY
+          sha256sum research_input/prices.parquet research_input/BAA10Y.csv > research_output/input_sha256.txt
+      - name: Run chronological incremental-value screen
+        run: |
+          python research/credit_spread_baa10y_incremental_screen.py \
+            --parquet research_input/prices.parquet \
+            --baa-csv research_input/BAA10Y.csv \
+            --out research_output/credit_spread_baa10y_screen
+      - name: Upload derived research outputs only
+        uses: actions/upload-artifact@v4
+        with:
+          name: credit-spread-baa10y-screen-${{ github.run_id }}
+          path: |
+            research_output/
+          if-no-files-found: error
+          retention-days: 90
