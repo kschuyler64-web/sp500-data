@@ -1,0 +1,39 @@
+name: Inspect client-ready ETF source freshness
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-client-ready-etf-sources.yml"
+      - "research/client_ready_daily_report/inspect_etf_sources.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB
+        run: python -m pip install --disable-pip-version-check duckdb pandas pyarrow
+      - name: Download pinned prices
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'prices.parquet' --dir input
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  input/prices.parquet" | sha256sum -c -
+      - name: Inspect sources
+        run: python research/client_ready_daily_report/inspect_etf_sources.py
+      - name: Upload source inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-ready-etf-source-inspection-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
