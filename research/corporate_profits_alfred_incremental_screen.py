@@ -17,7 +17,7 @@ START="2007-01-01"; END="2026-12-14"
 TRAIN_END="2018-09-30"; TEST_START="2019-01-01"
 PRICE=["spy_mom20","spy_vol20","spy_dist252_high","spy_sma50_gap"]
 PROFIT=["cpat_yoy_growth","cpat_yoy_accel_2q"]
-URL="https://alfred.stlouisfed.org/graph/alfredgraph.csv"
+URL="https://fred.stlouisfed.org/graph/fredgraph.csv"  # Public keyless vintage-aware graph CSV; same vintage_date semantics, different host
 
 def sha(path):
     h=hashlib.sha256()
