@@ -109,6 +109,13 @@ jobs:
           m["membership_provenance_era_counts"]=d.membership_provenance_era.value_counts().to_dict()
           m["low_coverage_dates"]=int((~d.coverage_flag).sum())
           m["low_eligible_coverage_dates"]=int((~d.eligible_coverage_flag).sum())
+          s=pd.read_csv("output/spy_price_series_dec15.csv",parse_dates=["date"])
+          assert len(s)>5000 and s.date.is_monotonic_increasing and s.date.is_unique
+          assert s.spy_adj_close.notna().all() and (s.spy_adj_close>0).all()
+          m["spy_price_rows"]=int(len(s))
+          m["spy_price_first_date"]=str(s.date.min().date())
+          m["spy_price_last_date"]=str(s.date.max().date())
+          m["spy_price_source"]=str(s.source.iloc[0])
           Path("output/manifest_v1.json").write_text(json.dumps(m,indent=2))
           print(json.dumps(m,indent=2))
           PY
