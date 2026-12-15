@@ -368,7 +368,7 @@ def main():
       "fear_assist":"After mandatory 4% SPY rebound, prior-session CNN Fear & Greed <=25 may substitute for the vol20_declining_3d gate. The normal volatility gate remains sufficient. 1% buffered reversal and saved-allocation restoration unchanged. Exact prior-session data required; active only from 2021-02-01.",
       "yield_defensive":"At completed month-end risk-off signal, if DGS10 is above its value 65 XNYS sessions earlier, replace half of the 75% IEF sleeve: 37.5% IEF/37.5% BIL/25% XLP. Otherwise 75% IEF/25% XLP.",
       "early_entry":"4% rebound from running low; 50% SPY plus 50% exact saved pre-entry allocation; 20-session annualized realized volatility lower than value three sessions earlier OR, if enabled, exact prior-session CNN score <=25; stop if raw SPY close below 99% of raw entry-session open; restore saved allocation next eligible open; rearm only after fresh lower close.",
-      "timing":"Monthly signals at completed month-end; DGS10 treated available next calendar day; CNN score mapped to next XNYS session. Close-based signals execute next eligible open.",
+      "timing":"Monthly signals at completed month-end. H.15 DGS10 release is next Federal business day at 4:15 p.m. ET, after the 4:00 p.m. ET equity close; observation becomes usable at the close of the next XNYS session after release. Includes special Board closures 2018-12-05 and 2025-01-09. CNN score mapped to next XNYS session after prior-session observation. Close-based signals execute next eligible open.",
       "cost":"5 bps per traded side; no discretionary changes.",
       "cnn_source":{"commit":CNN_COMMIT,"first_date":str(fg.obs_date.min().date()),"last_date":str(fg.obs_date.max().date()),
         "last_available":str(fg.available_date.max().date()),"exact_prior_session_coverage":float(daily_fg.loc[daily_fg.index>=pd.Timestamp("2021-02-01"),"obs_is_prev_session"].mean())},
@@ -383,7 +383,7 @@ def main():
         "bil_distribution_sha256":hashlib.sha256(open(a.bil_distributions,"rb").read()).hexdigest()},
       "limitations":["Preliminary matched adjusted-open/adjusted-close core ETF and BIL market-price plus cash-distribution accounting; not explicit-cashflow final audit.",
         "CNN history before 2021-02-01 is third-party archive and is not used by the assist.",
-        "BIL ledger has one flagged 2022-03-01 $0.022 override not present in the SSGA workbook row; independent dividend sources support $0.022, one vendor lists $0.0215.",
+        "BIL official NAV/price/distribution lineage has been independently audited against SSGA workbooks; one flagged 2022-03-01 $0.022 override is not in the SSGA workbook row but is corroborated by independent dividend sources (one vendor lists $0.0215). See BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_LINEAGE_AUDIT_2026-12-15.md.",
         "No parameter sweep; thresholds are fixed at CNN <=25, DGS10 65-session positive change, and 50% of the IEF sleeve."]}
     with open(os.path.join(a.out,"methodology.json"),"w") as f:json.dump(meta,f,indent=2)
     print(summary.to_string(index=False))
