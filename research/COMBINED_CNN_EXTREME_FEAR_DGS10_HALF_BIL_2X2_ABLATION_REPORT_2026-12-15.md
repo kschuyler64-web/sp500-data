@@ -95,3 +95,10 @@ Do not change either frozen client-ready candidate. Do not tune the CNN 25 thres
 - The DGS10 release calendar uses the official H.15 release schedule and known special closures, but current FRED history is not a full ALFRED real-time vintage reconstruction.
 - The CNN series is a third-party archive, not a point-in-time licensed CNN feed.
 - The BIL $0.022 2022-03-01 override is corroborated by independent public dividend histories but is not present in the SSGA workbook row; preserve as a flagged sensitivity.
+
+
+## CNN source validation addendum — 2026-12-15
+
+After the 2x2 run, the third-party CNN archive was compared with CNN's official graphdata endpoint. Of 1,474 overlapping dates, 1,473 scores matched exactly. One threshold-crossing mismatch occurred on 2026-12-11: archive 24.457 versus official API 27.8. The 2026-12-14 model state was MONTHLY_RISK_ON, so this mismatch did not create or veto an early-entry signal in the tested period. The official API also includes 2026-12-14 and 2026-12-15, absent from the archive snapshot.
+
+The 2x2 backtest results above remain the third-party-archive run. The next explicit-cashflow audit uses the official CNN graphdata endpoint, saves the raw JSON and hash, and keeps the exact prior-XNYS-session availability rule. See `research/CNN_FEAR_GREED_OFFICIAL_API_VALIDATION_2026-12-15.md`. The official endpoint is still revisable and does not provide a full point-in-time vintage archive.
