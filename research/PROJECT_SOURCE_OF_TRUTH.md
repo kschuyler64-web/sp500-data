@@ -468,3 +468,8 @@ The weekly SPY MACD histogram > 0 early-entry gate was screened and rejected. It
 ### CNN Fear & Greed early-entry screen (2026-12-15)
 
 The CNN Fear & Greed >25 (outside Extreme Fear) prior-session early-entry gate was screened on current client-ready Candidates A and B over the CNN-era overlap beginning 2021-02-01 and rejected. It reduced CAGR and worsened maximum drawdown for both candidates; do not adopt or tune. See research/CNN_FEAR_GREED_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. This is distinct from the user's previously proposed Extreme Greed 10% trim / Neutral re-entry overlay. The older four-candidate archive test trimmed 10% of total portfolio NAV pro-rata, not literally 10% of the currently held leading position; that exact interpretation remains a separate potential test on current A/B.
+
+
+### Literal CNN Extreme Greed leading-position trim overlay (2026-12-15)
+
+The user's 10% Extreme Greed trim / Neutral re-entry proposal was tested on current client-ready A/B, including the 4%/1% early-entry state machine. The literal test trimmed 10% of a fully invested risk-on leader only (SPY for A; SPY or QQQ for B), held it in BIL until CNN Fear & Greed returned to 45-55 inclusive, then reinvested into the model's then-current base allocation. It did not trigger in defensive or mixed early-entry states. It reduced ending wealth by 3.06% for A and 3.35% for B, lowered CAGR, and did not improve maximum drawdown. Reject this overlay as tested; no BIL allocation is added to the base candidates. See research/CNN_EXTREME_GREED_10PCT_LEADING_POSITION_OVERLAY_CLIENT_READY_AB_REPORT_2026-12-15.md.
