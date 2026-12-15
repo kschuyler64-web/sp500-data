@@ -1,0 +1,62 @@
+name: BIL official SSGA NAV and distribution lineage audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/audit_bil_official_nav_distribution_lineage.py"
+      - "data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv"
+      - ".github/workflows/audit-bil-official-nav-distribution-lineage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit dependencies
+        run: python -m pip install --disable-pip-version-check pandas numpy openpyxl yfinance
+      - name: Download official SSGA NAV and distribution workbooks
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 4 --retry-delay 3 -A 'Mozilla/5.0' 'https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-bil.xlsx' -o research_input/SSGA_BIL_NAV_history.xlsx
+          curl -fL --retry 4 --retry-delay 3 -A 'Mozilla/5.0' 'https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx' -o research_input/SSGA_historical_distributions.xlsx
+          cp data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv research_input/BIL_distribution_ledger_reconciled_2007-2026.csv
+          sha256sum research_input/SSGA_BIL_NAV_history.xlsx research_input/SSGA_historical_distributions.xlsx research_input/BIL_distribution_ledger_reconciled_2007-2026.csv > research_output/official_ssga_input_sha256.txt
+      - name: Download Yahoo BIL OHLC and adjusted close
+        run: |
+          python - <<'PY'
+          import yfinance as yf
+          import pandas as pd
+          df=yf.download("BIL",start="2007-05-30",end="2026-12-15",
+                         auto_adjust=False,actions=False,progress=False,threads=False)
+          if df.empty: raise SystemExit("Yahoo returned no BIL history")
+          if isinstance(df.columns,pd.MultiIndex): df.columns=df.columns.get_level_values(0)
+          out=df[["Open","Close","Adj Close"]].rename(columns={"Open":"open","Close":"close","Adj Close":"adj_close"})
+          out.index.name="date"; out.to_csv("research_input/BIL_yahoo_OHLC.csv")
+          PY
+          sha256sum research_input/BIL_yahoo_OHLC.csv > research_output/yahoo_bil_sha256.txt
+      - name: Compare Yahoo BIL prices and distributions with official SSGA data
+        run: |
+          python research/audit_bil_official_nav_distribution_lineage.py \
+            --nav-xlsx research_input/SSGA_BIL_NAV_history.xlsx \
+            --distribution-xlsx research_input/SSGA_historical_distributions.xlsx \
+            --yahoo-csv research_input/BIL_yahoo_OHLC.csv \
+            --ledger-csv research_input/BIL_distribution_ledger_reconciled_2007-2026.csv \
+            --out research_output/bil_ssga_nav_audit
+      - name: Upload audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: bil-official-ssga-nav-distribution-audit-${{ github.run_id }}
+          path: |
+            research_input/
+            research_output/
+          if-no-files-found: error
+          retention-days: 90
