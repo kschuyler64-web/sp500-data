@@ -599,3 +599,19 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Distribution ledger has 234 ex-dates; official SSGA workbook has 234; no missing/extra dates. Raw amounts match 234/234. One split-adjusted exception is 2022-03-01: ledger retains a $0.022 override although the SSGA workbook row is zero. Public dividend sources corroborate $0.022 (one vendor says $0.0215); keep the override flagged, not described as directly confirmed by SSGA.
 - Audit report: research/BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_AND_DGS10_TIMING_AUDIT_2026-12-15.md. Script research/audit_bil_official_nav_distribution_lineage.py; workflow .github/workflows/audit-bil-official-nav-distribution-lineage.yml.
 - DGS10 H.15 release at 4:15pm ET is after equity close; the next-calendar-day availability convention used for the monthly signal is appropriate for post-close calculation and next-session execution. Current observation 4.88% (2026-12-11), 65-session change -0.07pp as of 2026-12-14.
+
+
+## 2026-12-15 — BIL official NAV validation and DGS10 release timing correction
+
+### BIL
+- Independent BIL audit script: research/audit_bil_official_nav_distribution_lineage.py; official SSGA NAV history workbook SHA-256 a131ea8e91354abc93849b2e797b105aeee20b4908c83cdf1be566105c9da115; official SSGA distribution workbook SHA-256 7012b78bb2fea80ba3c341f571c26e22a90f60923a94cabfcf6ed2c900efdc3a; Yahoo BIL OHLC SHA-256 7a3d4e67f50017d15d1b390f406a556f59736b14573eb606429fd4e3df859c39; reconciled ledger SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a.
+- Official SSGA NAV spans 2007-05-30 to 2026-12-14 (4,921 rows); Yahoo OHLC spans same dates (4,918 rows) and exactly matches XNYS sessions. Three SSGA-only valuation dates are 2012-10-29, 2012-10-30, 2014-04-18.
+- BIL 1-for-2 reverse split effective 2017-11-30; multiply pre-split NAV and SSGA distribution amounts by 2 to compare with Yahoo current-share basis. Distribution ledger split factors match all official dates.
+- Official SSGA workbook vs ledger: 234 matching dates, all raw amounts match within 1e-6. One split-adjusted exception is the explicitly flagged 2022-03-01 $0.022 corroborated by Yahoo and DivTrkr; keep as override, do not call it official SSGA amount.
+- SSGA NAV total return and Yahoo adjusted-close cumulative multiples differ by only about 5.57 bps over full period; market-close plus official distribution vs NAV total return differs by about 8.86 bps. Use Yahoo OHLC for fills and SSGA NAV as independent valuation check.
+- Audit run 49563810172; artifact 16891761901; report research/BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_LINEAGE_AUDIT_2026-12-15.md.
+
+### DGS10 H.15 availability
+- Federal Reserve H.15 is published daily Monday-Friday at 4:15 p.m. ET, after the 4:00 p.m. ET US equity close; it is not posted on holidays or when the Board is closed. Example: H.15 release dated 2026-12-14 includes Treasury yields through 2026-12-11. Official H.15 calendar says the Dec 5, 2018 release was postponed to Dec 6 and the Jan 9, 2025 release was postponed to Jan 10.
+- Therefore a DGS10 observation for date T is not available at the T close. It is published at 4:15 p.m. ET on the next Federal business day after T, and is first usable by a close-based XNYS signal at the close of the next XNYS session after that H.15 release date. Do not use observation_date+1 calendar day as availability: for a Friday observation, this can leak Friday's value into Monday's close before Monday's 4:15 p.m. release.
+- Corrected script research/dgs10_yield_trend_defensive_bil_half_substitution_corrected_release_screen.py implements next Federal business day + next XNYS session after release. Federal Reserve holiday exceptions include 2018-12-05 and 2025-01-09; add these to the standard Federal holiday calendar in final version. See Fed H.15 schedule references and official dated release calendar.
