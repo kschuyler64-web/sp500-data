@@ -511,3 +511,13 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Results: A control 12.1869% CAGR / -17.3093% max DD versus credit gate 11.2424% / -17.3093%; B control 12.9846% / -19.2467% versus credit gate 12.0423% / -19.2330%. Ending wealth declined 15.52% for A and 15.38% for B. Volatility fell slightly but Sharpe worsened. Entries fell 36 to 13 and reversals 27 to 8; 516 qualifying entry-signal days were vetoed.
 - Disposition: reject the below-zero credit-subindex gate as too restrictive. Do not optimize the threshold. As with the broad NFCI screen, adjusted-price proxy accounting is preliminary and absolute returns do not replace the explicit-cashflow benchmark.
 - Next: move to a separate technical confirmation hypothesis for the 4%/1% reentry mechanism, then a sentiment test where historical source access and release timing are defensible.
+
+
+## 2026-12-15 — weekly MACD early-entry confirmation screened and rejected
+
+- Technical theory: require the latest completed weekly SPY MACD histogram (12-week EMA minus 26-week EMA minus 9-week signal EMA) to be strictly positive before permitting a new 4%/1% early-entry signal. The gate did not affect monthly allocations or exits.
+- Successful run 49558630178; artifact 16887168353; digest 45d2b880d2d810dae5d8b66bbc1024d02999aa977d099914e09ca1d53c861df6. Report research/WEEKLY_MACD_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md; script research/weekly_macd_early_entry_gate_screen.py; workflow .github/workflows/weekly-macd-early-entry-gate-screen.yml.
+- Pinned price SHA-256 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba; 5,019 sessions 2007-01-03 through 2026-12-14.
+- Results: A control 12.1869% CAGR / -17.3093% max DD vs MACD gate 11.0531% / -17.4227%; B control 12.9846% / -19.2467% vs MACD gate 11.8431% / -21.0205%. Ending wealth fell 18.34% for A and 18.33% for B. Sharpe declined in both. Early entries fell 36 to 27; reversals 27 to 19; 263 qualifying signal days vetoed.
+- Disposition: reject the weekly MACD histogram > 0 gate as too late for the early-entry objective. Do not tune MACD parameters. Preliminary adjusted-price proxy accounting only; not the explicit-cashflow benchmark.
+- Next research: test a sentiment-based reentry confirmation on the CNN Fear & Greed overlap period beginning 2021-02-01, with the actual CNN-era data and a one-session publication lag.
