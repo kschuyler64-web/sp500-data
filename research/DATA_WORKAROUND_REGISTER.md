@@ -648,3 +648,12 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Builder lookback workaround: use a canonical SPY session ordinal and DuckDB `RANGE BETWEEN 251 PRECEDING AND 1 PRECEDING`, not `ROWS BETWEEN 251 PRECEDING AND 1 PRECEDING` over each ticker's own available rows. Require 251 valid high and low observations; do not forward-fill missing constituent bars. Keep current-price coverage and complete-lookback eligibility coverage separate.
 - The Dec 15 paired breadth artifact is run 49570920962 / artifact 16896071905 / ZIP digest `5791828ae8d2e67e9c8765bcf4eb8264dfc8442b5edd4b4b3743fc9bec5a176b`. It includes baseline and corrected BHF membership variants.
 - Dedicated breadth workflow was updated to pin Dec 15 and export SPY adjusted-close prices from the same Parquet snapshot. A successful run of that export is still required before calling the predictive screen fully snapshot-matched.
+
+
+## 2026-12-15 — Credit-spread data availability / long-history proxy
+
+- FRED's ICE BofA high-yield OAS `BAMLH0A0HYM2` and investment-grade OAS `BAMLC0A0CM` now expose only a rolling three-year history following the April 2026 ICE licensing change. A current FRED download cannot support a full 2007+ test. Do not fill the missing 2021-2023 interval from an undocumented third-party archive and label it canonical.
+- Long-history fallback: FRED `BAA10Y`, daily from 1986-01-02, defined as Moody's seasoned Baa corporate bond yield less 10-year Treasury constant maturity. It is a broad credit-stress proxy, not high-yield OAS; it includes Treasury-yield movement. FRED page: https://fred.stlouisfed.org/data/BAA10Y.
+- Conservative availability: BAA10Y rows stamped at the 4 p.m. close are first usable on the next XNYS session. No same-close use. Current FRED series is not a complete ALFRED point-in-time vintage reconstruction; historical revisions remain a limitation.
+- Raw BAA10Y data is subject to Moody's source licensing restrictions. Fetch at runtime, hash it, do not upload or redistribute the raw series. Store derived model metrics only.
+- Screen implementation: `research/credit_spread_baa10y_incremental_screen.py`; workflow `.github/workflows/credit-spread-baa10y-screen.yml`; PR #4 merged as `8eacd11e6a44f7b74f78e9fbfe3581afcd910434`. The workflow uses the pinned Dec 15 SPY Parquet snapshot and tests price-only vs credit-only vs combined models on a 2019+ chronological holdout. No successful run is yet confirmed; manually dispatch the workflow if no automatic run appears.
