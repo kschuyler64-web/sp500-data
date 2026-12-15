@@ -112,7 +112,9 @@ def load_inputs(parquet,cnn_csv,bil_csv,bil_dist_csv,start,end):
     return raw,common,core_open,core_close,rawopen,rawclose,close_all,bil_open,bil_close,bil_dist,cnn,cnn_score,cnn_rating
 
 def monthly_signals(close_all):
+    latest=close_all.index.max()
     monthly=close_all[CORE].resample("ME").last().dropna()
+    monthly=monthly.loc[monthly.index.to_period("M")<latest.to_period("M")]
     # Use the established 10-month relative-strength ratio, with full pre-test warmup.
     ratio=monthly.SPY/monthly.XLU
     change=ratio/ratio.shift(10)-1
@@ -235,29 +237,38 @@ def simulate(model,overlay,base,core_open,core_close,bil_open,bil_close,bil_dist
                 new_active=True; event="EXTREME_GREED_TRIM"; exits+=1
             elif active and NEUTRAL_LOW<=score<=NEUTRAL_HIGH:
                 new_active=False; event="NEUTRAL_REENTRY"; reentries+=1
-        target={k:(base_target[k]*(1-TRIM) if overlay and new_active else base_target[k]) for k in CORE}
-        target["BIL"]=TRIM if overlay and new_active else 0.0
+        desired={k:(base_target[k]*(1-TRIM) if overlay and new_active else base_target[k]) for k in CORE}
+        desired["BIL"]=TRIM if overlay and new_active else 0.0
+        previous_desired={k:(base_prev[k]*(1-TRIM) if overlay and active else base_prev[k]) for k in CORE}
+        previous_desired["BIL"]=TRIM if overlay and active else 0.0
 
-        gap=0.0
+        gap_factors={}
         for k in ALL:
-            if eff[k]:
-                if k=="BIL":
-                    gap+=eff[k]*((bil_open.loc[day]+bil_dist.loc[day])/bil_close.loc[prev]-1.0)
-                else:
-                    gap+=eff[k]*(core_open.loc[day,k]/core_close.loc[prev,k]-1.0)
-        intraday=0.0
-        for k in ALL:
-            if target[k]:
-                if k=="BIL":intraday+=target[k]*(bil_close.loc[day]/bil_open.loc[day]-1.0)
-                else:intraday+=target[k]*(core_close.loc[day,k]/core_open.loc[day,k]-1.0)
-        turnover=sum(abs(target[k]-eff[k]) for k in ALL)
+            if k=="BIL":
+                gap_factors[k]=(bil_open.loc[day]+bil_dist.loc[day])/bil_close.loc[prev]
+            else:
+                gap_factors[k]=core_open.loc[day,k]/core_close.loc[prev,k]
+        gap_factor=sum(eff[k]*gap_factors[k] for k in ALL)
+        pre_open={k:eff[k]*gap_factors[k]/gap_factor for k in ALL}
+        # Rebalance only when the model target or overlay state changes. Otherwise
+        # allow holdings to drift naturally; do not create artificial daily turnover.
+        changed=any(abs(desired[k]-previous_desired[k])>1e-10 for k in ALL)
+        target=desired if changed else pre_open
+        turnover=sum(abs(target[k]-pre_open[k]) for k in ALL) if changed else 0.0
         cost=turnover*COST_BPS/10000.0
-        dayret=(1+gap)*(1-cost)*(1+intraday)-1
+        intra_factors={}
+        for k in ALL:
+            if k=="BIL":intra_factors[k]=bil_close.loc[day]/bil_open.loc[day]
+            else:intra_factors[k]=core_close.loc[day,k]/core_open.loc[day,k]
+        intraday_factor=sum(target[k]*intra_factors[k] for k in ALL)
+        dayret=gap_factor*(1-cost)*intraday_factor-1
         wealth*=1+dayret
         equity.append(wealth);rets.append(dayret);ret_dates.append(day)
         if turnover>1e-12:changes+=1
         turnover_total+=turnover
         if new_active:bil_days+=1
+        # Actual close weights after overnight gap, any open rebalance, and intraday return.
+        eff={k:target[k]*intra_factors[k]/intraday_factor for k in ALL}
         if event:
             events.append({"model":model,"event":event,"signal_date":str(prev.date()),
               "execution_date":str(day.date()),"CNN_score_at_signal":score,
@@ -265,7 +276,7 @@ def simulate(model,overlay,base,core_open,core_close,bil_open,bil_close,bil_dist
               "base_target_after_execution":json.dumps(base_target,sort_keys=True)})
         daily.append({"date":day,"model":model,"overlay":overlay,"equity":wealth,
           "daily_return":dayret,"CNN_score":score,"BIL_active":bool(new_active),
-          **{f"{k}_weight":target[k] for k in ALL}})
+          **{f"{k}_weight":eff[k] for k in ALL}})
         eff=target;active=new_active
     idx=pd.DatetimeIndex(ret_dates);r=pd.Series(rets,index=idx);e=pd.Series(equity,index=idx)
     return metrics(r,e,turnover_total,changes,exits,reentries,bil_days,model,overlay),pd.DataFrame(daily),pd.DataFrame(events),r,e
