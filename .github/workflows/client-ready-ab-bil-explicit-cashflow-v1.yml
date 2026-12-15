@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "research/audit/client_ready_ab_bil_explicit_cashflow_v1.py"
-      - "research/audit/build_bil_cashflow_distribution_ledger.py"
+      - "research/audit/build_bil_cashflow_distribution_ledger.py"\n      - "research/audit/build_cnn_official_api_csv.py"
       - "research/combined_cnn_extreme_fear_dgs10_half_bil_ablation.py"
       - "research/audit/official_distributions_normalized.csv"
       - "data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv"
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install explicit-cashflow dependencies
-        run: python -m pip install --disable-pip-version-check duckdb pandas numpy exchange-calendars openpyxl yfinance
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy exchange-calendars openpyxl yfinance requests
       - name: Download pinned core prices and external signals
         run: |
           mkdir -p research_input research_output
@@ -36,7 +36,7 @@ jobs:
           cp research/audit/official_distributions_normalized.csv research_input/core_official_distributions.csv
           cp data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv research_input/BIL_distribution_screen_ledger.csv
           git rev-parse HEAD > research_output/repository_commit.txt
-          sha256sum research_input/prices.parquet research_input/DGS10.csv research_input/fear-greed.csv research_input/core_official_distributions.csv research_input/BIL_distribution_screen_ledger.csv > research_output/input_sha256.txt
+          sha256sum research_input/prices.parquet research_input/DGS10.csv research_input/cnn_fear_greed_official.csv research_input/cnn_official_api_response.json research_input/core_official_distributions.csv research_input/BIL_distribution_screen_ledger.csv > research_output/input_sha256.txt
       - name: Download split-adjusted BIL market OHLC and official SSGA distribution workbook
         run: |
           python - <<'PY'
@@ -64,7 +64,7 @@ jobs:
           python research/audit/client_ready_ab_bil_explicit_cashflow_v1.py \
             --parquet research_input/prices.parquet \
             --dgs10 research_input/DGS10.csv \
-            --cnn-csv research_input/fear-greed.csv \
+            --cnn-csv research_input/cnn_fear_greed_official.csv \
             --bil-csv research_input/BIL_daily_yahoo_split_adjusted.csv \
             --bil-screen-ledger research_input/BIL_distribution_screen_ledger.csv \
             --bil-cashflow-ledger research_input/BIL_cashflow_distribution_ledger.csv \
