@@ -89,8 +89,8 @@ def targets(d):
         dd60[i]=np.min(a[i+1:i+61])/a[i]-1
         r20[i]=a[i+20]/a[i]-1; r60[i]=a[i+60]/a[i]-1
     d=d.copy()
-    d["event_dd5_20"]=(dd20<=-.05).astype(float); d["event_dd5_20"][np.isnan(dd20)]=np.nan
-    d["event_dd8_60"]=(dd60<=-.08).astype(float); d["event_dd8_60"][np.isnan(dd60)]=np.nan
+    d["event_dd5_20"]=(dd20<=-.05).astype(float); d.loc[np.isnan(dd20),"event_dd5_20"]=np.nan
+    d["event_dd8_60"]=(dd60<=-.08).astype(float); d.loc[np.isnan(dd60),"event_dd8_60"]=np.nan
     d["fwd_min_dd20"]=dd20; d["fwd_min_dd60"]=dd60; d["fwd_ret20"]=r20; d["fwd_ret60"]=r60
     return d
 
@@ -142,7 +142,7 @@ def main():
     manifest={"screen":"ALFRED point-in-time BEA corporate profits proxy incremental-value screen",
       "price_source":source,"train_start":str(train.index.min().date()),"train_end":str(train.index.max().date()),
       "test_start":str(test.index.min().date()),"test_end":str(test.index.max().date()),
-      "train_observations":len(train),"test_observations":len(test),"training_cutoff":"2018-09-30","training_label_purge_sessions":60,"month_end_vintages":len(vintages),
+      "train_observations":len(train),"test_observations":len(test),"training_cutoff":"2018-09-30","training_label_purge_sessions":60,"month_end_vintages":len(vintages),"distinct_source_vintages":int(vintages.source_vintage_date.nunique()),
       "profit_series":{"id":"CPATAX","title":"Corporate Profits After Tax with IVA and CCAdj",
       "source":"BEA via FRED/ALFRED","unit":"quarterly seasonally adjusted annual rate, billions USD",
       "url":"https://fred.stlouisfed.org/series/CPATAX",
@@ -157,7 +157,7 @@ def main():
       "limitations":["CPATAX is aggregate corporate profits, not S&P 500 analyst EPS revisions or constituent revision breadth.",
       "Quarterly data repeated across daily records creates serial dependence; metrics are descriptive and effective sample size is lower than daily n.",
       "Nominal aggregate billions, not per-share or real profits.","No portfolio simulation; no candidate strategy changes."]}
-    manifest["input_sha256"]={"prices":sha(args.parquet)}
+    manifest["input_sha256"]={"prices":sha(args.parquet),"month_end_vintage_features":sha(args.vintage_csv),"source_workbook":"06c6f878f8602d296aa726e1987c93313973be6011845cfae181140ee3640a78"}
     manifest["outputs"]={p.name:{"bytes":p.stat().st_size,"sha256":sha(p)} for p in out.iterdir() if p.is_file() and p.name!="run_manifest.json"}
     (out/"run_manifest.json").write_text(json.dumps(manifest,indent=2))
     print(pd.DataFrame(metrics).to_string(index=False)); print(json.dumps(manifest,indent=2))
