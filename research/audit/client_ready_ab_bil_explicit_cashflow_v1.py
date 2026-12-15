@@ -401,7 +401,7 @@ def main():
         "core_distribution_sha256":hashlib.sha256(Path(a.core_distributions).read_bytes()).hexdigest()},
       "validation":validation,
       "limitations":["Uses current FRED DGS10 history with corrected H.15 release-time availability, not full ALFRED vintage reconstruction.",
-        "CNN Fear & Greed is third-party archive; exact prior-XNYS-session coverage required.",
+        "CNN Fear & Greed is fetched from CNN official graphdata endpoint; historical revisions remain possible and no point-in-time vintage archive is provided. Exact prior-XNYS-session coverage is required.",
         "BIL 2022-03-01 $0.022 override is flagged; sensitivity includes SSGA workbook literal zero and alternative $0.0215.",
         "Fractional shares, no interest on temporary cash/receivables, no taxes, spread, market impact, or custody fees."]}
     for p in out.iterdir():
