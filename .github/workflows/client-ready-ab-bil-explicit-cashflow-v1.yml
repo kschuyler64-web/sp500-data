@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - "research/audit/client_ready_ab_bil_explicit_cashflow_v1.py"
-      - "research/audit/build_bil_cashflow_distribution_ledger.py"\n      - "research/audit/build_cnn_official_api_csv.py"\n      - "research/audit/build_cnn_official_api_csv.py"
+      - "research/audit/build_bil_cashflow_distribution_ledger.py"
+      - "research/audit/build_cnn_official_api_csv.py"
       - "research/combined_cnn_extreme_fear_dgs10_half_bil_ablation.py"
       - "research/audit/official_distributions_normalized.csv"
       - "data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv"
