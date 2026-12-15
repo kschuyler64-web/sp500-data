@@ -56,9 +56,15 @@ def align_credit_next_session(spy_dates,baa_csv):
     b=b.dropna().sort_values("observation_date").drop_duplicates("observation_date",keep="last")
     if b.observation_date.min()>pd.Timestamp("1986-01-02") or b.observation_date.max()<spy_dates.max()-pd.Timedelta(days=5):
         raise ValueError("BAA10Y input has an unexpected date range")
-    idx=spy_dates.searchsorted(b.observation_date.values,side="right")
-    valid=idx<len(spy_dates)
-    available=pd.DataFrame({"available_date":spy_dates.take(idx[valid]),
+    # FRED's page reports a next-business-day update around 4:02 p.m. CT
+    # (e.g., Friday observations were updated Monday at 4:02 p.m.).
+    # Therefore an observation dated T is first usable only at the XNYS
+    # session AFTER the first XNYS session following T. This deliberately
+    # adds a full extra session and prevents same-day/after-close leakage.
+    first_session_after_obs=spy_dates.searchsorted(b.observation_date.values,side="right")
+    available_idx=first_session_after_obs+1
+    valid=available_idx<len(spy_dates)
+    available=pd.DataFrame({"available_date":spy_dates.take(available_idx[valid]),
                             "value":b.value.to_numpy()[valid]})
     if available.available_date.duplicated().any():
         available=available.drop_duplicates("available_date",keep="last")
@@ -149,7 +155,7 @@ def main():
         "train_observations":len(train),"test_observations":len(test)},
       "price_source":source,
       "credit_source":"FRED BAA10Y: Moody's seasoned Baa corporate yield less 10-year Treasury constant maturity",
-      "credit_availability":"4 p.m. observations first usable on next SPY/XNYS session; no same-close use",
+      "credit_availability":"FRED observations are published next business day around 4:02 p.m. CT; first usable on the following XNYS session (conservative two-session lag from observation date)",
       "features":{"price":FEATURES_PRICE,"credit":FEATURES_CREDIT,
         "credit_percentile":"Trailing 1260 observations; minimum 252 observations",
         "credit_changes":"20- and 63-observation changes in percentage points"},
