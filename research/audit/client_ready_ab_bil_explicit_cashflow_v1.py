@@ -332,7 +332,7 @@ def main():
               "peak_to_trough_return":float(q.loc[tdate,"equity"]/q.loc[p,"equity"]-1.0),
               "worst_drawdown_in_window":float((z/z.cummax()-1.0).min())})
     # Matched SPY buy-and-hold benchmark with the same share/distribution/cost engine.
-    bnh=base_map.copy()
+    bnh=base.copy()
     bnh["state"]="BUY_AND_HOLD"
     bnh["base_risk_on"]=True
     for t in ALL:bnh[f"{t}_weight"]=1.0 if t=="SPY" else 0.0
