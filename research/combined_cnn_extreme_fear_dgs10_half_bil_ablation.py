@@ -334,6 +334,32 @@ def main():
               "peak_to_trough_return":float(e.loc[t]/e.loc[p]-1),
               "worst_drawdown_in_window":float((z/z.cummax()-1).min())})
     summary=pd.DataFrame(summaries)
+    # Matched SPY buy-and-hold benchmark on the same adjusted-close series and dates.
+    spy_r=core_close.SPY.pct_change().fillna(0.0)
+    spy_e=INITIAL*(1.0+spy_r).cumprod()
+    spy_years=(spy_e.index[-1]-spy_e.index[0]).days/365.25
+    spy_sd=spy_r.iloc[1:].std(ddof=1)
+    spy_dd=(spy_e/spy_e.cummax()-1.0).min()
+    spy_ov=spy_r.loc[spy_r.index>=pd.Timestamp("2021-02-01")]
+    spy_og=(1.0+spy_ov).cumprod()
+    spy_oy=(spy_ov.index[-1]-pd.Timestamp("2021-02-01")).days/365.25
+    spy_osd=spy_ov.std(ddof=1)
+    benchmark={"model":"SPY_B&H","variant":"BUY_AND_HOLD","yield_challenger":False,"fear_assist":False,
+      "start":str(spy_e.index[0].date()),"end":str(spy_e.index[-1].date()),"sessions":len(spy_e),
+      "ending_value":float(spy_e.iloc[-1]),"CAGR":float((spy_e.iloc[-1]/INITIAL)**(1/spy_years)-1),
+      "max_drawdown":float(spy_dd),"annualized_volatility":float(spy_sd*np.sqrt(252)),
+      "Sharpe_rf0":float(spy_r.iloc[1:].mean()/spy_sd*np.sqrt(252)),
+      "CNN_overlap_sessions":len(spy_ov),"CNN_overlap_ending_multiple":float(spy_og.iloc[-1]),
+      "CNN_overlap_CAGR":float(spy_og.iloc[-1]**(1/spy_oy)-1),
+      "CNN_overlap_max_drawdown":float((spy_og/spy_og.cummax()-1.0).min()),
+      "CNN_overlap_annualized_volatility":float(spy_osd*np.sqrt(252)),
+      "CNN_overlap_Sharpe_rf0":float(spy_ov.mean()/spy_osd*np.sqrt(252)),
+      "one_way_turnover":0.0,"allocation_changes":0,"early_entries":0,"buffered_reversal_exits":0,
+      "sentiment_assisted_entries":0,"unconfirmed_entry_signals":0,"average_BIL_target_weight":0.0,
+      "BIL_target_sessions":0,"average_IEF_target_weight":0.0}
+    summary=pd.concat([summary,pd.DataFrame([benchmark])],ignore_index=True)
+    pd.DataFrame({"date":spy_e.index,"equity":spy_e.values,"daily_return":spy_r.values}).to_csv(
+      os.path.join(a.out,"spy_buy_and_hold_benchmark.csv"),index=False)
     summary.to_csv(os.path.join(a.out,"summary.csv"),index=False)
     # Matched paired deltas vs control for each candidate.
     paired=[]
