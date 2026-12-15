@@ -521,3 +521,10 @@ Reproducible fix: `research/membership_provenance/build_membership_official_date
 For downstream true-high/low breadth, paired rebuild workflow `49552608593` uses identical pinned price and recycled-ticker inputs on baseline and corrected membership intervals. Differences are confined to 2019-04-02 and 2019-06-03. Corrected series: `/Investment_Research/sp500_true_new_high_low_corrected_membership_v2_2019.csv`.
 
 The full 155-row event ledger is not yet fully audited; keep all remaining post-2019 events provisional until independently matched to S&P DJI primary sources.
+
+
+## 7.3. SW/WRK merger price lineage and common-session lookback (2026-12-15)
+
+SW membership begins 2024-07-08 and WRK membership ends 2024-07-08, but the selected SW Yahoo history starts 2008-06-17 even though SEC/company filings say SW ordinary shares first traded on the NYSE July 8, 2024 and there was no earlier U.S. public market. SW Yahoo and WRK Tiingo histories are not interchangeable (182 common dates; adjusted-close correlation 0.763; 91.8% differ by >5%; daily return correlation 0.262). Bloomberg reported S&P's statement that WestRock was the index survivor, but the underlying S&P primary communication has not been located.
+
+At SW's first S&P membership date, 251 prior Yahoo observations span 692 calendar days and 473 SPY sessions. The high/low builder's 251-row window counts available rows, not common-market sessions. For a valid 52-week high/low feature, build a common trading-session calendar and require 251 prior actual sessions with valid prices, or use a validated corporate-action chain (one SW share plus $5 cash per WRK share). Do not directly rename WRK to SW, and do not use prelisting SW history as established NYSE SW history. The true-high/low output and prior validation remain provisional until this is resolved.
