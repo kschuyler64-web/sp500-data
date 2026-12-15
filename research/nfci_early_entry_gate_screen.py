@@ -260,7 +260,7 @@ def main():
     results=[];dailies=[];trades=[];events=[]
     for model in ["A","B"]:
         for gate in [False,True]:
-            s,d,tr,ev=simulate(close,opn,daily_nf,base,qqq,model,gate,a.start,a.end)
+            s,d,tr,ev=simulate(close,opn,rawclose,rawopen,daily_nf,base,qqq,model,gate,a.start,a.end)
             results.append(s);dailies.append(d);trades.append(tr.assign(model=model,macro_gate=gate));events.append(ev)
     summary=pd.DataFrame(results)
     summary.to_csv(out/"summary.csv",index=False)
