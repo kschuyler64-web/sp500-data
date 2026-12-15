@@ -549,3 +549,12 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Screen input SHA-256: e359d520835439a1749f3bd0f96bb7ccddd873160011cf5dd541a5ad295ce936. Last available observation in the run: 2026-12-04, value -0.422, availability date 2026-12-10.
 - Historical NFCI revisions are possible; current FRED history is not a point-in-time ALFRED vintage. This is acceptable for preliminary theory screening only. If the NFCI or a related financial-conditions theory shows material incremental value, obtain vintage/release-date history before promoting it.
 - Successful screen workflow 49557339803; artifact 16886287958; report research/NFCI_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The tested NFCI < 0 gate did not improve ending wealth or maximum drawdown and is excluded in this form; do not run threshold optimizations.
+
+
+## 2026-12-15 — Chicago Fed NFCI Credit Subindex (NFCICREDIT)
+
+- FRED series NFCICREDIT is a weekly Friday-ending credit-conditions subindex. The Chicago Fed states that positive values indicate tighter-than-average conditions for the corresponding subindex; the index is standardized around zero. It is released Wednesday at 8:30 a.m. ET for the prior Friday, with Thursday releases when a holiday affects the normal schedule.
+- Download URL: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCICREDIT
+- Preliminary screen file SHA-256: f628fb143749319264866dcb50dfce9e4304b65226ca2eeb9c4334df28f61b86. Latest observation available in the 2026-12-15 run: 2026-12-04, +0.007, released 2026-12-09; the model uses +6 calendar days as conservative availability date.
+- Historical observations are revised. Current-history FRED download is not a point-in-time ALFRED reconstruction. This is acceptable for preliminary screening only; if a related credit hypothesis proves promising, use vintage/release-date history before promotion.
+- Tested rule NFCICREDIT < 0 as an early-entry-only gate; it materially reduced ending wealth and did not improve maximum drawdown. Rejected; do not optimize the threshold. See research/NFCI_CREDIT_SUBINDEX_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md.
