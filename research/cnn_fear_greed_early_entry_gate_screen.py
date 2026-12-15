@@ -201,7 +201,7 @@ def simulate(close,opn,rawclose,rawopen,daily_fg,base_map,qqq_map,model,sentimen
         nav.append(close_nav); rets.append(dayret)
         row={"date":day,"model":model,"sentiment_gate":sentiment_gate,"state":state,
              "base_risk_on":base_risk_on,"fear_greed_score":daily_fg.loc[day,"score"],
-             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_gate_active":sentiment_gate_asof(daily_fg,day)[0]
+             "fear_greed_obs_date":daily_fg.loc[day,"obs_date"],"fear_greed_gate_active":sentiment_gate_asof(daily_fg,day)[0],
              "vol20":float(vol20.loc[day]) if pd.notna(vol20.loc[day]) else np.nan,
              "vol20_declining_3d":bool(vol_gate.loc[day]),
              "entry_fill":entry_fill if entry_fill is not None else np.nan,
