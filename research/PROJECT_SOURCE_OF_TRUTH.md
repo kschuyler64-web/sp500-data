@@ -498,3 +498,25 @@ Official SSGA NAV history and historical distribution workbooks were compared wi
 ### DGS10 release-aware timing correction (2026-12-15)
 
 The first rising-yield BIL screens used a next-calendar-day shortcut that was too early. H.15 releases at 4:15 p.m. ET on the next Federal business day; a DGS10 observation becomes usable at the close of the next XNYS session after release. Use the corrected release calendar with special closures 2018-12-05 and 2025-01-09. The authoritative half-substitution result is research/DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md (run 49564885833). Latest raw DGS10 is 4.88% for Dec11, released Dec14 after close and usable Dec15 close; latest usable at Dec14 close was 4.93% for Dec10, with 65-session change +0.10pp. Earlier one-calendar-day DGS10 screens are superseded. The current model remains risk-on, so no current allocation changes.
+
+
+## 2026-12-15 — current research frontier after corrected 2x2 ablation
+
+### Frozen client-ready candidates
+Candidate A remains the SPY/XLU 10-month monthly relative-strength model with the frozen 4% rebound / 1% buffered reversal early-entry mechanism. Candidate B adds the 14-month monthly Wilder RSI(QQQ) > RSI(SPY) risk-on leadership overlay. Neither candidate has been changed or approved for live use.
+
+### Promising challengers, not adopted
+1. CNN Extreme Fear entry assist: after the mandatory 4% SPY rebound, a previous-XNYS-session CNN Fear & Greed score <=25 may substitute for the 20-session realized-volatility-declining confirmation. Normal volatility confirmation remains sufficient. The 1% buffered reversal, saved allocation restore, and fresh-lower-close rearm are unchanged. Active only from 2021-02-01; exact prior-session observation required.
+2. DGS10 half-IEF-to-BIL defensive substitution: at completed month-end risk-off signal, if latest available DGS10 is above its value 65 XNYS sessions earlier, use 37.5% IEF /37.5% BIL /25% XLP; otherwise retain 75% IEF /25% XLP.
+3. Their combined 2x2 challenger has been screened with corrected H.15 release timing. It modestly improves full-sample ending wealth/CAGR versus control and materially improves Candidate B max drawdown, especially in the 2021+ overlap. It is a promising Candidate B risk-reduction variant but not a clear universal winner: full-sample CAGR benefit is small, it does not improve Candidate A max DD, and it does not dominate fear-assist-only on CAGR or Sharpe.
+
+Corrected 2x2 report: research/COMBINED_CNN_EXTREME_FEAR_DGS10_HALF_BIL_2X2_ABLATION_REPORT_2026-12-15.md. Valid run 49565263891; artifact 16892198801; code commit 76df0b6658ea56047bbb1c6504d432e648fc13fa. Do not use superseded combined run 49564789551; it used the premature DGS10 one-calendar-day availability mapping.
+
+### DGS10 point-in-time availability rule
+H.15 is published at 4:15 p.m. ET on the next Federal business day after the observation, after the 4:00 p.m. ET equity close. The observation is first usable by a close-based XNYS signal at the close of the next XNYS session after the H.15 release date. Standard Federal holidays plus special Board closures on 2018-12-05 and 2025-01-09 are included. Do not use obs_date+1 calendar day. Current FRED history is not a full ALFRED vintage reconstruction.
+
+### BIL input validation
+BIL Yahoo OHLC has exact XNYS session coverage 2007-05-30 to 2026-12-14 and passes an independent SSGA NAV/share-basis comparison. The 1-for-2 reverse split effective 2017-11-30 requires pre-split NAV/distribution amounts to be doubled to Yahoo current-share basis. The 234-row BIL distribution ledger matches official SSGA dates and raw amounts; one 2022-03-01 $0.022 override is flagged because SSGA workbook shows zero while independent public dividend sources corroborate it. See research/BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_LINEAGE_AUDIT_2026-12-15.md.
+
+### Next mandatory research step
+Build a **versioned explicit-cashflow 2x2 engine** for the exact frozen client-ready A/B and the four variants. Preserve exact signals and state transitions; do not alter monthly rules or the 4%/1% mechanism. For BIL, use split-adjusted current-share-basis OHLC for market fills, accrue distribution receivables to holders at ex-date, and pay receivables on the official SSGA payable date. Derive BIL record/payable dates from the official SSGA historical distributions workbook; apply the 2022-03-01 override only as a separately flagged sensitivity. Apply 5 bps per traded side. Compare COMBINED Candidate B against FEAR_ASSIST_ONLY Candidate B and CONTROL Candidate B, with the same data, cashflows, dates, and costs. Do not change the base candidates or promote the challenger until the explicit-cashflow audit is complete and the user approves.
