@@ -145,14 +145,16 @@ def build(overlay):
     elif pending_exit:
         next_target=saved.copy()
         pending_action="RESTORE_SAVED_PRE_ENTRY_ALLOCATION"
-    final_state=('ENTRY_SIGNAL_PENDING_NEXT_OPEN' if pending_entry else ('REVERSAL_SIGNAL_PENDING_NEXT_OPEN' if pending_exit else state))\n    final_running_low=None if not np.isfinite(running_low) else float(running_low)\n    return d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit
+    final_state=('ENTRY_SIGNAL_PENDING_NEXT_OPEN' if pending_entry else ('REVERSAL_SIGNAL_PENDING_NEXT_OPEN' if pending_exit else state))
+    final_running_low=None if not np.isfinite(running_low) else float(running_low)
+    return d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit
 
 reports=[]
 for model,overlay in [("A",False),("B",True)]:
     d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit=build(overlay)
     d.to_csv(O/f"candidate_{model}_daily_state.csv",index=False,float_format="%.12g")
     e.to_csv(O/f"candidate_{model}_events.csv",index=False,float_format="%.12g")
-    reports.append((model,d,e,pending_action,next_target))
+    reports.append((model,d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit))
 
 month_end=month_all.index[-1]
 prior_month=month_end-pd.DateOffset(months=10)
@@ -183,7 +185,7 @@ summary={
  "next_session":"2026-12-15"
 }
 summary["candidates"]={}
-for model,d,e,pending_action,next_target in reports:
+for model,d,e,pending_action,next_target,final_state,final_running_low,pending_entry,pending_exit in reports:
  last=d.iloc[-1]
  state=str(final_state)
  current={k:float(last[k+"_weight"]) for k in ["SPY","QQQ","IEF","XLP"]}
@@ -191,8 +193,9 @@ for model,d,e,pending_action,next_target in reports:
   "state_at_latest_close":state,"base_risk_on":bool(last.base_risk_on),
   "current_close_target":current,"pending_action":pending_action,
   "next_open_target":next_target,
-  "running_low":None if pd.isna(last.running_low) else float(last.running_low),
-  "rebound_pct":None if pd.isna(last.running_low) or not np.isfinite(last.running_low) else float(rawclose.SPY.iloc[-1]/last.running_low-1),
+  "running_low":final_running_low,
+  "rebound_pct":None if final_running_low is None else float(rawclose.SPY.iloc[-1]/final_running_low-1),
+  "pending_entry":bool(pending_entry),"pending_exit":bool(pending_exit),
   "entry_fill":None if pd.isna(last.entry_fill) else float(last.entry_fill),
   "recent_events":e.tail(10).to_dict(orient="records"),
   "event_counts":e.event.value_counts().to_dict() if len(e) else {}
