@@ -1,5 +1,8 @@
 # DGS10 13-Week Yield Trend — Defensive BIL Substitution Screen — 2026-12-15
 
+> **Preliminary timing only; superseded for DGS10 availability.** This 100% IEF-to-BIL screen used a one-calendar-day availability shortcut that was too early for H.15's 4:15 p.m. ET release. The corrected H.15-aware half-substitution screen is authoritative for the current challenger: [DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md](DGS10_H15_RELEASE_AWARE_HALF_IEF_BIL_SCREEN_2026-12-15.md), run 49564885833. The 100% replacement has not been rerun with corrected H.15 timing; do not use this report's current-signal reading as authoritative.
+
+
 **Status: PROMISING REGIME-DEPENDENT CHALLENGER; not adopted.** Candidate A and Candidate B remain unchanged.
 
 ## Hypothesis
