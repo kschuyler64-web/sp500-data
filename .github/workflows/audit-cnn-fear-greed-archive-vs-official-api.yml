@@ -1,0 +1,44 @@
+name: CNN Fear & Greed archive versus official endpoint audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/audit_cnn_fear_greed_archive_vs_official_api.py"
+      - ".github/workflows/audit-cnn-fear-greed-archive-vs-official-api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit dependencies
+        run: python -m pip install --disable-pip-version-check pandas requests
+      - name: Download pinned archive
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 4 --retry-delay 3 'https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/2e6bcba4cb7f7fd7d57c1f47738c68c1b80b67f2/fear-greed.csv' -o research_input/pinned_cnn_archive.csv
+          echo "d21365e1ac273153c94661961ab1e8e458b9c345baf2e8f2182732e455b082b1  research_input/pinned_cnn_archive.csv" | sha256sum -c -
+          git rev-parse HEAD > research_output/repository_commit.txt
+      - name: Compare pinned archive with CNN graphdata
+        run: |
+          python research/audit_cnn_fear_greed_archive_vs_official_api.py \
+            --archive research_input/pinned_cnn_archive.csv \
+            --out research_output/cnn_official_api_audit
+      - name: Upload CNN source and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnn-fear-greed-official-api-audit-${{ github.run_id }}
+          path: |
+            research_input/
+            research_output/
+          if-no-files-found: error
+          retention-days: 90
