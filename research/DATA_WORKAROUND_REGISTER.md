@@ -558,3 +558,13 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Preliminary screen file SHA-256: f628fb143749319264866dcb50dfce9e4304b65226ca2eeb9c4334df28f61b86. Latest observation available in the 2026-12-15 run: 2026-12-04, +0.007, released 2026-12-09; the model uses +6 calendar days as conservative availability date.
 - Historical observations are revised. Current-history FRED download is not a point-in-time ALFRED reconstruction. This is acceptable for preliminary screening only; if a related credit hypothesis proves promising, use vintage/release-date history before promotion.
 - Tested rule NFCICREDIT < 0 as an early-entry-only gate; it materially reduced ending wealth and did not improve maximum drawdown. Rejected; do not optimize the threshold. See research/NFCI_CREDIT_SUBINDEX_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md.
+
+
+## 2026-12-15 — CNN Fear & Greed archive and publication-lag handling
+
+- Pinned source: https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/2e6bcba4cb7f7fd7d57c1f47738c68c1b80b67f2/fear-greed.csv
+- Source repository states 2011-01-03 through 2021-01-29 is a frozen archive derived from HackingtheMarkets and OpenStockAlert; 2021-02-01 onward is refreshed from CNN's endpoint. Do not describe pre-2021 rows as direct CNN observations.
+- CNN early-entry gate test used only 2021-02-01 onward. Each observation was made available on the next XNYS session; the model uses the previous-session reading at the signal close. On any session where an exact prior-session observation was unavailable, the gate was disabled rather than forward-filling a stale value.
+- Coverage in the test: 99.9322% exact prior-session availability during 2021-02-01 through 2026-12-14. The pinned CSV ended 2026-12-11, available to the model on 2026-12-14.
+- CSV SHA-256: d21365e1ac273153c94661961ab1e8e458b9c345baf2e8f2182732e455b082b1. Test report research/CNN_FEAR_GREED_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The tested score >25 early-entry gate was rejected; no threshold tuning.
+- Note separately: the user's extreme-greed 10% trim / neutral re-entry idea is a different overlay. Older archive test used pro-rata total-portfolio trim; literal 10% of currently held leading position remains to be tested on current A/B if requested.
