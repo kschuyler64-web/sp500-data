@@ -657,3 +657,14 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Conservative availability: BAA10Y rows stamped at the 4 p.m. close are first usable on the next XNYS session. No same-close use. Current FRED series is not a complete ALFRED point-in-time vintage reconstruction; historical revisions remain a limitation.
 - Raw BAA10Y data is subject to Moody's source licensing restrictions. Fetch at runtime, hash it, do not upload or redistribute the raw series. Store derived model metrics only.
 - Screen implementation: `research/credit_spread_baa10y_incremental_screen.py`; workflow `.github/workflows/credit-spread-baa10y-screen.yml`; PR #4 merged as `8eacd11e6a44f7b74f78e9fbfe3581afcd910434`. The workflow uses the pinned Dec 15 SPY Parquet snapshot and tests price-only vs credit-only vs combined models on a 2019+ chronological holdout. No successful run is yet confirmed; manually dispatch the workflow if no automatic run appears.
+
+
+## 2026-12-15 — CBOE VIX/VIX3M options-implied term structure
+
+- Long-history public data: FRED `VIXCLS` (CBOE VIX daily close) and `VXVCLS` (CBOE S&P 500 3-month volatility daily close; VIX3M). `VXVCLS` begins 2007-12-04, so it supports a long chronological test from 2009 after warm-up.
+- Both are CBOE copyrighted/licensed series. Fetch at workflow runtime; do not retain or redistribute raw series in the artifact. Retain derived features, output metrics, and input hashes only.
+- Availability: FRED/CBOE pages show prior session's close updated around 8:38 a.m. CT on the next business day. The next XNYS session's open is a conservative usable timestamp; do not use the value on the observation date close.
+- Feature set: five-year VIX percentile; 5- and 20-session VIX change; VIX/VIX3M ratio; 5-session ratio change; inversion flag (VIX > VIX3M). A ratio >1 denotes near-term implied volatility above three-month implied volatility.
+- Implementation: `research/options_vol_term_structure_incremental_screen.py`; workflow `.github/workflows/options-vol-term-structure-screen.yml`; merged PR #5 commit `4d73445bccc24d361ef6c83710e55e43cabbfff7`. Uses pinned Dec 15 SPY Parquet hash `13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba`; train 2009 through 2018-09-30, purge 60 sessions, 2019+ holdout.
+- Latest visible Dec 11, 2026: VIX 23.25; VIX3M 24.22; ratio ~0.960 (not inverted). Values are context only, not a tested signal.
+- Workflow has not yet been confirmed executed; manually dispatch if no push run appears.
