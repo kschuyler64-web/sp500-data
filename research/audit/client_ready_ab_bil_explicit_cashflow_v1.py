@@ -173,9 +173,10 @@ def simulate_explicit(model_name,variant,base,raw_open,raw_close,bil_open,bil_cl
                   "receivable":receivable,"status":"OUTSTANDING" if receivable>0 else "NO_ENTITLEMENT"}
             entitlement_rows.append(item)
             if receivable>0:
-                receivables.append({"ticker":ev["ticker"],"ex_date":day,"payable_date":ev["payable_date"],
-                  "pay_session":ev["pay_session"],"amount":receivable,"status":"OUTSTANDING",
-                  "evidence_status":ev["evidence_status"],"override":ev["override"]})
+                receivables.append({"ticker":ev["ticker"],"ex_date":day,"record_date":ev["record_date"],
+                  "payable_date":ev["payable_date"],"pay_session":ev["pay_session"],"amount":receivable,
+                  "status":"OUTSTANDING","evidence_status":ev["evidence_status"],
+                  "override":ev["override"],"date_override":ev["date_override"]})
                 trades.append({"date":day,"event":"DIVIDEND_ACCRUAL","ticker":ev["ticker"],
                   "shares_delta":0.0,"price":float(open_px.loc[day,ev["ticker"]]),
                   "notional":receivable,"fee":0.0,"note":f"{ent:.10f} prior-close shares x {ev['amount_per_share']:.8f}"})
