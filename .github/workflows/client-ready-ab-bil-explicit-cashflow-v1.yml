@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "research/audit/client_ready_ab_bil_explicit_cashflow_v1.py"
-      - "research/audit/build_bil_cashflow_distribution_ledger.py"\n      - "research/audit/build_cnn_official_api_csv.py"
+      - "research/audit/build_bil_cashflow_distribution_ledger.py"\n      - "research/audit/build_cnn_official_api_csv.py"\n      - "research/audit/build_cnn_official_api_csv.py"
       - "research/combined_cnn_extreme_fear_dgs10_half_bil_ablation.py"
       - "research/audit/official_distributions_normalized.csv"
       - "data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv"
@@ -25,14 +25,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install explicit-cashflow dependencies
-        run: python -m pip install --disable-pip-version-check duckdb pandas numpy exchange-calendars openpyxl yfinance requests
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy exchange-calendars openpyxl yfinance requests requests
       - name: Download pinned core prices and external signals
         run: |
           mkdir -p research_input research_output
           curl -fL --retry 4 --retry-delay 3 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
           echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  research_input/prices.parquet" | sha256sum -c -
           curl -fL --retry 4 --retry-delay 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10' -o research_input/DGS10.csv
-          curl -fL --retry 4 --retry-delay 3 'https://raw.githubusercontent.com/whit3rabbit/fear-greed-data/2e6bcba4cb7f7fd7d57c1f47738c68c1b80b67f2/fear-greed.csv' -o research_input/fear-greed.csv
+          python research/audit/build_cnn_official_api_csv.py \
+            --csv-out research_input/cnn_fear_greed_official.csv \
+            --json-out research_input/cnn_official_api_response.json \
+            --summary-out research_output/cnn_official_api_summary.json
           cp research/audit/official_distributions_normalized.csv research_input/core_official_distributions.csv
           cp data/research_inputs/BIL_distribution_ledger_reconciled_2007-2026.csv research_input/BIL_distribution_screen_ledger.csv
           git rev-parse HEAD > research_output/repository_commit.txt
