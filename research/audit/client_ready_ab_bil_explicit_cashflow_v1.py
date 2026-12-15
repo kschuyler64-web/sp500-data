@@ -425,7 +425,7 @@ def main():
       "validation":validation,
       "limitations":["Uses current FRED DGS10 history with corrected H.15 release-time availability, not full ALFRED vintage reconstruction.",
         "CNN Fear & Greed is fetched from CNN official graphdata endpoint; historical revisions remain possible and no point-in-time vintage archive is provided. Exact prior-XNYS-session coverage is required.",
-        "BIL 2022-03-01 $0.022 override is flagged; sensitivity includes SSGA workbook literal zero and alternative $0.0215.",
+        "BIL 2022-03-01 $0.022 amount override is flagged; sensitivity includes SSGA workbook literal zero and alternative $0.0215. The 2008-03-03 payable-date correction is separately flagged and uses 2008-03-11, corroborated by independent dividend histories.",
         "Fractional shares, no interest on temporary cash/receivables, no taxes, spread, market impact, or custody fees."]}
     for p in out.iterdir():
       if p.is_file() and p.name not in ["run_manifest.json"]:
