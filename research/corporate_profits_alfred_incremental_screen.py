@@ -2,7 +2,6 @@
 """Point-in-time BEA corporate-profits proxy incremental-value screen."""
 from __future__ import annotations
 import argparse, hashlib, io, json, time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import duckdb
 import numpy as np
@@ -34,47 +33,65 @@ def load_spy(path):
     if d.index.duplicated().any() or d.adj_close.isna().any() or (d.adj_close<=0).any(): raise ValueError("Invalid SPY adjusted-close input")
     return d,str(src)
 
-def download_vintage(vintage):
-    params={"id":"CPATAX","vintage_date":vintage.strftime("%Y-%m-%d")}
-    last=None
-    for attempt in range(5):
-        try:
-            r=requests.get(URL,params=params,timeout=90,headers={"User-Agent":"SP500-Capital-Allocation-Research/1.0"})
-            r.raise_for_status()
-            x=pd.read_csv(io.StringIO(r.text),na_values=["."])
-            if len(x.columns)!=2: raise ValueError(f"Expected 2 ALFRED columns; got {x.columns.tolist()}")
-            x.columns=["observation_date","value"]
-            x.observation_date=pd.to_datetime(x.observation_date,errors="raise")
-            x.value=pd.to_numeric(x.value,errors="coerce")
-            x=x.dropna(subset=["value"]).sort_values("observation_date")
-            if len(x)<20: raise ValueError(f"Too few CPATAX rows for vintage {vintage.date()}: {len(x)}")
-            x["vintage_date"]=vintage
-            return x
-        except Exception as e:
-            last=e; time.sleep(min(2**attempt,16))
-    raise RuntimeError(f"Failed ALFRED vintage {vintage.date()}: {last}")
-
 def vintage_features(spy_index,workers):
+    """Retrieve point-in-time month-end snapshots in validated 12-vintage batches.
+
+    ALFRED's public graph CSV accepts repeated series IDs paired one-to-one with
+    comma-separated vintage dates. Empirical endpoint testing documented by
+    Prism Data Lab found that requests silently truncate above 12 vintages;
+    therefore every batch is capped at 12 and its full header is validated.
+    """
     idx=pd.DatetimeIndex(spy_index)
     groups=pd.Series(idx,index=idx).groupby(idx.to_period("M"))
     vintages=pd.DatetimeIndex([g.iloc[-1] for _,g in groups])
-    frames=[]
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures=[pool.submit(download_vintage,v) for v in vintages]
-        for fut in as_completed(futures): frames.append(fut.result())
-    raw=pd.concat(frames,ignore_index=True).sort_values(["vintage_date","observation_date"])
+    if len(vintages)==0 or vintages.max().date()>pd.Timestamp.today().date():
+        raise ValueError("Invalid or future ALFRED vintage dates")
+    all_frames=[]
+    batch_size=12
+    for offset in range(0,len(vintages),batch_size):
+        chunk=vintages[offset:offset+batch_size]
+        dates=[v.strftime("%Y-%m-%d") for v in chunk]
+        params={"id":",".join(["CPATAX"]*len(dates)),
+                "vintage_date":",".join(dates)}
+        response=requests.get(URL,params=params,timeout=120,
+            headers={"User-Agent":"SP500-Capital-Allocation-Research/1.0"})
+        response.raise_for_status()
+        frame=pd.read_csv(io.StringIO(response.text),na_values=["."])
+        expected=["observation_date"]+[f"CPATAX_{d.replace('-','')}" for d in dates]
+        if frame.columns.tolist()!=expected:
+            raise ValueError(
+                f"ALFRED batch header mismatch for {dates[0]}..{dates[-1]}; "
+                f"expected {expected}, received {frame.columns.tolist()}. "
+                "Refusing possible silent vintage truncation or date mislabeling.")
+        frame["observation_date"]=pd.to_datetime(frame["observation_date"],errors="raise")
+        for date,col in zip(chunk,expected[1:]):
+            one=frame[["observation_date",col]].dropna(subset=[col]).copy()
+            one.columns=["observation_date","value"]
+            one["vintage_date"]=date
+            if len(one)<20:
+                raise ValueError(f"Too few CPATAX observations for vintage {date}: {len(one)}")
+            all_frames.append(one)
+        if offset+batch_size<len(vintages):
+            time.sleep(2.1)
+    raw=pd.concat(all_frames,ignore_index=True).sort_values(
+        ["vintage_date","observation_date"])
     rows=[]
     for date,g in raw.groupby("vintage_date",sort=True):
         s=g.set_index("observation_date").value.sort_index()
         yoy=s/s.shift(4)-1
-        if yoy.notna().sum()<3: raise ValueError("Not enough history to calculate CPATAX growth")
-        rows.append({"vintage_date":date,"latest_profit_observation":s.index[-1],
+        if yoy.notna().sum()<3:
+            raise ValueError("Not enough history to calculate CPATAX growth")
+        rows.append({"vintage_date":pd.Timestamp(date),
+          "latest_profit_observation":s.index[-1],
           "latest_profit_level_saar_billions":float(s.iloc[-1]),
           "cpat_yoy_growth":float(yoy.iloc[-1]),
           "cpat_yoy_accel_2q":float(yoy.iloc[-1]-yoy.iloc[-3]),
           "vintage_observations":len(s)})
     panel=pd.DataFrame(rows).sort_values("vintage_date")
-    if panel.vintage_date.duplicated().any() or panel[PROFIT].isna().any().any(): raise ValueError("Invalid vintage feature panel")
+    if panel.vintage_date.duplicated().any() or panel[PROFIT].isna().any().any():
+        raise ValueError("Invalid vintage feature panel")
+    if len(panel)!=len(vintages):
+        raise ValueError(f"Vintage count mismatch: requested {len(vintages)}, got {len(panel)}")
     return raw,panel
 
 def panel_daily(spy,vintages):
