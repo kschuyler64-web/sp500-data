@@ -585,3 +585,17 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Latest observation used at 2026-12-14 close: 4.88% for 2026-12-11; 65-session change -0.07 percentage points. Current signal therefore does not select BIL.
 - BIL data and distribution lineage reused: Yahoo split-adjusted OHLC SHA-256 b7dcf23d3a8faf54faf387dab1a0d536564c68b045a21e2b256082f032a7afd5; SSGA reconciled distribution ledger SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a. The ledger is reconciled, but the BIL OHLC/ledger alignment was not re-audited in this run.
 - DGS10/BIL challenger results are regime-dependent and not adopted. See research/DGS10_13W_TREND_DEFENSIVE_BIL_SUBSTITUTION_SCREEN_2026-12-15.md.
+
+
+## 2026-12-15 — official SSGA BIL NAV/distribution reconciliation
+
+- Official NAV history workbook: https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-bil.xlsx (SHA-256 a131ea8e91354abc93849b2e797b105aeee20b4908c83cdf1be566105c9da115).
+- Official historical distribution workbook: https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx (SHA-256 7012b78bb2fea80ba3c341f571c26e22a90f60923a94cabfcf6ed2c900efdc3a).
+- Yahoo BIL OHLC SHA-256 7a3d4e67f50017d15d1b390f406a556f59736b14573eb606429fd4e3df859c39; existing ledger SHA-256 a630442ac2452eed9a822298f4926b2487d89752714d8a77e7d353109c420d6a.
+- Official NAV has 4,921 rows; Yahoo has 4,918 XNYS sessions; all Yahoo dates have NAV. Three extra NAV dates (2012-10-29, 2012-10-30, 2014-04-18) are non-XNYS exchange closures.
+- NAV share-basis split adjustment: multiply SSGA NAV by 2 before 2017-11-30, 1 from 2017-11-30 onward. Median Yahoo/NAV ratio is 2.00008 before and 1.00007 after; all ledger split factors match.
+- After split adjustment, average Yahoo market premium is +0.0090%, median +0.0059%; maximum +0.6491% on 2008-09-29, minimum -0.2738% on 2008-12-29. These are market price/NAV divergences, not automatically data errors.
+- Yahoo close+distribution vs SSGA NAV+distribution mean absolute daily return difference 1.51 bps, 95th percentile 4.46 bps; cumulative total-return multiple difference -0.00089x (about -0.089%) over full history. BIL market-price data is broadly consistent with official NAV.
+- Distribution ledger has 234 ex-dates; official SSGA workbook has 234; no missing/extra dates. Raw amounts match 234/234. One split-adjusted exception is 2022-03-01: ledger retains a $0.022 override although the SSGA workbook row is zero. Public dividend sources corroborate $0.022 (one vendor says $0.0215); keep the override flagged, not described as directly confirmed by SSGA.
+- Audit report: research/BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_AND_DGS10_TIMING_AUDIT_2026-12-15.md. Script research/audit_bil_official_nav_distribution_lineage.py; workflow .github/workflows/audit-bil-official-nav-distribution-lineage.yml.
+- DGS10 H.15 release at 4:15pm ET is after equity close; the next-calendar-day availability convention used for the monthly signal is appropriate for post-close calculation and next-session execution. Current observation 4.88% (2026-12-11), 65-session change -0.07pp as of 2026-12-14.
