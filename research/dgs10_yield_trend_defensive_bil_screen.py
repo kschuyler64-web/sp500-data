@@ -95,13 +95,13 @@ def load_inputs(parquet,dgs_csv,bil_csv,bil_dist_csv,start,end):
     date_col=next((c for c in dgs.columns if c.lower() in ("observation_date","date")),None)
     val_col=next((c for c in dgs.columns if c.upper()=="DGS10"),None)
     if date_col is None or val_col is None:raise ValueError(f"Unexpected DGS10 columns: {dgs.columns.tolist()}")
-    dgs["obs_date"]=pd.to_datetime(dgs[date_col],errors="coerce")
+    dgs["obs_date"]=pd.to_datetime(dgs[date_col],errors="coerce").astype("datetime64[ns]")
     dgs["yield10"]=pd.to_numeric(dgs[val_col],errors="coerce")
     dgs=dgs.dropna(subset=["obs_date","yield10"]).sort_values("obs_date")
     if dgs.obs_date.duplicated().any():raise ValueError("Duplicate DGS10 observations")
     # Treasury daily observations are treated as available the next calendar day,
     # conservatively preventing same-day post-close data from leaking into signals.
-    dgs["available_date"]=dgs.obs_date+pd.Timedelta(days=1)
+    dgs["available_date"]=(dgs.obs_date+pd.Timedelta(days=1)).astype("datetime64[ns]")
     warm_dates=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2007-01-03",end)).tz_localize(None)
     daily_dgs=pd.merge_asof(pd.DataFrame({"date":warm_dates}).sort_values("date"),
         dgs[["available_date","obs_date","yield10"]].sort_values("available_date"),
