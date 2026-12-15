@@ -453,3 +453,8 @@ The first new macro theory, NFCI < 0 as an early-entry-only gate, was screened o
 Prior negative results remain in force for their exact tested definitions: 200-day breadth exit, weekly VIX expansion exit, short-term one-month SPY/XLU momentum exit, and 10-month absolute trend replacement gate. Do not rerun them unchanged. Sentiment tests already completed on older strategy variants are not automatically equivalent to the current client-ready A/B plus 4%/1% mechanism; any sentiment retest must state the specific incremental question and preserve the current model rules.
 
 Research discipline: one clearly defined theory per run; no threshold sweeps unless the user explicitly asks; compare A and B to matched controls; same dates, costs, and execution; preserve all rejected findings; no changes to frozen models without explicit user approval. The user has asked to defer deep data audits until a theory first appears promising, but do not conceal known limitations or claim a preliminary screen is audited.
+
+
+### Additional macro screen (2026-12-15)
+
+The Chicago Fed NFCI Credit Subindex below-zero early-entry gate was tested as a separate challenger and rejected. It reduced Candidate A/B ending wealth by roughly 15.5%, lowered CAGR by about 0.94 percentage points, and did not materially improve maximum drawdown. Do not use or tune this rule. See research/NFCI_CREDIT_SUBINDEX_EARLY_ENTRY_GATE_SCREEN_REPORT_2026-12-15.md. The next research arm is a separate technical confirmation filter for the existing 4%/1% early-entry mechanism, followed by a sentiment hypothesis if a defensible historical dataset and publication-timing convention are available.
