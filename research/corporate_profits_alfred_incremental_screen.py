@@ -34,12 +34,11 @@ def load_spy(path):
     return d,str(src)
 
 def vintage_features(spy_index,workers):
-    """Retrieve point-in-time month-end snapshots in validated 12-vintage batches.
+    """Retrieve point-in-time snapshots in small, retried, strictly validated batches.
 
-    ALFRED's public graph CSV accepts repeated series IDs paired one-to-one with
-    comma-separated vintage dates. Empirical endpoint testing documented by
-    Prism Data Lab found that requests silently truncate above 12 vintages;
-    therefore every batch is capped at 12 and its full header is validated.
+    The public ALFRED graph endpoint can be slow or intermittently unresponsive.
+    Small batches reduce response size; retries handle transient transport failures.
+    Every returned vintage column is validated exactly before any values are used.
     """
     idx=pd.DatetimeIndex(spy_index)
     groups=pd.Series(idx,index=idx).groupby(idx.to_period("M"))
@@ -47,15 +46,31 @@ def vintage_features(spy_index,workers):
     if len(vintages)==0 or vintages.max().date()>pd.Timestamp.today().date():
         raise ValueError("Invalid or future ALFRED vintage dates")
     all_frames=[]
-    batch_size=12
+    batch_size=3
+    session=requests.Session()
+    headers={"User-Agent":"SP500-Capital-Allocation-Research/1.0"}
     for offset in range(0,len(vintages),batch_size):
         chunk=vintages[offset:offset+batch_size]
         dates=[v.strftime("%Y-%m-%d") for v in chunk]
         params={"id":",".join(["CPATAX"]*len(dates)),
                 "vintage_date":",".join(dates)}
-        response=requests.get(URL,params=params,timeout=120,
-            headers={"User-Agent":"SP500-Capital-Allocation-Research/1.0"})
-        response.raise_for_status()
+        response=None
+        for attempt in range(4):
+            try:
+                response=session.get(URL,params=params,timeout=(15,75),headers=headers)
+                response.raise_for_status()
+                break
+            except (requests.Timeout,requests.ConnectionError) as exc:
+                if attempt==3:
+                    raise RuntimeError(
+                        f"ALFRED transport failed after 4 attempts for "
+                        f"{dates[0]}..{dates[-1]}: {exc}") from exc
+                wait=5*(2**attempt)
+                print(f"ALFRED transient network error for {dates[0]}..{dates[-1]}; "
+                      f"retry {attempt+1}/3 in {wait}s: {exc}",flush=True)
+                time.sleep(wait)
+        if response is None:
+            raise RuntimeError(f"No ALFRED response for batch {dates[0]}..{dates[-1]}")
         frame=pd.read_csv(io.StringIO(response.text),na_values=["."])
         expected=["observation_date"]+[f"CPATAX_{d.replace('-','')}" for d in dates]
         if frame.columns.tolist()!=expected:
@@ -72,7 +87,8 @@ def vintage_features(spy_index,workers):
                 raise ValueError(f"Too few CPATAX observations for vintage {date}: {len(one)}")
             all_frames.append(one)
         if offset+batch_size<len(vintages):
-            time.sleep(2.1)
+            time.sleep(1.5)
+    session.close()
     raw=pd.concat(all_frames,ignore_index=True).sort_values(
         ["vintage_date","observation_date"])
     rows=[]
