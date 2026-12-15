@@ -694,3 +694,24 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Limitations: current DGS10 (no ALFRED point-in-time vintage), official CNN endpoint may have historical revisions, no taxes/spread/market impact/custody fees/interest on temporary cash or receivables, fractional shares.
 - Disposition: preserve frozen Candidate A/B. Next test should decompose B combined DD benefit into DGS10/BIL substitution, CNN-assisted entry, and interaction effects with identical dates/signals/5 bps. Then test smaller IEF-to-BIL sleeve fractions and independent chronological holdout before considering promotion.
 - Input hashes and full tables are in the report; artifact hash above verified locally.
+
+
+## 2026-12-15 — BIL defensive-sleeve dose-response sensitivity
+
+- Replayed the position-level explicit cashflow engine from audit run 49610733748 over BIL substitution fractions 0%, 25%, 50%, 75%, 100% of the defensive IEF sleeve. Kept exact saved underlying states, monthly rules, early-entry/1% reversal state machine, DGS10 timing, CNN availability, OHLC, prior-close distribution entitlement, payable-date reinvestment, and 5 bps per traded side unchanged. Tested A/B, CNN assist off/on.
+- Strong reproduction check: f=0% reproduces CONTROL; f=50% reproduces HALF_BIL_ONLY and COMBINED from the official audit, to within $0.05 on ending wealth and <~2e-14 on CAGR/maxDD/Sharpe; fee totals within ~1e-9. Residuals all <7e-10. Sensitivity uses same strategy state path and accounting.
+- Candidate B, CNN assist OFF, fraction 0/25/50/75/100%:
+  - Ending value $1,064,336 / $1,044,568 / $1,023,550 / $1,002,607 / $981,749.
+  - CAGR 12.8678 / 12.7596 / 12.6423 / 12.5232 / 12.4022%.
+  - MaxDD -19.2416 / -18.6826 / -18.1343 / -17.5950 / -17.0650%.
+  - Sharpe 0.9123 / 0.9081 / 0.9026 / 0.8961 / 0.8888.
+- Candidate B, CNN assist ON:
+  - f=0: $1,100,156; 13.0592%; -19.3024% MaxDD; Sharpe .9214.
+  - f=25: $1,085,380; 12.9810%; -18.1705%; .9190.
+  - f=50: $1,069,085; 12.8935%; -17.0346%; .9154.
+  - f=75: $1,052,683; 12.8042%; -16.6643%; .9109.
+  - f=100: $1,036,186; 12.7131%; -16.6643%; .9056.
+- Versus B control, B + CNN + 25% IEF substitution gives +$21,044 ending value (+1.98%), +0.1132 pp CAGR, improves MaxDD 1.0711 pp and Sharpe +0.0067. The 50% setup yields +$4,749 (+.45%), +.0257pp CAGR, improves MaxDD 2.207pp. 75% loses $11,653 (-1.10%) and -0.0636pp CAGR, but improves MaxDD 2.5773pp. 100% loses $28,150 (-2.65%) and -0.1547pp CAGR; same maxDD as 75%, so 100% is dominated by 75% in this sample.
+- A has no full-history MaxDD improvement at any fraction because the trough remains in 2011 (before CNN sample). Higher BIL fraction reduces A CAGR/Sharpe but improves CNN-overlap drawdown and CAGR, without affecting the earlier full-history maxDD.
+- Fraction 25% is an interesting balanced challenger to carry forward for B, not an optimum and not a new baseline. Fraction 50% remains a stronger drawdown-reduction alternative. No fraction is promoted. Next validation: define 25% and 50% ahead of test, evaluate chronological holdout and all major drawdown windows. Distinguish CNN off/on effects and keep underlying state machine frozen.
+- Full local results: /mnt/data/fractional_bil_dose_response_results.csv; exact reconciliation: /mnt/data/fractional_bil_reconciliation.csv; script at /mnt/data/fractional_bil_test.py currently uses fixed /mnt/data/cf_audit path and requires refactoring before repository use.
