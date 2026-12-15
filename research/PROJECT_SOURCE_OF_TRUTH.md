@@ -488,3 +488,8 @@ The fixed half-substitution challenger uses 37.5% IEF /37.5% BIL /25% XLP in the
 ### CNN Extreme Fear entry assist — promising, not adopted (2026-12-15)
 
 A challenger allows prior-session CNN Fear & Greed <=25 to substitute for the declining 20-session realized-volatility gate after the mandatory 4% rebound. The 1% buffered reversal and saved-allocation rules remain unchanged. It improved full-sample CAGR by about 0.235pp for A and 0.236pp for B and improved Sharpe, but Candidate B max drawdown worsened slightly and the selected 2022 correction became materially worse for both candidates. Keep as a promising return-enhancement challenger only. Next test is a 2x2 ablation with the half IEF-to-BIL rising-yield defensive substitution. See research/CNN_FEAR_GREED_EXTREME_FEAR_ENTRY_ASSIST_SCREEN_REPORT_2026-12-15.md.
+
+
+### BIL input validation (2026-12-15)
+
+Official SSGA NAV history and historical distribution workbooks were compared with Yahoo BIL OHLC and the repository distribution ledger. The 2:1 NAV share-basis adjustment before 2017-11-30 and 1:1 thereafter is confirmed; all ledger split factors match. Yahoo market prices and SSGA NAV total returns are closely aligned over the full history (cumulative difference about 0.089%). The 234-date distribution ledger matches the official workbook except for one flagged 2022-03-01 $0.022 override, corroborated by public dividend sources but not by the SSGA workbook row. Keep this exception flagged. The half IEF-to-BIL challenger now has sufficiently strong source validation to proceed to the combined A/B ablation and then explicit-cashflow rerun; it is still not adopted. See research/BIL_OFFICIAL_SSGA_NAV_DISTRIBUTION_AND_DGS10_TIMING_AUDIT_2026-12-15.md.
