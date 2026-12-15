@@ -27,20 +27,33 @@ jobs:
           curl -fL --retry 4 --retry-delay 3 -A 'Mozilla/5.0' 'https://www.ssga.com/library-content/products/fund-data/etfs/us/navhist-us-en-bil.xlsx' -o research_input/SSGA_BIL_NAV_history.xlsx
           file research_input/SSGA_BIL_NAV_history.xlsx
           sha256sum research_input/SSGA_BIL_NAV_history.xlsx > research_output/ssga_nav_sha256.txt
+          curl -fL --retry 4 --retry-delay 3 -A 'Mozilla/5.0' 'https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx' -o research_input/SSGA_historical_distributions.xlsx
+          sha256sum research_input/SSGA_historical_distributions.xlsx > research_output/ssga_distributions_sha256.txt
+          python - <<'PY'
+          import yfinance as yf
+          import pandas as pd
+          df=yf.download("BIL",start="2007-05-30",end="2026-12-15",
+                         auto_adjust=False,actions=False,progress=False,threads=False)
+          if df.empty: raise SystemExit("Yahoo returned no BIL history")
+          if isinstance(df.columns,pd.MultiIndex): df.columns=df.columns.get_level_values(0)
+          out=df[["Open","Close","Adj Close"]].rename(columns={"Open":"open","Close":"close","Adj Close":"adj_close"})
+          out.index.name="date"; out.to_csv("research_input/BIL_yahoo_OHLC.csv")
+          PY
+          sha256sum research_input/BIL_yahoo_OHLC.csv > research_output/bil_yahoo_sha256.txt
       - name: Inspect workbook and export every sheet
         run: |
           python - <<'PY'
           import pandas as pd, json, os
           p="research_input/SSGA_BIL_NAV_history.xlsx"
-          x=pd.ExcelFile(p)
-          print("SHEETS:",x.sheet_names)
           meta={}
-          for i,sheet in enumerate(x.sheet_names):
-              d=pd.read_excel(p,sheet_name=sheet,header=None)
-              d.to_csv(f"research_output/ssga_nav_sheet_{i}.csv",index=False,header=False)
-              meta[sheet]={"rows":len(d),"columns":len(d.columns),"preview":d.head(12).fillna("").astype(str).values.tolist()}
+          for label,path in [("nav","research_input/SSGA_BIL_NAV_history.xlsx"),("distributions","research_input/SSGA_historical_distributions.xlsx")]:
+              x=pd.ExcelFile(path); print(label,"SHEETS:",x.sheet_names); meta[label]={}
+              for i,sheet in enumerate(x.sheet_names):
+                  d=pd.read_excel(path,sheet_name=sheet,header=None)
+                  d.to_csv(f"research_output/{label}_sheet_{i}.csv",index=False,header=False)
+                  meta[label][sheet]={"rows":len(d),"columns":len(d.columns),"preview":d.head(15).fillna("").astype(str).values.tolist()}
           with open("research_output/workbook_inspection.json","w") as f:json.dump(meta,f,indent=2)
-          print(json.dumps(meta,indent=2)[:12000])
+          print(json.dumps(meta,indent=2)[:18000])
           PY
       - name: Upload official NAV source and inspection
         uses: actions/upload-artifact@v4
@@ -48,6 +61,8 @@ jobs:
           name: ssga-bil-official-nav-inspection-${{ github.run_id }}
           path: |
             research_input/SSGA_BIL_NAV_history.xlsx
+            research_input/SSGA_historical_distributions.xlsx
+            research_input/BIL_yahoo_OHLC.csv
             research_output/
           if-no-files-found: error
           retention-days: 90
