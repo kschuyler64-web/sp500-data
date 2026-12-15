@@ -7,6 +7,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 import exchange_calendars as xc
+from pandas.tseries.holiday import USFederalHolidayCalendar
 
 CORE=["SPY","XLU","QQQ","IEF","XLP"]
 ALL=CORE+["BIL"]
@@ -98,10 +99,20 @@ def load_inputs(parquet,dgs_csv,cnn_csv,bil_csv,bil_dist_csv,start,end):
     dgs["obs_date"]=pd.to_datetime(dgs[date_col],errors="coerce").astype("datetime64[ns]")
     dgs["yield10"]=pd.to_numeric(dgs[val_col],errors="coerce")
     dgs=dgs.dropna(subset=["obs_date","yield10"]).sort_values("obs_date")
-    dgs["available_date"]=(dgs.obs_date+pd.Timedelta(days=1)).astype("datetime64[ns]")
+    # H.15 is published on the next Federal business day at 4:15 p.m. ET,
+    # after the 4:00 p.m. ET equity-market close. A DGS10 observation is first
+    # usable at the close of the next XNYS session after its H.15 release.
+    fed_special_closures=pd.to_datetime(["2018-12-05","2025-01-09"])
+    standard_fed_holidays=USFederalHolidayCalendar().holidays(start="2006-12-15",end=end)
+    all_fed_holidays=standard_fed_holidays.union(pd.DatetimeIndex(fed_special_closures))
+    fed_business_day=pd.offsets.CustomBusinessDay(holidays=all_fed_holidays)
+    dgs["release_date"]=(dgs.obs_date+fed_business_day).astype("datetime64[ns]")
+    all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2006-12-15",end)).tz_localize(None)
+    release_idx=all_xnys.searchsorted(pd.DatetimeIndex(dgs.release_date),side="right")
+    dgs["available_date"]=[all_xnys[i] if i<len(all_xnys) else pd.NaT for i in release_idx]
     warm_dates=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2007-01-03",end)).tz_localize(None)
     daily_dgs=pd.merge_asof(pd.DataFrame({"date":warm_dates}).sort_values("date"),
-      dgs[["available_date","obs_date","yield10"]].sort_values("available_date"),
+      dgs[["available_date","release_date","obs_date","yield10"]].dropna(subset=["available_date"]).sort_values("available_date"),
       left_on="date",right_on="available_date",direction="backward")
     if daily_dgs.yield10.isna().any():raise ValueError("DGS10 does not cover warmup/test period")
     daily_dgs=daily_dgs.set_index("date")
@@ -347,6 +358,7 @@ def main():
     pd.concat(events,ignore_index=True).to_csv(os.path.join(a.out,"state_events.csv"),index=False)
     pd.DataFrame(corrections).to_csv(os.path.join(a.out,"correction_windows.csv"),index=False)
     daily_dgs.to_csv(os.path.join(a.out,"dgs10_asof_and_13w_change.csv"))
+    dgs[["obs_date","yield10","release_date","available_date"]].to_csv(os.path.join(a.out,"dgs10_release_calendar.csv"),index=False)
     daily_fg.to_csv(os.path.join(a.out,"cnn_fear_greed_asof.csv"))
     pd.DataFrame({"month":monthly.index.astype(str),"SPY_XLU_ratio":(monthly.SPY/monthly.XLU).values,
       "ratio_10m_change":ratio_change.values,"SPY_RSI14":rs_spy.values,"QQQ_RSI14":rs_qqq.values,
@@ -361,6 +373,7 @@ def main():
       "cnn_source":{"commit":CNN_COMMIT,"first_date":str(fg.obs_date.min().date()),"last_date":str(fg.obs_date.max().date()),
         "last_available":str(fg.available_date.max().date()),"exact_prior_session_coverage":float(daily_fg.loc[daily_fg.index>=pd.Timestamp("2021-02-01"),"obs_is_prev_session"].mean())},
       "dgs10_latest":{"observation_date":str(dgs.obs_date.max().date()),"latest_value":float(dgs.sort_values("obs_date").yield10.iloc[-1]),
+        "latest_release_date":str(dgs.release_date.max().date()),"latest_available_date":str(dgs.available_date.max().date()),
         "latest_asof_value":float(daily_dgs.yield10.iloc[-1]),"latest_13w_change_pp":float(daily_dgs.change_13w_pp.iloc[-1])},
       "data_period":{"start":str(dates[0].date()),"end":str(dates[-1].date()),"sessions":len(dates)},
       "inputs":{"price_sha256":hashlib.sha256(open(a.parquet,"rb").read()).hexdigest(),
