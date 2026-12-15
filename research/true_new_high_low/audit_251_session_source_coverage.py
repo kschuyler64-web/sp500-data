@@ -10,7 +10,7 @@ con.execute(f"""
  SELECT ticker,source,source_rows FROM (
   SELECT ticker,source,count(*) source_rows,
          row_number() OVER(PARTITION BY ticker ORDER BY count(*) DESC,source ASC) rn
-  FROM read_parquet('{p}') GROUP BY ticker,source
+  FROM read_parquet('{p}') WHERE high>0 AND low>0 GROUP BY ticker,source
  ) WHERE rn=1
 """)
 con.execute(f"""
@@ -18,6 +18,7 @@ con.execute(f"""
  SELECT p.date,p.ticker,p.source,c.source_rows
  FROM read_parquet('{p}') p
  JOIN source_choice c USING(ticker,source)
+ WHERE p.high>0 AND p.low>0
 """)
 con.execute("""
  CREATE TEMP TABLE spy_calendar AS
