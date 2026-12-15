@@ -253,7 +253,9 @@ def main():
     raw,close,opn,close_all=load_inputs(a.prices,a.start,a.end)
     rawclose=raw.pivot(index="date",columns="ticker",values="close").reindex(close.index)[TICKERS].astype(float)
     rawopen=raw.pivot(index="date",columns="ticker",values="open").reindex(close.index)[TICKERS].astype(float)
-    weekly_macd=weekly_macd_asof(rawclose,close.index)\n    base,qqq,monthly,ratio_change,rs_spy,rs_qqq=monthly_signals(close_all,a.start,a.end)
+    rawclose_all=raw.pivot(index="date",columns="ticker",values="close")[TICKERS].astype(float)
+    weekly_macd=weekly_macd_asof(rawclose_all,close.index)
+    base,qqq,monthly,ratio_change,rs_spy,rs_qqq=monthly_signals(close_all,a.start,a.end)
     results=[];dailies=[];trades=[];events=[]
     for model in ["A","B"]:
         for gate in [False,True]:
