@@ -138,7 +138,7 @@ def build_yield_map(dates,base_map,daily_dgs):
             ymap[period]=bool(val) if pd.notna(val) else False
     return ymap
 
-def build_base_weights(dates,rawopen,rawclose,base_map,qqq_map,yield_map,model,challenger):
+def build_base_weights(dates,rawopen,rawclose,daily_dgs,base_map,qqq_map,yield_map,model,challenger):
     vol20=rawclose.SPY.pct_change().rolling(20).std(ddof=1)*np.sqrt(252)
     vol_gate=(vol20<vol20.shift(3)).fillna(False)
     current={"SPY":1.0,"XLU":0.0,"QQQ":0.0,"IEF":0.0,"XLP":0.0,"BIL":0.0}
@@ -277,7 +277,7 @@ def main():
     summaries=[];dailies=[];states=[];events=[];corrections=[]
     for model in ["A","B"]:
         for challenger in [False,True]:
-            base,ev=build_base_weights(dates,rawopen,rawclose,base_map,qqq_map,yield_map,model,challenger)
+            base,ev=build_base_weights(dates,rawopen,rawclose,daily_dgs,base_map,qqq_map,yield_map,model,challenger)
             r,e,d,turn,changes=simulate(model,challenger,base,core_open,core_close,bil_open,bil_close,bil_dist)
             summaries.append(metric_row(model,challenger,r,e,turn,changes,base))
             dailies.append(d);states.append(base.reset_index().assign(model=model,yield_defensive_challenger=challenger))
