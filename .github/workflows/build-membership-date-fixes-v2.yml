@@ -1,0 +1,42 @@
+name: Build official-date membership corrections — BHF and FLR 2019
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-membership-date-fixes-v2.yml"
+      - "research/membership_provenance/build_membership_official_date_fixes_v2.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB
+        run: python -m pip install --disable-pip-version-check duckdb pandas pyarrow
+      - name: Download and verify frozen inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'members.parquet' --dir input
+          gh release download data --repo Johnbrick123/sp500-data --pattern 'membership_intervals.parquet' --dir input
+          echo "bcae0361a39346ad3515603d6c57b7e12a1f307459f706d08ab6a0da44327c11  input/members.parquet" | sha256sum -c -
+          echo "bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa  input/membership_intervals.parquet" | sha256sum -c -
+      - name: Build cumulative corrected membership v2
+        run: python research/membership_provenance/build_membership_official_date_fixes_v2.py
+      - name: Upload corrected version and exact manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: membership-official-date-fixes-v2-2019-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
