@@ -559,3 +559,15 @@ The SPY downside-volume distribution-day incremental screen completed using the 
 ## 2026-12-16 — New yield-curve challenger pending
 
 A distinct predictive screen is registered for Treasury curve inversion and re-steepening. Primary series: DGS10-DGS3MO (10Y-3M); confirmatory: DGS10-DGS2 (10Y-2Y). This is not a repeat of the DGS10 13-week yield-direction/BIL substitution work or the BAA10Y corporate-credit screen. Fixed feature definitions and methodology are in `research/TREASURY_YIELD_CURVE_SCREEN_SPEC_2026-12-16.md`; script is `research/treasury_yield_curve_incremental_screen.py`. Current FRED history is not a full PIT vintage reconstruction; data are conservatively aligned to the second XNYS session after observation date. Workflow attempts 49908508599 and 49908529491 failed at the checksum gate; the pin was corrected in commit 441a41dfcf341f94c9981f5cdfe2edec07970c9c to 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba. Run 49908818745 then passed input verification and downloaded all FRED inputs, but failed before analysis due to a manifest dictionary syntax error. Script corrected in commit cda0b14ed3887b84492edc41e94eff2237239394. Latest run 49909156807 is in progress; no results until its successful artifact is inspected.
+
+
+
+
+## 2026-12-16 — Treasury yield-curve screen completed and reviewed
+
+- Successful run 49909156807; artifact ID 17048533772; artifact ZIP SHA-256 `368d988127259dbcb1e9aaf954d76b153d48b1b6178b9144c344c842a81ac2de`.
+- Report: `research/TREASURY_YIELD_CURVE_SCREEN_RESULTS_2026-12-16.md` (commit f3e033eedbdfcc0f808ee72d804124d52f02ccdf).
+- Primary 10Y-3M model not promoted: adding the curve feature bundle worsened Brier and AUC for both the 5%/20-session and 8%/60-session targets.
+- 10Y-2Y combined model showed a promising improvement for 8%/60 sessions: full-holdout Brier 0.14782 -> 0.14376, AUC 0.62055 -> 0.65369, top-decile event rate 24.23% -> 32.47%; improvements also appeared in 2019-2022, 2023+, and month-end diagnostics. Short-horizon evidence was mixed.
+- Critical audit: 10Y-2Y inversion, recent-inversion, and steepening flags were all zero throughout the 2008-2018 training sample; their fitted coefficients were zero. Thus the promising 10Y-2Y result is from continuous spread level/change features, not learned inversion/re-steepening effects. The actual inversion hypothesis remains unvalidated.
+- Disposition: no portfolio overlay, no promotion, and no Candidate A/B changes. Retain continuous 10Y-2Y as exploratory follow-up; a valid inversion test needs training data containing prior inversion episodes (e.g. pre-2007 price history).
