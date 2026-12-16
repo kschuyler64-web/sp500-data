@@ -798,3 +798,11 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Raw panel SHA-256: 5897ae0ff7aa64bc6df74dcc8df8c7d67a4c1b94c8c1dd2c765b95a2c0b8b63e. Artifact 17038700982, run 49881249350, digest sha256:b2e9c15588c40ec9491aec4f203370e7cad6c68668dcd06c60fe584fc3f3de03.
 - This is an adjusted-close predictive screening panel, not an issuer-ledger distribution audit or point-in-time vendor archive. Yahoo adjustments can be revised. Preserve the exact raw panel from the artifact for reproducibility; do not silently refresh it and compare as if identical.
 - Results report: research/cross_asset/CROSS_ASSET_RISK_APPETITE_SCREEN_RESULTS_2026-12-16.md. No allocation model change and no portfolio test.
+
+
+## 2026-12-16 — Matched RF2 50-day breadth rebuild planned
+
+- Do not combine the Dec 8 breadth artifact (prices SHA 2804dfd6...) with the Dec 15 explicit-cashflow A/B prices snapshot (SHA 13a423db...). The price snapshots differ.
+- RF2 workflow uses the exact prices.parquet stored inside explicit-cashflow audit run 49610733748 artifact 16914146538; it downloads that artifact with GitHub CLI and extracts research_input/prices.parquet. It separately downloads membership_intervals.parquet from the canonical data release and requires SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa. The prices file must match SHA-256 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
+- Rebuild point-in-time 50-day breadth from these matched inputs using research/breadth_v21/build_sp500_breadth_v21.py. Validate exact 4,916 XNYS sessions 2007-06-01 through 2026-12-14, point-in-time membership, verified calendar, and >=95% price/50-day coverage on every session. No forward filling.
+- RF2 screen is not run yet. Preserve the source hashes and output breadth file in the workflow artifact; no use of the unmatched older breadth snapshot for the A/B portfolio test.
