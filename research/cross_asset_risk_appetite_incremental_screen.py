@@ -141,7 +141,7 @@ def main():
     pd.DataFrame(coefs).to_csv(out/"standardized_coefficients.csv",index=False)
     pd.concat(preds,ignore_index=True).to_csv(out/"holdout_predictions.csv",index=False)
     # Month-end-only diagnostic uses probabilities from the already-fitted daily models.
-    month_mask=test.index.is_month_end
+    month_mask=~test.index.to_period("M").duplicated(keep="last")
     month_rows=[]
     for target in ["event_dd5_20","event_dd8_60"]:
       t=test.loc[month_mask]
