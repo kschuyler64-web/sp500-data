@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/"audit"))
 import combined_cnn_extreme_fear_dgs10_half_bil_ablation as model
-import audit.client_ready_ab_bil_explicit_cashflow_v1 as engine
+import client_ready_ab_bil_explicit_cashflow_v1 as engine
 
 CORE=engine.CORE
 ALL=engine.ALL
