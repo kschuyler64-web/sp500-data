@@ -132,7 +132,7 @@ def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
                 if rebound:
                     fg_score=daily_fg.loc[day,"score"]
                     if bool(vol_gate.loc[day]):
-                        pending_entry=True
+                        pending_entry=True;state="EARLY_ENTRY_PENDING"
                     else:
                         unconfirmed+=1
         elif state=="EARLY_ACTIVE" and not pending_exit:
