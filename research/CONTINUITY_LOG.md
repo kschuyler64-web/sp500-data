@@ -846,3 +846,9 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Data source is Yahoo Finance adjusted daily closes for SPY, IWM, RSP, XLI and XLP downloaded in one run; no forward filling; common dates only. This is a predictive screen, not a portfolio accounting audit. If promising, next steps are a separate event-timing review and paired explicit-cashflow A/B portfolio test with identical dates and 5 bps per traded side.
 - Candidates A/B, monthly allocation rules, 4%/1% early-entry state machine, saved-allocation restoration, execution rules, and cost assumptions remain frozen.
 - Spec commit dbec21b460d3427de386a2067d21f481729d73cf; initial script commit 743160583e89095d9b3d5961d51864e4ea5a86fe; month-end diagnostic correction commit bc797899ff8764793ba8320fecde6221eabb3845; workflow commit ff7a04f1029ff5d1475532b741a23f63412ca9ef.
+
+
+### Cross-asset screen implementation review — 2026-12-16
+- Code review caught and corrected a forward-label endpoint issue before any run: the input panel must retain prices after the last holdout signal date so 20-/60-session outcomes can be observed. The script now downloads/retains all available data through the retrieval end date while limiting holdout signal dates to 2026-09-18. Correction commit 85a0e6bd6aa1596384f31823cf91a2a98c042870.
+- Verified month-end diagnostic selects the last available trading session in each month, not only dates that happen to be calendar month-end.
+- No workflow run is visible for the push commits at this time. Manually dispatch .github/workflows/cross-asset-risk-appetite-screen.yml; inspect the run logs and artifact before interpreting any metrics.
