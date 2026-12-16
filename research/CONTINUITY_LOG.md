@@ -899,3 +899,13 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Important continuity correction: CPATAX point-in-time profit-growth screen was already completed on 2026-12-15 and rejected. Do not restart it based on the Philadelphia Fed dataset discovery; see research/earnings/CPATAX_ALFRED_POINT_IN_TIME_INCREMENTAL_SCREEN_RESULTS_2026-12-15.md.
 - Registered next distinct predictive screen: SPY downside-volume distribution days (<= -0.20% close return and higher raw volume than prior session; 20-/63-session counts and 20-session volume share). Script/spec/workflow committed. No Actions run was returned for the app-authored workflow commit, so this is staged but NOT EXECUTED. Wait for a manual workflow dispatch or an Actions run, then inspect actual output artifact before making claims.
 - Candidate A and Candidate B remain frozen. No new allocation rule is adopted. Preserve 5 bps per traded side for any later portfolio test.
+
+
+## 2026-12-16 — Downside-volume workflow execution repair
+
+- The first downside-volume workflow run (49892089319) failed before Python analysis: the downloaded public release Parquet did not match the pinned SHA-256. No research output was generated.
+- Diagnosis: the public release URL no longer returned the exact audited historical panel expected by the pin. Integrity validation worked as intended; do not bypass it.
+- Repaired workflow to reuse the verified prices.parquet from the successful Dec. 15 A/B audit artifact (run 49610733748; artifact client-ready-ab-bil-explicit-cashflow-v1-49610733748), using the same SHA-256 verification already used by the successful RF2 workflow.
+- Workflow repair commit: 48c99abb4775cef6b5c898926726dbf6d6be0eea. Data workaround register updated in commit 0c8f223f0c9832edd071de306eb17f4aeb1f438b.
+- The GitHub API file update did not auto-trigger Actions. The repaired workflow requires a manual workflow_dispatch. Until it runs successfully and outputs are inspected, the downside-volume test remains pending and has no performance result.
+- Frozen Leading Candidate A/B unchanged; no new signal promoted.
