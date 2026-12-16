@@ -858,3 +858,15 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - The correct audited price-panel SHA-256 is `13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba`; the initial curve workflow pin had a one-character transcription error and is now corrected.
 - Run 49908818745 passed the price input verification and downloaded all three FRED rate files, but stopped before analysis due to a Python manifest dictionary syntax error. Script corrected in commit `cda0b14ed3887b84492edc41e94eff2237239394`.
 - Latest run 49909156807 is pending/in progress after the syntax fix. Do not treat any earlier run as a result. No curve metrics/artifact have yet been confirmed.
+
+
+
+
+## 2026-12-16 — Treasury yield-curve screen completed and reviewed
+
+- Successful run 49909156807; artifact ID 17048533772; artifact ZIP SHA-256 `368d988127259dbcb1e9aaf954d76b153d48b1b6178b9144c344c842a81ac2de`.
+- Report: `research/TREASURY_YIELD_CURVE_SCREEN_RESULTS_2026-12-16.md` (commit f3e033eedbdfcc0f808ee72d804124d52f02ccdf).
+- Primary 10Y-3M model not promoted: adding the curve feature bundle worsened Brier and AUC for both the 5%/20-session and 8%/60-session targets.
+- 10Y-2Y combined model showed a promising improvement for 8%/60 sessions: full-holdout Brier 0.14782 -> 0.14376, AUC 0.62055 -> 0.65369, top-decile event rate 24.23% -> 32.47%; improvements also appeared in 2019-2022, 2023+, and month-end diagnostics. Short-horizon evidence was mixed.
+- Critical audit: 10Y-2Y inversion, recent-inversion, and steepening flags were all zero throughout the 2008-2018 training sample; their fitted coefficients were zero. Thus the promising 10Y-2Y result is from continuous spread level/change features, not learned inversion/re-steepening effects. The actual inversion hypothesis remains unvalidated.
+- Disposition: no portfolio overlay, no promotion, and no Candidate A/B changes. Retain continuous 10Y-2Y as exploratory follow-up; a valid inversion test needs training data containing prior inversion episodes (e.g. pre-2007 price history).
