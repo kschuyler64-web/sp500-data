@@ -107,7 +107,7 @@ def load_inputs(parquet,dgs_csv,cnn_csv,bil_csv,bil_dist_csv,start,end):
     all_fed_holidays=standard_fed_holidays.union(pd.DatetimeIndex(fed_special_closures))
     fed_business_day=pd.offsets.CustomBusinessDay(holidays=all_fed_holidays)
     dgs["release_date"]=(dgs.obs_date+fed_business_day).astype("datetime64[ns]")
-    all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2006-12-15",end)).tz_localize(None)
+    all_xnys=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2006-12-18",end)).tz_localize(None)
     release_idx=all_xnys.searchsorted(pd.DatetimeIndex(dgs.release_date),side="right")
     dgs["available_date"]=[all_xnys[i] if i<len(all_xnys) else pd.NaT for i in release_idx]
     warm_dates=pd.DatetimeIndex(xc.get_calendar("XNYS").sessions_in_range("2007-01-03",end)).tz_localize(None)
