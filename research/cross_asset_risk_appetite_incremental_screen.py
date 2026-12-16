@@ -46,8 +46,8 @@ def download_panel():
         coverage[ticker]={"rows":int(len(s)),"first":str(s.index.min().date()),
                           "last":str(s.index.max().date())}
     panel=pd.concat(series.values(),axis=1,join="inner").sort_index()
-    panel=panel.loc[(panel.index>=pd.Timestamp("2007-01-01")) &
-                    (panel.index<=pd.Timestamp("2026-09-18"))]
+    # Retain later prices to complete forward labels for holdout signal dates through 2026-09-18.
+    panel=panel.loc[panel.index>=pd.Timestamp("2007-01-01")]
     if panel.isna().any().any() or panel.index.duplicated().any():
         raise RuntimeError("Common panel contains missing or duplicate observations")
     if len(panel)<4500: raise RuntimeError(f"Unexpectedly short common panel: {len(panel)}")
