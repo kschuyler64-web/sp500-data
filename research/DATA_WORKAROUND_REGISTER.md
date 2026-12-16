@@ -870,3 +870,14 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - 10Y-2Y combined model showed a promising improvement for 8%/60 sessions: full-holdout Brier 0.14782 -> 0.14376, AUC 0.62055 -> 0.65369, top-decile event rate 24.23% -> 32.47%; improvements also appeared in 2019-2022, 2023+, and month-end diagnostics. Short-horizon evidence was mixed.
 - Critical audit: 10Y-2Y inversion, recent-inversion, and steepening flags were all zero throughout the 2008-2018 training sample; their fitted coefficients were zero. Thus the promising 10Y-2Y result is from continuous spread level/change features, not learned inversion/re-steepening effects. The actual inversion hypothesis remains unvalidated.
 - Disposition: no portfolio overlay, no promotion, and no Candidate A/B changes. Retain continuous 10Y-2Y as exploratory follow-up; a valid inversion test needs training data containing prior inversion episodes (e.g. pre-2007 price history).
+
+
+
+
+## 2026-12-16 — Extended-history yield-curve inversion follow-up registered
+
+- The completed 2007-start screen showed 10Y-2Y inversion/recent-inversion/steepening flags were all zero in its 2008-2018 training sample. Therefore the 10Y-2Y 60-session improvement came from continuous spread level/change features, not learned inversion effects.
+- Registered a narrowly scoped follow-up that extends SPY adjusted-close history to its 1993 inception, preserving the same 10Y-3M/10Y-2Y feature definitions, 2018-09-28 training cutoff, 2019+ holdout, targets, price features, and logistic model. This is a training-coverage correction, not a threshold sweep.
+- Script: `research/treasury_yield_curve_extended_history_screen.py`; spec: `research/TREASURY_YIELD_CURVE_EXTENDED_HISTORY_SPEC_2026-12-16.md`; workflow: `.github/workflows/treasury-yield-curve-extended-history-screen.yml`.
+- Yahoo SPY adjusted-close data are downloaded and hashed per run; FRED DGS10/DGS3MO/DGS2 use the same conservative two-XNYS-session availability lag. Yahoo adjusted history is retrospectively adjusted and not a PIT raw-price feed; this is disclosed.
+- Workflow run 49909820651 is in progress. No extended-history results yet. Candidates A/B remain frozen.
