@@ -961,3 +961,15 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Script: `research/treasury_yield_curve_extended_history_screen.py`; spec: `research/TREASURY_YIELD_CURVE_EXTENDED_HISTORY_SPEC_2026-12-16.md`; workflow: `.github/workflows/treasury-yield-curve-extended-history-screen.yml`.
 - Yahoo SPY adjusted-close data are downloaded and hashed per run; FRED DGS10/DGS3MO/DGS2 use the same conservative two-XNYS-session availability lag. Yahoo adjusted history is retrospectively adjusted and not a PIT raw-price feed; this is disclosed.
 - Workflow run 49909820651 is in progress. No extended-history results yet. Candidates A/B remain frozen.
+
+
+
+
+## 2026-12-16 — Extended-history yield-curve follow-up completed
+
+- Successful run 49909820651; artifact ID 17049174763; artifact ZIP SHA-256 `343beb4359820cdc7a2e72929371306fb5ce4f99e9a0e5b7f0865cdecdbbb0c2`.
+- Report: `research/TREASURY_YIELD_CURVE_EXTENDED_HISTORY_RESULTS_2026-12-16.md` (commit 666f8492b1f52bccf662e9482511f6a8f9a00ec2).
+- Extended Yahoo SPY adjusted-close history from 1993-01-29; train 1994-01-26–2018-09-28 (6,214 observations), holdout 2019-01-02–2026-09-22 (1,941 observations). Input SHA-256 `b5f0aba038d7cb5f37b5b84af722672b4c696cf0b8ccdfcde2304a9567c97f74`.
+- The extended training sample now contains 10Y-3M and 10Y-2Y inversion/recent-inversion/steepening observations, so the binary features are learnable.
+- Result: NOT PROMOTED. 10Y-3M combined model worsens both targets. 10Y-2Y combined model has some full-holdout improvement, especially 8%/60 sessions, but reverses materially in 2023+ and is mixed at month-end. No stable incremental warning value.
+- Close this yield-curve definition; no portfolio overlay, no allocation changes, no tuning on the same holdout. Leading Candidates A/B remain frozen.
