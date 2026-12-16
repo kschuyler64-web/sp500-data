@@ -209,7 +209,8 @@ def main():
     pd.concat(trades_all,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False)
     pd.concat(entitlements_all,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False)
     if payable_status_all: pd.concat(payable_status_all,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False)
-    pd.concat(events_all,ignore_index=True).to_csv(out/"events.csv",index=False)
+    event_columns=["date","event","model","variant","rf2_variant","sentiment_assisted","entry_fill","saved_weights","signal_date","signal_close","rearm_reference"]
+    (pd.concat(events_all,ignore_index=True) if events_all else pd.DataFrame(columns=event_columns)).to_csv(out/"events.csv",index=False)
     pd.DataFrame(corrections).to_csv(out/"correction_windows.csv",index=False)
     breadth.to_csv(out/"matched_50d_breadth.csv")
     flags.to_csv(out/"rf2_daily_signal_flags.csv")
