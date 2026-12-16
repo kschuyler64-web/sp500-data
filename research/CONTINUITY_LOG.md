@@ -938,3 +938,15 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Fixed the manifest dictionary in script commit cda0b14ed3887b84492edc41e94eff2237239394. Current workflow run 49909156807 is in progress; price-panel verification passed and the FRED download/validation step is running. Inspect the final job and artifact before claiming results.
 - Prior checksum issue: the curve workflow initially had one character wrong in the pinned audited price SHA; correct SHA is 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba. Corrected in workflow commit 441a41dfcf341f94c9981f5cdfe2edec07970c9c.
 - No yield-curve results exist yet. Candidate A/B remain frozen.
+
+
+
+
+## 2026-12-16 — Treasury yield-curve screen completed and reviewed
+
+- Successful run 49909156807; artifact ID 17048533772; artifact ZIP SHA-256 `368d988127259dbcb1e9aaf954d76b153d48b1b6178b9144c344c842a81ac2de`.
+- Report: `research/TREASURY_YIELD_CURVE_SCREEN_RESULTS_2026-12-16.md` (commit f3e033eedbdfcc0f808ee72d804124d52f02ccdf).
+- Primary 10Y-3M model not promoted: adding the curve feature bundle worsened Brier and AUC for both the 5%/20-session and 8%/60-session targets.
+- 10Y-2Y combined model showed a promising improvement for 8%/60 sessions: full-holdout Brier 0.14782 -> 0.14376, AUC 0.62055 -> 0.65369, top-decile event rate 24.23% -> 32.47%; improvements also appeared in 2019-2022, 2023+, and month-end diagnostics. Short-horizon evidence was mixed.
+- Critical audit: 10Y-2Y inversion, recent-inversion, and steepening flags were all zero throughout the 2008-2018 training sample; their fitted coefficients were zero. Thus the promising 10Y-2Y result is from continuous spread level/change features, not learned inversion/re-steepening effects. The actual inversion hypothesis remains unvalidated.
+- Disposition: no portfolio overlay, no promotion, and no Candidate A/B changes. Retain continuous 10Y-2Y as exploratory follow-up; a valid inversion test needs training data containing prior inversion episodes (e.g. pre-2007 price history).
