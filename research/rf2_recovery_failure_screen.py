@@ -172,7 +172,6 @@ def main():
         summary["early_entries"]=int((events.event=="EARLY_ENTRY").sum()) if len(events) else 0
         summary["rf2_exits"]=int(events.event.isin(["RF2_A_EXIT","RF2_B_EXIT","RF2_C_EXIT"]).sum()) if len(events) else 0
         summary["buffered_reversal_exits"]=int((events.event=="BUFFERED_REVERSAL").sum()) if len(events) else 0
-        summary["rearm_events"]=int(summary["buffered_reversal_exits"]+summary["rf2_exits"])
         summary["unconfirmed_entry_signals"]=int(unconfirmed)
         summaries.append(summary)
         d["rf2_variant"]=variant;daily.append(d)
