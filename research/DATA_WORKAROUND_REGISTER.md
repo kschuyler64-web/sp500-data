@@ -835,3 +835,11 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Verified workaround: reuse the exact audited price panel from the successful December 15 client-ready A/B explicit-cashflow workflow artifact: run 49610733748, artifact client-ready-ab-bil-explicit-cashflow-v1-49610733748. The successful December 16 RF2 workflow already uses this route and verifies SHA-256 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
 - Updated .github/workflows/spy-downside-volume-distribution-screen.yml to download that artifact using gh run download, verify the exact file, and copy it into the analysis input path. Workflow update commit: 48c99abb4775cef6b5c898926726dbf6d6be0eea.
 - GitHub API-authored workflow update did not create a new Actions run as of 2026-12-16 15:19 CT. Manually dispatch the workflow from its Actions page. No volume-screen metrics exist yet.
+
+
+### Final resolution — downside-volume screen (2026-12-16)
+
+- User manually dispatched the repaired workflow. Run 49907738026 completed successfully, including the exact-artifact download, checksum verification, model execution, and output upload.
+- Results artifact `spy-downside-volume-distribution-screen-49907738026`; SHA-256 `6be6f160b23d56e541b57dce44d60c05f85d7e7a4b46a117baffa7d1639c89a9`.
+- The earlier direct release-download checksum mismatch remains a rejected source path for this pinned snapshot. Reuse the exact audited artifact and verify its checksum; do not disable integrity checks.
+- Report: `research/SPY_DOWNSIDE_VOLUME_DISTRIBUTION_SCREEN_RESULTS_2026-12-16.md`. Screen disposition: NOT PROMOTED.
