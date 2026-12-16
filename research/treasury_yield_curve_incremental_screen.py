@@ -140,7 +140,8 @@ def score_model(train,test,features,target,name):
       "fwd_ret20":test.fwd_ret20.to_numpy(),"fwd_ret60":test.fwd_ret60.to_numpy(),
       "fwd_min_dd20":test.fwd_min_dd20.to_numpy(),"fwd_min_dd60":test.fwd_min_dd60.to_numpy()})
     # Diagnostics use the same fitted model; no refitting on month-end or subperiod data.
-    month_mask=test.index.to_period("M")!=test.index.to_period("M").shift(-1)
+    periods=test.index.to_period("M")
+    month_mask=np.r_[periods[:-1]!=periods[1:], True]
     sub=[]
     for label,mask in [("month_end",month_mask),
        ("2019_2022",(test.index>=pd.Timestamp("2019-01-01"))&(test.index<pd.Timestamp("2023-01-01"))),
