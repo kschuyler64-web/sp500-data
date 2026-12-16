@@ -1,0 +1,67 @@
+name: Extended-history Treasury yield-curve inversion screen
+run-name: Extended yield-curve screen ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/treasury_yield_curve_extended_history_screen.py"
+      - "research/TREASURY_YIELD_CURVE_EXTENDED_HISTORY_SPEC_2026-12-16.md"
+      - ".github/workflows/treasury-yield-curve-extended-history-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy scikit-learn yfinance
+      - name: Download extended SPY adjusted-close history
+        run: |
+          mkdir -p research_input research_output
+          python - <<'PY'
+          import pandas as pd
+          import yfinance as yf
+          d=yf.Ticker("SPY").history(start="1993-01-29",end="2026-12-17",auto_adjust=False,actions=False)
+          if d.empty or "Adj Close" not in d.columns:
+              raise RuntimeError("Yahoo returned no SPY adjusted-close history")
+          idx=d.index
+          if getattr(idx,"tz",None) is not None:
+              d.index=idx.tz_localize(None)
+          x=d[["Adj Close"]].rename(columns={"Adj Close":"adj_close"}).copy()
+          x.index.name="date"
+          x.to_csv("research_input/SPY_extended_history.csv",float_format="%.10f")
+          print({"rows":len(x),"first":str(x.index.min().date()),"last":str(x.index.max().date()),
+                 "yfinance_version":yf.__version__})
+          assert len(x)>8000 and x.index.min()<=pd.Timestamp("1993-02-01")
+          assert x.index.max()>=pd.Timestamp("2026-09-18")
+          PY
+          sha256sum research_input/SPY_extended_history.csv
+      - name: Download FRED Treasury yield series
+        run: |
+          curl -fL --retry 4 --retry-delay 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10' -o research_input/DGS10.csv
+          curl -fL --retry 4 --retry-delay 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS3MO' -o research_input/DGS3MO.csv
+          curl -fL --retry 4 --retry-delay 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2' -o research_input/DGS2.csv
+      - name: Run extended-history chronological screen
+        run: |
+          python research/treasury_yield_curve_extended_history_screen.py \
+            --spy-csv research_input/SPY_extended_history.csv \
+            --dgs10 research_input/DGS10.csv \
+            --dgs3mo research_input/DGS3MO.csv \
+            --dgs2 research_input/DGS2.csv \
+            --out research_output/treasury_yield_curve_extended_history
+      - name: Upload derived research outputs only
+        uses: actions/upload-artifact@v4
+        with:
+          name: treasury-yield-curve-extended-history-${{ github.run_id }}
+          path: research_output/
+          if-no-files-found: error
+          retention-days: 90
