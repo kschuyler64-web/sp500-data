@@ -179,6 +179,10 @@ def main():
         trades["model"]=m;trades["variant"]=variant;trades_all.append(trades)
         entitlements["model"]=m;entitlements["variant"]=variant;entitlements_all.append(entitlements)
         if len(receivables):
+            payable_status_all.append(pd.DataFrame(receivables).assign(model=m,variant=variant))
+        trades["model"]=m;trades["variant"]=variant;trades_all.append(trades)
+        entitlements["model"]=m;entitlements["variant"]=variant;entitlements_all.append(entitlements)
+        if len(receivables):
             pd.DataFrame(receivables).assign(model=m,variant=variant).pipe(payable_status_all.append)
         if len(events):
             events["rf2_variant"]=variant;events_all.append(events)
@@ -207,6 +211,9 @@ def main():
     summary_df.to_csv(out/"summary.csv",index=False)
     pd.DataFrame(paired).to_csv(out/"paired_vs_control.csv",index=False)
     pd.concat(daily,ignore_index=True).to_csv(out/"daily_portfolio_ledger.csv",index=False)
+    pd.concat(trades_all,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False)
+    pd.concat(entitlements_all,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False)
+    if payable_status_all: pd.concat(payable_status_all,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False)
     pd.concat(trades_all,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False)
     pd.concat(entitlements_all,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False)
     if payable_status_all: pd.concat(payable_status_all,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False)
