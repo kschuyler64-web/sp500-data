@@ -47,9 +47,9 @@ def rf2_flags(rawclose,breadth):
       "sma5":sma5,"sma20":sma20,"pct_above_50d":breadth.pct_above_50d,
       "breadth_down_days_5":down.rolling(5,min_periods=5).sum(),
       "breadth_weak_3of5":breadth_weak,
-      "rf2_a":below5&below5.shift(1).fillna(False)&breadth_weak,
+      "rf2_a":below5&below5.shift(1,fill_value=False)&breadth_weak,
       "rf2_b":below20&breadth_weak,
-      "rf2_c":below20&below20.shift(1).fillna(False)&below20.shift(2).fillna(False)&breadth_weak
+      "rf2_c":below20&below20.shift(1,fill_value=False)&below20.shift(2,fill_value=False)&breadth_weak
     },index=spy.index)
 
 def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
@@ -60,7 +60,7 @@ def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
     state="MONTHLY_RISK_ON";base_risk_on=True
     saved=None;entry_fill=None;armed=True;running_low=np.inf;rearm_ref=None
     pending_entry=False;pending_exit=False;exit_signal_close=None
-    pending_entry_assisted=False;pending_exit_reason=None
+    pending_entry_assisted=False;pending_exit_reason=None;pending_exit_signal_date=None
     rows=[];events=[];unconfirmed=0
     for i,day in enumerate(dates):
         prev=dates[i-1] if i else None
@@ -77,7 +77,7 @@ def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
                     state="MONTHLY_RISK_ON";saved=None;entry_fill=None
                     armed=True;running_low=np.inf;rearm_ref=None
                     pending_entry=False;pending_exit=False;exit_signal_close=None
-                    pending_entry_assisted=False;pending_exit_reason=None
+                    pending_entry_assisted=False;pending_exit_reason=None;pending_exit_signal_date=None
                 elif state not in ("EARLY_ACTIVE","EARLY_ENTRY_PENDING","EXIT_PENDING"):
                     use_bil=bool(yield_map.get(period,False))
                     desired={"SPY":0.0,"XLU":0.0,"QQQ":0.0,
@@ -99,8 +99,9 @@ def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
             pending_exit=False
             reason=pending_exit_reason or "BUFFERED_REVERSAL"
             events.append({"date":day.date().isoformat(),"event":reason,"model":model_name,
-              "variant":variant,"signal_close":exit_signal_close,"rearm_reference":rearm_ref})
-            exit_signal_close=None;pending_exit_reason=None
+              "variant":variant,"signal_date":str(pending_exit_signal_date.date()) if pending_exit_signal_date is not None else None,
+              "signal_close":exit_signal_close,"rearm_reference":rearm_ref})
+            exit_signal_close=None;pending_exit_reason=None;pending_exit_signal_date=None
         if desired is not None: current=desired.copy()
         flag_col={"RF2_A":"rf2_a","RF2_B":"rf2_b","RF2_C":"rf2_c"}.get(variant)
         row={"date":day,"state":state,"base_risk_on":base_risk_on,
@@ -138,10 +139,10 @@ def build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,base_map,qqq_map,
             # Existing 1% reversal always has priority over RF2 on the same close.
             if close_spy<entry_fill*0.99:
                 pending_exit=True;state="EXIT_PENDING";exit_signal_close=close_spy
-                pending_exit_reason="BUFFERED_REVERSAL"
+                pending_exit_reason="BUFFERED_REVERSAL";pending_exit_signal_date=day
             elif flag_col and bool(flags.loc[day,flag_col]):
                 pending_exit=True;state="EXIT_PENDING";exit_signal_close=close_spy
-                pending_exit_reason=variant+"_EXIT"
+                pending_exit_reason=variant+"_EXIT";pending_exit_signal_date=day
     base=pd.DataFrame(rows).set_index("date")
     return base,pd.DataFrame(events),unconfirmed
 
@@ -161,7 +162,7 @@ def main():
     base_map,qqq_map,monthly,ratio_change,rs_spy,rs_qqq=model.monthly_signals(close_all)
     yield_map=model.build_yield_map(dates,base_map,daily_dgs)
     ledgers=engine.load_cashflow_ledgers(a.core_distributions,a.bil_cashflow_ledger,dates)
-    summaries=[];daily=[];events_all=[];trades_all=[];corrections=[];trigger_details=[]
+    summaries=[];daily=[];events_all=[];trades_all=[];entitlements_all=[];payable_status_all=[];corrections=[]
     for m in ["A","B"]:
       for variant in RF2_VARIANTS:
         base,events,unconfirmed=build_base_rf2(dates,rawopen,rawclose,daily_dgs,daily_fg,
@@ -175,12 +176,12 @@ def main():
         summary["unconfirmed_entry_signals"]=int(unconfirmed)
         summaries.append(summary)
         d["rf2_variant"]=variant;daily.append(d)
+        trades["model"]=m;trades["variant"]=variant;trades_all.append(trades)
+        entitlements["model"]=m;entitlements["variant"]=variant;entitlements_all.append(entitlements)
+        if len(receivables):
+            pd.DataFrame(receivables).assign(model=m,variant=variant).pipe(payable_status_all.append)
         if len(events):
             events["rf2_variant"]=variant;events_all.append(events)
-            for _,ev in events[events.event.str.endswith("_EXIT")].iterrows():
-                signal=pd.Timestamp(ev.date)-pd.Timedelta(days=1)
-                trigger_details.append({"model":m,"variant":variant,"exit_date":ev.date,
-                  "signal_date":str(signal.date()),"signal_close":ev.signal_close})
         for name,p,t in engine.EVENTS:
             p=pd.Timestamp(p);t=pd.Timestamp(t)
             if p in d.date.values and t in d.date.values:
@@ -206,6 +207,9 @@ def main():
     summary_df.to_csv(out/"summary.csv",index=False)
     pd.DataFrame(paired).to_csv(out/"paired_vs_control.csv",index=False)
     pd.concat(daily,ignore_index=True).to_csv(out/"daily_portfolio_ledger.csv",index=False)
+    pd.concat(trades_all,ignore_index=True).to_csv(out/"trade_and_event_ledger.csv",index=False)
+    pd.concat(entitlements_all,ignore_index=True).to_csv(out/"distribution_entitlement_ledger.csv",index=False)
+    if payable_status_all: pd.concat(payable_status_all,ignore_index=True).to_csv(out/"distribution_payable_status_ledger.csv",index=False)
     pd.concat(events_all,ignore_index=True).to_csv(out/"events.csv",index=False)
     pd.DataFrame(corrections).to_csv(out/"correction_windows.csv",index=False)
     breadth.to_csv(out/"matched_50d_breadth.csv")
