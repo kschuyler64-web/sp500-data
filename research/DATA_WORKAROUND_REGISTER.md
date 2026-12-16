@@ -806,3 +806,16 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - RF2 workflow uses the exact prices.parquet stored inside explicit-cashflow audit run 49610733748 artifact 16914146538; it downloads that artifact with GitHub CLI and extracts research_input/prices.parquet. It separately downloads membership_intervals.parquet from the canonical data release and requires SHA-256 bcf51260bc24cba1be9fe436ee86f10867587bdb69ce251f3060d63db64354aa. The prices file must match SHA-256 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
 - Rebuild point-in-time 50-day breadth from these matched inputs using research/breadth_v21/build_sp500_breadth_v21.py. Validate exact 4,916 XNYS sessions 2007-06-01 through 2026-12-14, point-in-time membership, verified calendar, and >=95% price/50-day coverage on every session. No forward filling.
 - RF2 screen is not run yet. Preserve the source hashes and output breadth file in the workflow artifact; no use of the unmatched older breadth snapshot for the A/B portfolio test.
+
+
+## 2026-12-16 — RF2 corrected run artifact and validation record
+
+- Corrected workflow run: 49885346558; artifact ID 17041181629; file rf2-recovery-failure-screen-49885346558.zip; 6,380,405 bytes; digest sha256:639c06442e008ee0968648591913ac056515dcc6f6905d468120956b888f088b. Downloaded to the active runtime and inspected all CSV/JSON outputs.
+- Input price file SHA-256 13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba; matched point-in-time membership SHA was pinned in workflow; rebuilt breadth SHA 89a26e08c49b3b916f218492a9488f5171716708ea018d583939faf98116736a. 4,916 sessions 2007-06-01–2026-12-14; minimum breadth coverage 98.8048%; no mismatched old breadth artifact used.
+- First run 49884652637 was a false-success from an investment-logic perspective: missing state transition prevented EARLY_ENTRY_PENDING. Corrected in commit e0a23b91468ae35a64cb99784803c377b0f4a542 with the missing transition after the volatility gate. Never use the earlier output for performance claims.
+- Corrected run bridge residual <3.5e-10 and independent NAV residual <2.4e-10. Includes daily ledger, event/trade ledger, distribution entitlement/payable records, breadth and signal flags. RF2 results rejected; see research/RF2_RECOVERY_FAILURE_RESULTS_2026-12-16.md.
+
+## 2026-12-16 — Gemini correction-risk idea inventory
+
+- User-provided hypotheses catalogued: breadth divergence; RSI/MACD negative divergence; defensive-sector rotation; moving-average failures/elevated volume; extreme bullishness/low cash; suppressed VIX; margin debt/leverage; stretched valuation; tighter financial conditions/real yields; widening credit spreads; yield-curve inversion/bear steepening; LEI/earnings revisions.
+- Avoid duplicate testing of existing rejected definitions (NFCI, NFCI Credit, BAA10Y, VIX/VIX3M, NERI/earnings revisions, cross-asset risk-appetite composite, RF2-A/B/C). Treat other ideas as hypotheses only. Separate slow vulnerability indicators from actionable near-term triggers and use point-in-time/chronological testing. No change to frozen candidates.
