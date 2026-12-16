@@ -1,0 +1,42 @@
+name: Cross-asset risk-appetite leadership incremental screen
+run-name: Cross-asset leadership screen ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cross_asset_risk_appetite_incremental_screen.py"
+      - "research/cross_asset_risk_appetite_incremental_screen_spec_2026-12-16.md"
+      - ".github/workflows/cross-asset-risk-appetite-screen.yml"
+  pull_request:
+    paths:
+      - "research/cross_asset_risk_appetite_incremental_screen.py"
+      - ".github/workflows/cross-asset-risk-appetite-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check yfinance pandas numpy scikit-learn
+      - name: Run chronological cross-asset screen
+        run: |
+          mkdir -p research_output
+          python research/cross_asset_risk_appetite_incremental_screen.py \
+            --out research_output/cross_asset_risk_appetite_screen
+      - name: Upload research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-asset-risk-appetite-screen-${{ github.run_id }}
+          path: research_output/
+          if-no-files-found: error
+          retention-days: 90
