@@ -525,3 +525,18 @@ Build a **versioned explicit-cashflow 2x2 engine** for the exact frozen client-r
 ### CNN sentiment source update (2026-12-15)
 
 Use CNN's official graphdata endpoint `https://production.dataviz.cnn.io/index/fearandgreed/graphdata/2021-02-01` for future runs. Save raw JSON and SHA-256, retain latest timestamp per date, and map observations to the next XNYS session with exact prior-session matching. The third-party archive matched 1,473/1,474 common daily scores; one threshold-crossing mismatch was 2026-12-11 (archive 24.457 vs official 27.8). On 2026-12-14 the model was MONTHLY_RISK_ON, so this mismatch did not affect the 2x2 result through that date. The official endpoint is revisable and not a point-in-time vintage archive. See research/CNN_FEAR_GREED_OFFICIAL_API_VALIDATION_2026-12-15.md.
+
+
+## 2026-12-16 — RF2 recovery-failure screen completed; all variants rejected
+
+- Corrected run 49885346558 succeeded (commit e0a23b91468ae35a64cb99784803c377b0f4a542); artifact 17041181629, ZIP digest sha256:639c06442e008ee0968648591913ac056515dcc6f6905d468120956b888f088b. The earlier run 49884652637 is invalid and withdrawn because its state machine omitted the EARLY_ENTRY_PENDING transition.
+- Matched data: 4,916 XNYS sessions, 2007-06-01–2026-12-14; exact price SHA 13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba; rebuilt point-in-time 50-day breadth SHA 89a26e08c49b3b916f218492a9488f5171716708ea018d583939faf98116736a; minimum coverage 98.8048%. Explicit cashflow engine and 5 bps per traded side; accounting residuals <5e-10.
+- Corrected baseline reproduced: A $923,979.51 / 12.0538% CAGR / -17.3169% MaxDD / Sharpe 0.9731; B $1,064,336.46 / 12.8678% / -19.2416% / 0.9123.
+- RF2-A/B/C all materially reduced ending wealth and CAGR. A variants had no MaxDD improvement at all; B RF2-A/C improved MaxDD by 2.25/2.58 pp but sacrificed 17.63%/14.29% ending value and about 1.11/0.89 pp CAGR; B RF2-B improved MaxDD only 0.14 pp. All six variants reduced Sharpe.
+- Decision: reject all three tested RF2 definitions; do not tune them on the same sample or change A/B. Full report: research/RF2_RECOVERY_FAILURE_RESULTS_2026-12-16.md. Preserve artifact and event-level ledgers.
+
+## 2026-12-16 — next hypothesis intake: multi-domain correction-risk conditions
+
+- User supplied Gemini's list of possible pre-correction conditions: breadth divergence, RSI/MACD momentum divergence, defensive-sector rotation, moving-average breakdowns/volume; extreme bullish sentiment/low cash, suppressed VIX, margin debt/leverage, stretched valuations; tightening financial conditions/real yields, widening credit spreads, yield-curve inversion/bear steepening, leading economic indicators and earnings revisions.
+- Treat these as hypotheses, not as conditions that “almost always” precede corrections. Distinguish vulnerability/valuation or macro-cycle signals from actionable near-term timing signals. The most useful next tests should measure incremental value beyond frozen Candidates A/B, use point-in-time availability, chronological holdout, and require portfolio benefit—not just in-sample association or event correlation.
+- Avoid repeating already rejected versions: NFCI and NFCI Credit early-entry gates; BAA10Y spread and VIX/VIX3M screens; earnings-revision/NERI arm (user closed it); cross-asset risk-appetite composite; and the three RF2 variants. Keep A/B frozen.
