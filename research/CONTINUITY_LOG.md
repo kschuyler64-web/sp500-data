@@ -919,3 +919,14 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Disposition: NOT PROMOTED. PRICE_PLUS_VOLUME underperformed PRICE_ONLY on Brier and AUC for both targets over the full 2019-2026 holdout; subperiod stability was poor and month-end results did not rescue the combined model. VOLUME_ONLY showed a stronger top-decile concentration for the 8%/60-session event, but lower AUC than PRICE_ONLY and no incremental benefit to the baseline.
 - Close this exact definition. Do not run a portfolio overlay or change Candidate A/B. A genuinely different hypothesis would require constituent-level volume/breadth rather than SPY ETF volume.
 - A second successful workflow run 49907571485 also exists for the repaired workflow; latest inspected artifact 49907738026 is the reference run/report.
+
+
+## 2026-12-16 — Yield-curve inversion/re-steepening screen registered
+
+- Duplicate check completed: existing DGS10 tests measure 13-week change in the 10-year yield and defensive IEF-to-BIL substitution; BAA10Y tests corporate credit stress. Neither tests Treasury curve slope/inversion. The new hypothesis is distinct.
+- Registered primary 10Y-3M spread (DGS10-DGS3MO) and confirmatory 10Y-2Y spread (DGS10-DGS2). Fixed features: current level, 20-/63-observation change, current inversion, any inversion during prior 126 observations, and positive 20-observation steepening after a recent inversion.
+- Same price-only features and drawdown targets as prior predictive screens; chronological train through 2018-09-28, holdout from 2019-01-02, L2 logistic C=1, fixed top-decile alert budget, month-end and subperiod diagnostics. No threshold sweeps.
+- FRED DGS10/DGS3MO/DGS2 are current-history downloads, not full PIT vintage panels. Conservative availability is the second XNYS session strictly after observation date, matching the previous BAA10Y FRED/H.15 after-close convention. Treasury's underlying daily curve inputs are around 3:30 p.m. ET, but this screen intentionally avoids same-day-close assumptions.
+- Script: research/treasury_yield_curve_incremental_screen.py. Spec: research/TREASURY_YIELD_CURVE_SCREEN_SPEC_2026-12-16.md. Workflow: .github/workflows/treasury-yield-curve-screen.yml.
+- First workflow run 49908508599 used the pre-fix script and is not authoritative for month-end diagnostics. Script month-end selection was corrected in commit 4aa4fea37c7960cadd501e7d8d15069645e94597. Corrected workflow run 49908529491 is currently in progress; inspect its completed artifact before reporting any results.
+- Frozen Candidates A/B unchanged; no signal promoted.
