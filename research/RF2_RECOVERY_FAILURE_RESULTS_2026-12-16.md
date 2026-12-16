@@ -8,7 +8,7 @@
 
 ## Data and execution validation
 
-- Exact matched price input SHA-256: 13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba.
+- Exact matched price input SHA-256: 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
 - Point-in-time membership file was pinned and verified by the workflow; breadth rebuilt against the same price panel. Rebuilt breadth SHA-256: 89a26e08c49b3b916f218492a9488f5171716708ea018d583939faf98116736a.
 - 4,916 XNYS sessions, 2007-06-01 through 2026-12-14. Coverage checks passed; minimum 50-day breadth coverage was 98.8048%.
 - Explicit position/share/cash/receivable accounting; 5 bps per traded side. Distribution entitlement and payable ledgers included.
