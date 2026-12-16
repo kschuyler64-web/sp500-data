@@ -738,3 +738,11 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - **WRDS/I/B/E/S**: long-history academic dataset but access-gated; not a public download in this environment.
 - **SEC XBRL**: actual earnings and company guidance filings only; not sell-side estimate revision consensus.
 - Source review: research/earnings/PUBLIC_EARNINGS_REVISION_SOURCE_REVIEW_2026-12-16.md.
+
+
+## 2026-12-16 — additional earnings estimate source audit
+
+- dAgentBase/FMP quarterly analyst consensus dataset (2016–2026) is a static snapshot of FMP's indexed estimate panel; documentation does not establish historical as-of timestamps or revision history. Its date field is not documented as a snapshot date. Not admissible as a point-in-time revision backtest source.
+- Gloom Data revisions endpoint documents point-in-time fields, but free access is limited to 10 named symbols and 30 days; broad S&P coverage and longer history require paid access. Not a no-cost full-universe solution. No paid use authorized.
+- S&P Capital IQ Estimates Snapshot is commercial PIT since 2016; I/B/E/S offers long academic history but requires WRDS/LSEG institutional access. No unrestricted free historical PIT source found in this pass.
+- Preserve the distinction: current/short-window revision data can support prospective monitoring; static historical estimate panels, latest-vintage earnings paths, analyst rating events and reported actuals are not substitutes for historical point-in-time EPS consensus revisions.
