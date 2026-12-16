@@ -930,3 +930,11 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Script: research/treasury_yield_curve_incremental_screen.py. Spec: research/TREASURY_YIELD_CURVE_SCREEN_SPEC_2026-12-16.md. Workflow: .github/workflows/treasury-yield-curve-screen.yml.
 - First workflow run 49908508599 failed before analysis because the price checksum pin had a one-character transcription error. Script month-end selection was corrected in commit 4aa4fea37c7960cadd501e7d8d15069645e94597, but run 49908529491 also failed at the same checksum gate, so neither run produced analysis results. The correct audited price SHA is 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba. Workflow checksum corrected in commit 441a41dfcf341f94c9981f5cdfe2edec07970c9c. GitHub API commit did not dispatch a new run; manual dispatch is required. No yield-curve metrics exist yet.
 - Frozen Candidates A/B unchanged; no signal promoted.
+
+
+## 2026-12-16 — Yield-curve screen execution repair
+
+- The corrected-checksum run 49908818745 passed the audited price-panel integrity check and downloaded all three FRED inputs (DGS10 16,223 non-null observations; DGS3MO 11,321; DGS2 12,631; each through 2026-12-15), but the Python screen stopped before calculations due to an unmatched closing brace in the run-manifest dictionary (IndentationError at line 230). No metrics were produced.
+- Fixed the manifest dictionary in script commit cda0b14ed3887b84492edc41e94eff2237239394. Current workflow run 49909156807 is in progress; price-panel verification passed and the FRED download/validation step is running. Inspect the final job and artifact before claiming results.
+- Prior checksum issue: the curve workflow initially had one character wrong in the pinned audited price SHA; correct SHA is 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba. Corrected in workflow commit 441a41dfcf341f94c9981f5cdfe2edec07970c9c.
+- No yield-curve results exist yet. Candidate A/B remain frozen.
