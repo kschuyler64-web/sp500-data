@@ -851,3 +851,10 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - FRED downloads: DGS10, DGS3MO, DGS2 as separate CSVs. Calculate same-date 10Y-3M and 10Y-2Y spreads; align each spread conservatively to the second XNYS session strictly after observation date. This mirrors the after-close FRED/H.15 convention already used in the BAA10Y screen.
 - Important caveat: current FRED history is not a complete PIT vintage reconstruction. Daily Treasury yields are generally not revised, but occasional recording errors can be corrected. Keep this limitation in the results report.
 - Workflow: `.github/workflows/treasury-yield-curve-screen.yml`. Runs 49908508599 and 49908529491 both failed before analysis because the workflow had a one-character checksum transcription error. The correct audited price SHA is 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba. Script month-end selection was corrected in commit 4aa4fea37c7960cadd501e7d8d15069645e94597; workflow checksum corrected in commit 441a41dfcf341f94c9981f5cdfe2edec07970c9c. Manual dispatch is still required. No results are available.
+
+
+### Yield-curve workflow execution notes (2026-12-16)
+
+- The correct audited price-panel SHA-256 is `13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba`; the initial curve workflow pin had a one-character transcription error and is now corrected.
+- Run 49908818745 passed the price input verification and downloaded all three FRED rate files, but stopped before analysis due to a Python manifest dictionary syntax error. Script corrected in commit `cda0b14ed3887b84492edc41e94eff2237239394`.
+- Latest run 49909156807 is pending/in progress after the syntax fix. Do not treat any earlier run as a result. No curve metrics/artifact have yet been confirmed.
