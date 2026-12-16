@@ -830,7 +830,7 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 
 ## 2026-12-16 — Downside-volume screen: verified price-source reuse
 
-- Initial run: GitHub Actions run 49892089319 failed at the input-integrity step, before the analysis script ran. The release URL download completed (225.8 MB), but its SHA-256 did not match the workflow's pinned value. This is a source-version/integrity mismatch, not a model result.
+- Initial run: GitHub Actions run 49892089319 failed at the input-integrity step, before the analysis script ran. The release URL download completed (225.8 MB), but its SHA-256 did not match the workflow's pinned value. The workflow's configured expected hash did not match the verified hash already used for the audited panel in RF2. The most likely cause is a checksum transcription error in the new workflow; the downloaded file itself was not accepted or independently established as a different dataset. This is not a model result.
 - Do not remove or relax the checksum check and do not silently accept the newly downloaded release file.
 - Verified workaround: reuse the exact audited price panel from the successful December 15 client-ready A/B explicit-cashflow workflow artifact: run 49610733748, artifact client-ready-ab-bil-explicit-cashflow-v1-49610733748. The successful December 16 RF2 workflow already uses this route and verifies SHA-256 13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba.
 - Updated .github/workflows/spy-downside-volume-distribution-screen.yml to download that artifact using gh run download, verify the exact file, and copy it into the analysis input path. Workflow update commit: 48c99abb4775cef6b5c898926726dbf6d6be0eea.
