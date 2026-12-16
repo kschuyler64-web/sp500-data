@@ -909,3 +909,13 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Workflow repair commit: 48c99abb4775cef6b5c898926726dbf6d6be0eea. Data workaround register updated in commit 0c8f223f0c9832edd071de306eb17f4aeb1f438b.
 - The GitHub API file update did not auto-trigger Actions. The repaired workflow requires a manual workflow_dispatch. Until it runs successfully and outputs are inspected, the downside-volume test remains pending and has no performance result.
 - Frozen Leading Candidate A/B unchanged; no new signal promoted.
+
+
+## 2026-12-16 — Downside-volume screen completed and closed
+
+- User confirmed the manual launch was completed. Successful run 49907738026; artifact `spy-downside-volume-distribution-screen-49907738026`; artifact SHA-256 `6be6f160b23d56e541b57dce44d60c05f85d7e7a4b46a117baffa7d1639c89a9`.
+- Source was the exact audited A/B price panel reused from run 49610733748 and verified at SHA-256 `13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba`. Workflow checksum and analysis steps succeeded.
+- Results report: `research/SPY_DOWNSIDE_VOLUME_DISTRIBUTION_SCREEN_RESULTS_2026-12-16.md` (commit 11fd93580bb5222cf6025c3972dda3cbb02540e0).
+- Disposition: NOT PROMOTED. PRICE_PLUS_VOLUME underperformed PRICE_ONLY on Brier and AUC for both targets over the full 2019-2026 holdout; subperiod stability was poor and month-end results did not rescue the combined model. VOLUME_ONLY showed a stronger top-decile concentration for the 8%/60-session event, but lower AUC than PRICE_ONLY and no incremental benefit to the baseline.
+- Close this exact definition. Do not run a portfolio overlay or change Candidate A/B. A genuinely different hypothesis would require constituent-level volume/breadth rather than SPY ETF volume.
+- A second successful workflow run 49907571485 also exists for the repaired workflow; latest inspected artifact 49907738026 is the reference run/report.
