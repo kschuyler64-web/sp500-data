@@ -226,7 +226,7 @@ def main():
       "limitations":["FRED current-history downloads are not full point-in-time ALFRED vintage reconstructions. Treasury daily yields are generally not revised, but occasional recording errors can be corrected; this residual vintage risk remains.",
         "T10Y3M and T10Y2Y are related curve definitions, not independent hypotheses. The 10Y-3M model is primary; 10Y-2Y is a confirmatory replication.",
         "Overlapping forward labels make adjacent daily observations dependent; metrics are screening diagnostics, not formal independent-trial inference.",
-        "This is a predictive screen, not a portfolio simulation. Candidates A and B remain unchanged."]},
+        "This is a predictive screen, not a portfolio simulation. Candidates A and B remain unchanged."],
       "inputs":{"prices_sha256":sha256(a.parquet),"dgs10_sha256":sha256(a.dgs10),
         "dgs3mo_sha256":sha256(a.dgs3mo),"dgs2_sha256":sha256(a.dgs2)},
       "outputs":{}}
