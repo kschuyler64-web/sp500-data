@@ -904,7 +904,7 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 ## 2026-12-16 — Downside-volume workflow execution repair
 
 - The first downside-volume workflow run (49892089319) failed before Python analysis: the downloaded public release Parquet did not match the pinned SHA-256. No research output was generated.
-- Diagnosis: the public release URL no longer returned the exact audited historical panel expected by the pin. Integrity validation worked as intended; do not bypass it.
+- Diagnosis: the new workflow's configured checksum differed from the verified checksum used by the successful RF2 workflow for the audited historical panel. This is likely a checksum transcription error; the downloaded release file was not accepted as a research input. Integrity validation worked as intended; do not bypass it.
 - Repaired workflow to reuse the verified prices.parquet from the successful Dec. 15 A/B audit artifact (run 49610733748; artifact client-ready-ab-bil-explicit-cashflow-v1-49610733748), using the same SHA-256 verification already used by the successful RF2 workflow.
 - Workflow repair commit: 48c99abb4775cef6b5c898926726dbf6d6be0eea. Data workaround register updated in commit 0c8f223f0c9832edd071de306eb17f4aeb1f438b.
 - The GitHub API file update did not auto-trigger Actions. The repaired workflow requires a manual workflow_dispatch. Until it runs successfully and outputs are inspected, the downside-volume test remains pending and has no performance result.
