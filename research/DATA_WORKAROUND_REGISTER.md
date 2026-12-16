@@ -790,3 +790,11 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Fed paper sample: 118 quarterly observations, March 1994–September 2023. Accessible-materials ZIP is linked on official page but direct retrieval failed in this environment; no claim that it contains raw I/B/E/S data.
 - Preliminary visual event read: deep negative NERI plunges appear around 2001–02, 2008–09, 2020 and 2022 weakness periods, but the chart alone cannot establish lead time. The core test is whether NERI deterioration precedes drawdowns early enough to be actionable, not whether it correlates with recession/drawdown periods.
 - Decision: use live 1985–2026 chart as primary aggregate source for preliminary digitization/screen, completed monthly observations only. Distinguish NERI level, 3-month change and persistence. Evaluate temporal ordering and false alarms before incremental predictive performance. No threshold optimization, portfolio overlay or baseline changes. Zacks direct inquiry remains approved but unsent pending connected email action.
+
+
+## 2026-12-16 — Cross-asset risk-appetite screen data snapshot
+
+- Yahoo Finance adjusted daily closes downloaded in a single yfinance 1.8.0 run for SPY, IWM, RSP, XLI, XLP. All five series had 5,272 rows from 2006-01-03 through 2026-12-16; common session panel had 5,021 rows from 2007-01-03 through 2026-12-16. No forward filling; intersection of dates only.
+- Raw panel SHA-256: 5897ae0ff7aa64bc6df74dcc8df8c7d67a4c1b94c8c1dd2c765b95a2c0b8b63e. Artifact 17038700982, run 49881249350, digest sha256:b2e9c15588c40ec9491aec4f203370e7cad6c68668dcd06c60fe584fc3f3de03.
+- This is an adjusted-close predictive screening panel, not an issuer-ledger distribution audit or point-in-time vendor archive. Yahoo adjustments can be revised. Preserve the exact raw panel from the artifact for reproducibility; do not silently refresh it and compare as if identical.
+- Results report: research/cross_asset/CROSS_ASSET_RISK_APPETITE_SCREEN_RESULTS_2026-12-16.md. No allocation model change and no portfolio test.
