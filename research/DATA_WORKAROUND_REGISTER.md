@@ -843,3 +843,11 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Results artifact `spy-downside-volume-distribution-screen-49907738026`; SHA-256 `6be6f160b23d56e541b57dce44d60c05f85d7e7a4b46a117baffa7d1639c89a9`.
 - The earlier direct release-download checksum mismatch remains a rejected source path for this pinned snapshot. Reuse the exact audited artifact and verify its checksum; do not disable integrity checks.
 - Report: `research/SPY_DOWNSIDE_VOLUME_DISTRIBUTION_SCREEN_RESULTS_2026-12-16.md`. Screen disposition: NOT PROMOTED.
+
+
+## 2026-12-16 — Treasury yield-curve screen inputs
+
+- Uses the exact audited SPY price panel from A/B audit run 49610733748, artifact `client-ready-ab-bil-explicit-cashflow-v1-49610733748`, with pinned SHA-256 `13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba`.
+- FRED downloads: DGS10, DGS3MO, DGS2 as separate CSVs. Calculate same-date 10Y-3M and 10Y-2Y spreads; align each spread conservatively to the second XNYS session strictly after observation date. This mirrors the after-close FRED/H.15 convention already used in the BAA10Y screen.
+- Important caveat: current FRED history is not a complete PIT vintage reconstruction. Daily Treasury yields are generally not revised, but occasional recording errors can be corrected. Keep this limitation in the results report.
+- Workflow: `.github/workflows/treasury-yield-curve-screen.yml`. First run 49908508599 used the pre-fix month-end diagnostic code; corrected run 49908529491 includes the month-end index fix and is the authoritative run if successful. Do not report the first run as final.
