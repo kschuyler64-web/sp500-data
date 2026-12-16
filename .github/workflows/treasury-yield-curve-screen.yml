@@ -32,7 +32,7 @@ jobs:
           mkdir -p research_input/audit research_input research_output
           gh run download 49610733748 --repo "${{ github.repository }}" --name client-ready-ab-bil-explicit-cashflow-v1-49610733748 --dir research_input/audit
           test -s research_input/audit/research_input/prices.parquet
-          echo "13a423db743ec878d99a7babddee7dab3267ad151bfb83b836822fe12eee81ba  research_input/audit/research_input/prices.parquet" | sha256sum -c -
+          echo "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  research_input/audit/research_input/prices.parquet" | sha256sum -c -
           cp research_input/audit/research_input/prices.parquet research_input/prices.parquet
       - name: Download FRED Treasury yield series
         run: |
