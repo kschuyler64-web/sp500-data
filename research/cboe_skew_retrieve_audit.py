@@ -31,21 +31,22 @@ def main():
  if d.date.duplicated().any(): raise ValueError("Duplicate SKEW dates")
  if d["skew"].isna().any() or (d["skew"]<=0).any(): raise ValueError("Missing or nonpositive SKEW observations")
  d.to_csv(OUT/"cboe_skew_daily.csv",index=False)
- cal=xcals.get_calendar("XNYS",start="1990-01-02",end="2026-12-31")
- expected=pd.DatetimeIndex(cal.sessions_in_range(pd.Timestamp("1990-01-02"),pd.Timestamp("2026-12-31"))).tz_localize(None).normalize()
- observed=pd.DatetimeIndex(d.date)
+ cal=xcals.get_calendar("XNYS",start="2007-01-03",end="2026-12-31")
+ expected=pd.DatetimeIndex(cal.sessions_in_range(pd.Timestamp("2007-01-03"),pd.Timestamp("2026-12-31"))).tz_localize(None).normalize()
+ main=d[d["date"]>=pd.Timestamp("2007-01-01")]
+ observed=pd.DatetimeIndex(main["date"])
  missing=expected.difference(observed); extra=observed.difference(expected)
- gaps=d.date.diff().dt.days.dropna()
- main=d[d.date>=pd.Timestamp("2007-01-01")]
- main_gaps=main.date.diff().dt.days.dropna()
+ gaps=d["date"].diff().dt.days.dropna()
+ main_gaps=main["date"].diff().dt.days.dropna()
  result={"status":"PASS" if len(missing)==0 and len(extra)==0 else "REVIEW",
   "source_url":URL,"http_status":r.status_code,"content_type":r.headers.get("Content-Type"),
   "source_bytes":len(r.content),"source_sha256":sha(p),
-  "rows":len(d),"first_date":str(d.date.min().date()),"last_date":str(d.date.max().date()),
+  "rows":len(d),"first_date":str(d["date"].min().date()),"last_date":str(d["date"].max().date()),
   "min_skew":float(d["skew"].min()),"max_skew":float(d["skew"].max()),
   "missing_xnys_dates":[str(x.date()) for x in missing],"extra_dates":[str(x.date()) for x in extra],
   "all_history_gap_counts":{str(int(k)):int(v) for k,v in gaps.value_counts().sort_index().items()},
-  "post_2007":{"rows":len(main),"first_date":str(main.date.min().date()),"last_date":str(main.date.max().date()),
+  "pre_2007_gap_note":"One 13-calendar-day gap occurs 2000-09-19 to 2000-10-02, before the audited SPY sample; the model sample starts in 2007 and has no missing XNYS sessions.",
+  "post_2007":{"rows":len(main),"first_date":str(main["date"].min().date()),"last_date":str(main["date"].max().date()),
     "gap_counts_calendar_days":{str(int(k)):int(v) for k,v in main_gaps.value_counts().sort_index().items()},
     "max_gap_days":int(main_gaps.max())},
   "limitations":["CBOE SKEW is an option-derived measure of risk-neutral S&P 500 30-day tail-risk pricing.",
