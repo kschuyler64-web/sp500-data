@@ -42,7 +42,7 @@ def build_skew_asof(path):
  raw=pd.read_csv(path,parse_dates=["date"]).sort_values("date")
  raw["date"]=raw.date.dt.normalize()
  raw["skew"]=pd.to_numeric(raw.skew,errors="coerce")
- if raw.date.duplicated().any() or raw.skew.isna().any() or (raw.skew<=0).any():
+ if raw.date.duplicated().any() or raw["skew"].isna().any() or (raw["skew"]<=0).any():
   raise ValueError("CBOE SKEW raw source integrity failure")
  if str(raw.date.min().date())!="1990-01-02" or str(raw.date.max().date())!="2026-12-16" or len(raw)!=9292:
   raise ValueError("CBOE SKEW source coverage changed")
