@@ -78,7 +78,7 @@ Month-end results are based on only 93 observations and 17 events per target; th
 
 ## Interpretation
 
-The positioning variables may describe market structure, but this particular fixed representation of E-mini S&P 500 Leveraged Money and Asset Manager net positioning does not add usable warning information beyond the fixed SPY price features under this test. The challenger also becomes substantially overconfident in the upper predicted-risk tail, which is consistent with the weaker Brier scores and poor top-decile precision.
+The positioning variables may describe market structure, but this particular fixed representation of E-mini S&P 500 Leveraged Money and Asset Manager net positioning does not add usable warning information beyond the fixed SPY price features under this test. The challenger also becomes substantially overconfident in the upper predicted-risk tail. In the highest probability decile, the price-plus-COT model's mean predicted probability was 57.0% versus a 13.4% observed rate for the 5% event, and 58.3% versus a 9.3% observed rate for the 8% event. The price-only comparator was also imperfectly calibrated, but its highest-decile predicted/observed rates were 43.1%/26.3% and 26.9%/22.7%, respectively. The COT augmentation materially worsened this upper-tail overconfidence.
 
 **Disposition: NOT PROMOTED / close this feature definition.** Do not optimize alternative lookbacks, thresholds, spreads, or categories against this holdout. Do not run a portfolio backtest. Keep Leading Candidate A and B frozen.
 
@@ -89,7 +89,7 @@ The positioning variables may describe market structure, but this particular fix
 - Retrieval workflow: .github/workflows/cftc-tff-retrieve-validate.yml.
 - Screen workflow: .github/workflows/cftc-tff-incremental-screen.yml.
 - Initial screen run: 50148508841; artifact 17161415832; ZIP SHA-256 f5d07a933e9dcaa79080a7caf4d17b65dc544152a58726c58a5c7eb8a10308b3.
-- A subsequent reproducibility run adds explicit calibration-decile output; its artifact identifier and final hashes are recorded in the continuity log after completion.
+- Final reproducibility run: 50148674114; artifact 17161150180; ZIP SHA-256 832e19686e9ebe29e972bca6ad3627ca53696399d941d09a19875a35f1b1dcb7. This run adds calibration-decile output and successfully re-runs retrieval, validation, source verification, and the complete model screen.
 
 ## Limitations
 
