@@ -1133,3 +1133,19 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - A partial pre-2020 test would not cover the required 2023+ holdout and cannot be repaired with current snapshots. No model test run.
 - Assessment: research/NYSE_BREADTH_DATA_AVAILABILITY_2026-12-17.md (commit 1d74a0).
 - Status: **DATA-BLOCKED / NOT TESTED**. Reopen only with a complete consistent historical export or explicit paid-data authorization. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — NY Fed ACM 10-year term premium screen completed: NOT PROMOTED
+
+- Official NY Fed ACM workbook downloaded. Workbook SHA-256 726f633a54664b4aa4e46961420ff209c69d4a0cadda68fa174ac735cb3f6464; normalized ACM Daily CSV SHA-256 61d03722eebd5af018d681c207ef8022e63b951f57d36906864da93410182b27. 16,341 daily rows, 1961-06-14–2026-12-16; ACMTP10 range -1.6658 to +5.2802 percentage points.
+- Post-2007: 4,994 source rows, 2007-01-02–2026-12-16. Treasury-data calendar differs from XNYS: 38 XNYS sessions have no same-day ACM observation and 11 ACM source dates fall outside XNYS. Preserve all source rows; map each source observation to the next XNYS open; if multiple source dates map to one XNYS session, use the latest source date; carry forward last estimate on XNYS sessions with no new observation, stale flag retained. Max as-of age four calendar days.
+- Data audit run 50158018132; artifact 17164563426; ZIP SHA-256 ec210d2ac4cab430e850e91ee5a75317cc1354406ee9299f6b40de741e6eb1db.
+- Frozen features: five-session mean of latest available ACMTP10 and 21-session change. Training 2008-01-02–2018-09-28 (2,706 obs); holdout 2019-01-02–2026-09-18 (1,939 obs). Matched price-only comparator; StandardScaler training only; L2 logistic C=1; fixed top-decile alert budget.
+- Full holdout 5%/20-session: price-only Brier 0.13240, AUC 0.65755, precision 28.35%, recall 18.21%, FPR 8.49%; price+ACM Brier 0.13607, AUC 0.56868, precision 32.47%, recall 20.86%, FPR 8.00%. Top-decile alert set improved but overall AUC/Brier deteriorated sharply.
+- Full holdout 8%/60-session: price-only Brier 0.14782, AUC 0.62055, precision 24.23%, recall 13.95%, FPR 9.18%; price+ACM Brier 0.14863, AUC 0.59356, precision 24.74%, recall 14.24%, FPR 9.11%. Negligible top-decile improvement with worse overall metrics.
+- Stability diagnostics inconsistent; 5% AUC worsens in month-end, 2019-2022 and 2023+; 8% 2023+ AUC improves but month-end and 2019-2022 worsen. No portfolio test.
+- Critical caveat: ACMTP10 is a model estimate and the workbook is a current historical snapshot, not a point-in-time vintage archive. The NY Fed says these are not official estimates of the Bank, its President, the Federal Reserve System, or the FOMC.
+- Screen run 50158387648; artifact 17163054859; ZIP SHA-256 cfd32441d51a6428186502548e76824134eb883efeb0c1fcc7c8d341ca85182e.
+- Reports: research/ACM_TERM_PREMIUM_DATA_READINESS_2026-12-17.md (commit d657d5e46bf884f65c1f65b71327ddb43d0b48ef); research/ACM_TERM_PREMIUM_SCREEN_RESULTS_2026-12-17.md (commit 26dcf206b3c756729c9b64876a712136d0e07163); preregistration research/ACM_TERM_PREMIUM_SCREEN_SPEC_2026-12-17.md.
+- Scripts/workflows: research/acm_term_premium_retrieve_audit.py; research/acm_term_premium_incremental_screen.py; .github/workflows/acm-term-premium-audit.yml; .github/workflows/acm-term-premium-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** No maturity or threshold sweeps; no portfolio backtest. Leading Candidates A and B remain frozen.
