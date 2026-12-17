@@ -1,0 +1,54 @@
+name: NY Fed ACM term premium incremental screen
+run-name: ACM term premium screen ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/acm_term_premium_incremental_screen.py"
+      - ".github/workflows/acm-term-premium-incremental-screen.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas numpy scikit-learn exchange-calendars xlrd
+      - name: Download audited ACM daily source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research_input/acm
+          gh run download 50158018132 --repo "${{ github.repository }}" --name acm-term-premium-audit-50158018132 --dir research_input/acm
+          ACM_CSV="$(find research_input/acm -name acm_10y_term_premium_daily.csv -print -quit)"
+          test -s "$ACM_CSV"
+          echo "ACM_CSV=$ACM_CSV" >> "$GITHUB_ENV"
+      - name: Download exact pinned SPY panel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research_input/spy
+          gh run download 49907738026 --repo "${{ github.repository }}" --name spy-downside-volume-distribution-screen-49907738026 --dir research_input/spy
+          SPY_CSV="$(find research_input/spy -name spy_adjusted_close_and_volume_input.csv -print -quit)"
+          test -s "$SPY_CSV"
+          echo "SPY_CSV=$SPY_CSV" >> "$GITHUB_ENV"
+      - name: Run preregistered ACM term premium incremental screen
+        run: |
+          python research/acm_term_premium_incremental_screen.py \
+            --spy "$SPY_CSV" \
+            --acm "$ACM_CSV" \
+            --out research_output/acm_term_premium_incremental_screen
+      - name: Upload ACM term premium screen package
+        uses: actions/upload-artifact@v4
+        with:
+          name: acm-term-premium-screen-${{ github.run_id }}
+          path: research_output/acm_term_premium_incremental_screen/
+          if-no-files-found: error
+          retention-days: 90
