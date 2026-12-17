@@ -268,3 +268,20 @@ Separate reported results from reproduced calculations and verified input data. 
 - Reports: research/CBOE_VVIX_DATA_READINESS_2026-12-17.md (commit 39d62d9567720f7210d80de9094788bcba120b6d); research/CBOE_VVIX_SCREEN_RESULTS_2026-12-17.md (commit 17bbdb8dcbfe4d0e0844318f569b0519d4f665d0); preregistration research/CBOE_VVIX_SCREEN_SPEC_2026-12-17.md.
 - Scripts/workflows: research/cboe_vvix_retrieve_audit.py; research/cboe_vvix_incremental_screen.py; .github/workflows/cboe-vvix-audit.yml; .github/workflows/cboe-vvix-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** No alternative windows or VVIX/VIX ratios tested; no portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — VIX-implied minus realized-variance screen completed: NOT PROMOTED
+
+- Official CBOE VIX history retrieved: 9,339 rows, 1990-01-02–2026-12-16; source SHA-256 402538483cd50855371517550f0af31fdc036a1ee2659d251b4fbe5bc20ece35. The file contains 34 non-XNYS dates (mostly U.S. market holidays); these were preserved in raw history but excluded from the SPY-aligned panel.
+- Post-2007 CBOE history has 5,021 XNYS sessions, 2007-01-03–2026-12-16, with no missing XNYS dates. XNYS-only model CSV SHA-256 60a26903e3a6a8a523d1323c05df862f041c0dba1d413ca35c1d7084edb3ac65.
+- Data audit run 50156795416; artifact 17163648041; ZIP SHA-256 d9537de3f5a66bb085f9430f58de888a0c5db77bfee0313cafdf686854551633.
+- FRED VIXCLS cross-check was attempted but timed out at the public FRED host; no FRED values used. CBOE remains the primary source.
+- Frozen features: VIX-implied annualized variance (VIX/100)^2 minus 21-session annualized SPY realized variance (rolling sample variance of adjusted-close log returns * 252); five-session mean and five-session absolute change. Both features shifted to next XNYS session.
+- Matched training 2008-01-02–2018-09-28 (2,706 observations); holdout 2019-01-02–2026-09-18 (1,939 observations). Same price-only baseline and rows; StandardScaler training only; L2 logistic C=1; fixed top-decile alert budget.
+- Full holdout 5%/20-session: price-only Brier 0.13240, AUC 0.65755, precision 28.35%, recall 18.21%, FPR 8.49%; price+VRP Brier 0.13183, AUC 0.65802, precision 26.29%, recall 16.89%, FPR 8.74%.
+- Full holdout 8%/60-session: price-only Brier 0.14782, AUC 0.62055, precision 24.23%, recall 13.95%, FPR 9.18%; price+VRP Brier 0.15338, AUC 0.63913, precision 19.59%, recall 11.28%, FPR 9.74%.
+- The 5% target shows negligible Brier/AUC improvement offset by worse top-decile performance. The 8% target's AUC improves but Brier and top-decile metrics worsen materially. Not robust; no portfolio backtest.
+- Screen run 50157056846; artifact 17164720612; ZIP SHA-256 4653fc1c1a00c0eff4bcf09dba0ed231f0274dec259769e43e5f1d6ce54b108e.
+- Reports: research/CBOE_VIX_VRP_DATA_READINESS_2026-12-17.md (commit 8abbdd7e5ad7a24e3398b41d336335c5448346f8); research/CBOE_VIX_VRP_SCREEN_RESULTS_2026-12-17.md (commit d3cb9b77a4875f6f1ad460e6a8dddc32deeb62d2); preregistration research/CBOE_VIX_REALIZED_VARIANCE_SCREEN_SPEC_2026-12-17.md.
+- Scripts/workflows: research/cboe_vix_retrieve_audit.py; research/cboe_vix_fred_crosscheck.py; research/cboe_vix_vrp_incremental_screen.py; .github/workflows/cboe-vix-audit.yml; .github/workflows/cboe-vix-fred-crosscheck.yml; .github/workflows/cboe-vix-vrp-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** Do not tune alternative realized-volatility windows or VRP thresholds; no portfolio backtest. Leading Candidates A and B remain frozen.
