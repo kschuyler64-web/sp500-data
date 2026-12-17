@@ -68,7 +68,7 @@ def load_spy(path):
 
 def load_aaii(path):
     raw = pd.read_excel(path, sheet_name="SENTIMENT", header=3, engine="xlrd")
-    date_col = "Reported Date"
+    date_col = "Date"
     if date_col not in raw.columns or not {"Bullish", "Neutral", "Bearish"}.issubset(raw.columns):
         raise ValueError(f"AAII sheet schema changed: {list(raw.columns)}")
     raw["report_date"] = pd.to_datetime(raw[date_col], errors="coerce").dt.normalize()
