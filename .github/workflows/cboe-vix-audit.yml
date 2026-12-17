@@ -1,0 +1,32 @@
+name: CBOE VIX history retrieval and audit
+run-name: CBOE VIX audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cboe_vix_retrieve_audit.py"
+      - ".github/workflows/cboe-vix-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas exchange-calendars
+      - name: Retrieve and audit official CBOE VIX history
+        run: python research/cboe_vix_retrieve_audit.py
+      - name: Upload source and validation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cboe-vix-audit-${{ github.run_id }}
+          path: research_output/cboe_vix_audit/
+          if-no-files-found: warn
+          retention-days: 90
