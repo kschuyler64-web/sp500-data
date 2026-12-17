@@ -40,17 +40,17 @@ def build_skew_asof(path):
  actual=sha(path)
  if actual!=EXPECTED_SKEW_SHA: raise ValueError(f"CBOE SKEW source hash mismatch: {actual}")
  raw=pd.read_csv(path,parse_dates=["date"]).sort_values("date")
- raw["date"]=raw.date.dt.normalize()
- raw["skew"]=pd.to_numeric(raw.skew,errors="coerce")
- if raw.date.duplicated().any() or raw["skew"].isna().any() or (raw["skew"]<=0).any():
+ raw["date"]=raw["date"].dt.normalize()
+ raw["skew"]=pd.to_numeric(raw["skew"],errors="coerce")
+ if raw["date"].duplicated().any() or raw["skew"].isna().any() or (raw["skew"]<=0).any():
   raise ValueError("CBOE SKEW raw source integrity failure")
- if str(raw.date.min().date())!="1990-01-02" or str(raw.date.max().date())!="2026-12-16" or len(raw)!=9292:
+ if str(raw["date"].min().date())!="1990-01-02" or str(raw["date"].max().date())!="2026-12-16" or len(raw)!=9292:
   raise ValueError("CBOE SKEW source coverage changed")
- model_raw=raw.loc[raw.date>=pd.Timestamp("2007-01-01")].copy()
+ model_raw=raw.loc[raw["date"]>=pd.Timestamp("2007-01-01")].copy()
  cal=xcals.get_calendar("XNYS",start="2007-01-03",end="2026-12-31")
  sessions=pd.DatetimeIndex(cal.sessions_in_range(pd.Timestamp("2007-01-03"),pd.Timestamp("2026-12-16"))).tz_localize(None).normalize()
  expected_missing=pd.DatetimeIndex(pd.to_datetime(KNOWN_MISSING))
- observed=pd.DatetimeIndex(model_raw.date)
+ observed=pd.DatetimeIndex(model_raw["date"])
  missing=sessions.difference(observed); extra=observed.difference(sessions)
  if set(missing)!=set(expected_missing) or len(extra)>0:
   raise ValueError(f"Unexpected SKEW missing/extra sessions: missing={[str(x.date()) for x in missing]}, extra={[str(x.date()) for x in extra]}")
@@ -158,8 +158,8 @@ def main():
  manifest={"screen":"CBOE SKEW Index incremental downside-warning screen",
   "source_url":"https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv",
   "inputs":{"cboe_skew_normalized_csv_sha256":sha(a.skew),"spy_csv_sha256":sha(a.spy)},
-  "CBOE_source":{"rows":len(raw),"first_date":str(raw.date.min().date()),"last_date":str(raw.date.max().date()),
-   "post_2007_source_rows":int((raw.date>=pd.Timestamp("2007-01-01")).sum()),
+  "CBOE_source":{"rows":len(raw),"first_date":str(raw["date"].min().date()),"last_date":str(raw["date"].max().date()),
+   "post_2007_source_rows":int((raw["date"]>=pd.Timestamp("2007-01-01")).sum()),
    "known_missing_sessions":KNOWN_MISSING,"handling":"Carry forward last published close for one session only in as-of panel; stale_flag retained; raw source unchanged.",
    "availability":"Next XNYS session open after trade date"},
   "features":SKEW,
