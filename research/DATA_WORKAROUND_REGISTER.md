@@ -916,3 +916,17 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Decision: **DATA-BLOCKED — NOT TESTED**, not rejected. A prospective archive can be captured from now forward, but it cannot validate a long historical strategy.
 - Assessment: `research/FINRA_MARGIN_DEBT_DATA_AVAILABILITY_ASSESSMENT_2026-12-17.md` (commit 83a8ec832fbe45fbbc50b852eca005dc10f4979c).
 - Frozen Candidates A/B unchanged; no model or allocation change.
+
+
+## 2026-12-17 — CFTC TFF S&P 500 positioning screen registered
+
+- Investigated CFTC Commitments of Traders as the next distinct leverage/positioning hypothesis after FINRA margin debt proved data-blocked.
+- Official CFTC TFF Futures Only view confirms E-mini S&P 500 futures (contract code 13874A) and fields for open interest, Asset Manager positions, and Leveraged Money positions. Use the Futures Only filtered view (dataset gpe5-46if), not TFF_All, which combines futures-only and futures/options records.
+- TFF was introduced in July 2010. CFTC's 2006–2010 historical TFF extension uses later trader classifications (backcasting), so the test excludes all report dates before 2010-07-22.
+- CFTC states old weekly reports were generally Tuesday-position / Friday 3:30 p.m. ET publications, but no complete historical release-date list is retained. A fixed report-date + 7 calendar day knowledge lag, followed by next XNYS open, is preregistered. This is deliberately conservative and will not be shortened after results are seen.
+- Important current regime change: CFTC began semiweekly publication on 2026-12-16 (Monday positions published Wednesday; Wednesday positions published Friday). Exclude report dates on/after 2026-12-14 from the historical weekly test; any future monitoring needs separate semiweekly timing logic.
+- TFF categories are imperfect proxies: Leveraged Money typically includes hedge funds/CTAs/CPOs and other money managers; Asset Manager includes institutional investors. Classification is by predominant business purpose, not necessarily the intent of each futures position. CFTC also notes that classifications can change.
+- Fixed four-feature specification: Leveraged Money net position / OI; Asset Manager net position / OI; and four-report changes in each. Compare only against the previously fixed price-only predictor, using existing 5%/20-session and 8%/60-session targets, chronological train through 2018-09-28 and holdout from 2019-01-02. No thresholds or feature sweeps.
+- Assessment: `research/CFTC_TFF_POSITIONING_DATA_READINESS_2026-12-17.md` (commit 3caf42aa33e907b9302d8e2be639cec90fc89826).
+- Preregistered spec: `research/CFTC_TFF_POSITIONING_SCREEN_SPEC_2026-12-17.md` (commit bb93b68bb04ae5fefc879bfedaf80d956722e1b9).
+- Status: registered, not executed. Next step is raw data retrieval and validation; stop if the contract/report-date series, fields, or weekly completeness do not pass. Frozen Leading Candidates A/B unchanged.
