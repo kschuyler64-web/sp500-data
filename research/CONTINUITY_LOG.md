@@ -1073,3 +1073,20 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Assessment: research/NAAIM_EXPOSURE_INDEX_DATA_AVAILABILITY_2026-12-17.md (commit 1f23d9e6a5).
 - Official sources: https://naaim.org/programs/naaim-exposure-index/ and https://naaim.org/programs/naaim-exposure-index/faqs/.
 - Status: **DATA-BLOCKED / NOT TESTED**. Reassess only if a lawful full-history export is supplied or paid access is explicitly authorized. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — CBOE SKEW Index screen completed: NOT PROMOTED
+
+- Official CBOE SKEW history file downloaded and audited. 9,292 rows, 1990-01-02–2026-12-16; normalized source SHA-256 a918b97b1786f7416c23351a71b98fa424d2ae30f4d127265e9b8a32d5cd059e; original source SHA-256 1ec2fb82681a3281fc7bc18ab97e47ffadfa43f1b25940d7e482ffde65e10746.
+- Post-2007 series: 5,016 rows, 2007-01-03–2026-12-16. Five isolated missing XNYS sessions: 2011-02-09, 2017-09-14, 2018-12-03, 2019-07-05, 2024-11-29. Raw source left unchanged; daily as-of panel carries the last published close for one session only and marks stale. One 13-calendar-day gap in 2000 is before the model sample. Audit status PASS_WITH_REVIEW.
+- Audit run 50154198949; artifact 17161958111; ZIP SHA-256 43ac28247284e813f4caa264f4d4f6ed0c85f613b1ca6e2c2b4c6ad67c150154.
+- Frozen features: 5-session mean of latest available SKEW close and 5-session absolute change. Daily close available next XNYS session open.
+- Matched training 2008-01-02–2018-09-28 (2,706 observations); holdout 2019-01-02–2026-09-18 (1,939 observations). Same price-only baseline, same dates, same targets; StandardScaler training only; L2 logistic C=1; fixed top-decile alert budget.
+- Full holdout 5%/20-session: price-only Brier 0.13240, AUC 0.65755, precision 28.35%, recall 18.21%, FPR 8.49%; price+SKEW Brier 0.13245, AUC 0.64103, precision 27.84%, recall 17.88%, FPR 8.55%.
+- Full holdout 8%/60-session: price-only Brier 0.14782, AUC 0.62055, precision 24.23%, recall 13.95%, FPR 9.18%; price+SKEW Brier 0.15392, AUC 0.54512, precision 18.56%, recall 10.68%, FPR 9.86%.
+- Both targets and all subperiod/month-end diagnostics worsened; 8% target materially worsened. No portfolio backtest.
+- Important methodology caveat: CBOE's 2025 consultation results stated that SKEW methodology modification was appropriate and further work would follow. Its Oct 5, 2026 second consultation proposed a new method and restatement from 2013-01-22. No final implementation/effective-date notice was found in official sources checked as of 2026-12-17. Future restatement may create a structural break. Official docs: https://cdn.cboe.com/resources/release_notes/2025/Consultation-Results-Regarding-Proposed-Changes-to-the-Cboe-SKEW-Index-SKEW-.pdf and https://cdn.cboe.com/resources/release_notes/2026/Consultation-Regarding-Proposed-Changes-to-the-Cboe-SKEW-Index-Part-2.pdf.
+- Screen run 50154712844; artifact 17162529230; ZIP SHA-256 eac5760212f63491a4b14d497fe447036495ef882997cf86e9429fd6a2bccfa6.
+- Reports: research/CBOE_SKEW_DATA_READINESS_2026-12-17.md (commit 2a6d36dcf83f39a3b4d2e99535ce065ba9d79d74); research/CBOE_SKEW_SCREEN_RESULTS_2026-12-17.md (commit 5f7b41787d8244fd85e710994e4780cee2a89f7c); preregistration research/CBOE_SKEW_SCREEN_SPEC_2026-12-17.md.
+- Scripts/workflows: research/cboe_skew_retrieve_audit.py; research/cboe_skew_incremental_screen.py; .github/workflows/cboe-skew-audit.yml; .github/workflows/cboe-skew-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** No thresholds or feature sweeps, no portfolio backtest. Leading Candidates A and B remain frozen.
