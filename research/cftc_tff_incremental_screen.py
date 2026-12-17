@@ -195,9 +195,23 @@ def main():
             metrics.append(m); predictions.append(p)
         diagnostics_rows.extend(diagnostics(pd.concat(predictions[-2:], ignore_index=True), test, target))
     pred = pd.concat(predictions, ignore_index=True)
+    calibration_rows = []
+    for (target, model_name), group0 in pred.groupby(["target", "model"]):
+        group = group0.sort_values("probability").reset_index(drop=True).copy()
+        group["probability_decile"] = pd.qcut(
+            group.index + 1, 10, labels=False, duplicates="drop"
+        ) + 1
+        for decile, bucket in group.groupby("probability_decile"):
+            calibration_rows.append({
+                "target": target, "model": model_name,
+                "probability_decile": int(decile), "n": len(bucket),
+                "mean_predicted_probability": float(bucket.probability.mean()),
+                "observed_event_rate": float(bucket.observed_event.mean())
+            })
     pd.DataFrame(metrics).to_csv(out / "holdout_metrics.csv", index=False)
     pred.to_csv(out / "holdout_predictions.csv", index=False)
     pd.DataFrame(diagnostics_rows).to_csv(out / "diagnostic_metrics.csv", index=False)
+    pd.DataFrame(calibration_rows).to_csv(out / "calibration_deciles.csv", index=False)
     cot.to_csv(out / "cftc_tff_features_by_report.csv", index=False)
     daily_out = d.reset_index(names="date")
     daily_out[["date", "cot_report_date", "cot_age_calendar_days"] + PRICE + COT +
