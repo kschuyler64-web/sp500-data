@@ -631,3 +631,21 @@ A distinct predictive screen is registered for Treasury curve inversion and re-s
 - Assessment: `research/CFTC_TFF_POSITIONING_DATA_READINESS_2026-12-17.md` (commit 3caf42aa33e907b9302d8e2be639cec90fc89826).
 - Preregistered spec: `research/CFTC_TFF_POSITIONING_SCREEN_SPEC_2026-12-17.md` (commit bb93b68bb04ae5fefc879bfedaf80d956722e1b9).
 - Status: registered, not executed. Next step is raw data retrieval and validation; stop if the contract/report-date series, fields, or weekly completeness do not pass. Frozen Leading Candidates A/B unchanged.
+
+
+## 2026-12-17 — CFTC TFF S&P 500 positioning screen completed: NOT PROMOTED
+
+- Retrieved official CFTC TFF Futures Only dataset gpe5-46if for E-MINI S&P 500 contract 13874A. The resolved API fields were report_date_as_yyyy_mm_dd, contract_market_name, cftc_contract_market_code, open_interest_all, asset_mgr_positions_long/short, and lev_money_positions_long/short.
+- Raw retrieval/validation run 50148082367 succeeded; artifact 17160476882; ZIP SHA-256 5aa2e0a6bf1171efa9a19e70f4271da9f98eb8faf1dd96c5b3ec7db794f0b67a. Retrieved 855 records / 855 unique dates from 2010-07-27 through 2026-12-08. No duplicate dates, identity mismatches, missing required values, nonpositive OI, or negative positions.
+- Six report-date intervals were 8 calendar days; none exceeded 14 days: 2012-12-31→2013-01-08, 2017-07-03→2017-07-11, 2018-12-31→2019-01-08, 2020-12-21→2020-12-29, 2023-07-03→2023-07-11, and 2025-11-10→2025-11-18. No synthetic weekly observations were added. Daily as-of panel carries forward only the latest published report; maximum report age was 14 calendar days.
+- Raw JSON SHA-256 cc0ac39ecc9bdb05be85e557ece02e05b26c83f19a81a63e032eafcd9166c1bf; normalized CSV SHA-256 16e345c42c7dc74f33e9cf97bf04ba784ad7ab00e4674bb5604891e7005715a0.
+- Availability remained exactly as preregistered: report date + 7 calendar days, then next XNYS session on or after that date. First report 2010-07-27; first available session 2010-08-03. Weekly sample ends 2026-12-08 and excludes the semiweekly reporting regime.
+- Incremental screen uses exactly four features: Leveraged Money net/OI; Asset Manager net/OI; four-report absolute change in each. No spreads, alternate horizons, thresholds, or category sweeps.
+- Exact prior audited SPY input was reused (CSV SHA-256 7d3e87cdf7b94478e58737252c63c81740bed7a8792df8cd5a1f4a174c0537f6). Matched training sample 2010-08-31–2018-09-28 (2,035 observations); holdout 2019-01-02–2026-09-18 (1,939 observations). Price-only and price-plus-COT models use identical dates and rows, StandardScaler fitted on training only, L2 logistic regression C=1.0, and fixed top-decile alert budget.
+- Full holdout 5%/20-session event: price-only Brier 0.1486, AUC 0.5309, top-decile precision 26.29%, recall 16.89%, FPR 8.74%; price+COT Brier 0.1578, AUC 0.5267, precision 13.40%, recall 8.61%, FPR 10.26%.
+- Full holdout 8%/60-session event: price-only Brier 0.1530, AUC 0.5500, precision 22.68%, recall 13.06%, FPR 9.36%; price+COT Brier 0.1853, AUC 0.4131, precision 9.28%, recall 5.34%, FPR 10.99%.
+- Brier worsened in every reported month-end and subperiod comparison. In the top predicted-risk decile, price+COT mean predicted probabilities were 57.0% vs 13.4% observed for the 5% event, and 58.3% vs 9.3% observed for the 8% event; the COT augmentation substantially worsened upper-tail overconfidence.
+- Final reproducibility workflow run 50148674114 succeeded; artifact 17161150180; ZIP SHA-256 832e19686e9ebe29e972bca6ad3627ca53696399d941d09a19875a35f1b1dcb7. It includes raw CFTC JSON, metadata, normalized CSV, validation summary, per-report features, daily aligned panel, predictions, metrics, subperiod/month-end diagnostics, and calibration deciles.
+- Result report: research/CFTC_TFF_POSITIONING_SCREEN_RESULTS_2026-12-17.md (commit 9ac64584d86202884865815f1348b047d5769620).
+- Reproducible scripts/workflows: research/cftc_tff_retrieve_validate.py; research/cftc_tff_incremental_screen.py; .github/workflows/cftc-tff-retrieve-validate.yml; .github/workflows/cftc-tff-incremental-screen.yml.
+- Decision: **NOT PROMOTED; close this feature definition.** No portfolio backtest is authorized or warranted. Do not tune variants against this holdout. Leading Candidates A and B remain frozen and unchanged.
