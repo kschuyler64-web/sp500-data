@@ -1,0 +1,32 @@
+name: SEC insider transactions sample audit
+run-name: SEC insider sample audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/sec_insider_sample_audit.py"
+      - ".github/workflows/sec-insider-sample-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas
+      - name: Inspect 2007 Q1 and 2026 Q3 SEC datasets
+        run: python research/sec_insider_sample_audit.py
+      - name: Upload sample archives and schema audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sec-insider-sample-audit-${{ github.run_id }}
+          path: research_output/sec_insider_sample_audit/
+          if-no-files-found: warn
+          retention-days: 90
