@@ -23,6 +23,7 @@ jobs:
       - name: Retrieve and audit full CBOE index put-call history
         run: python research/cboe_index_put_call_retrieve_audit.py
       - name: Upload raw source and audited combined history
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: cboe-index-put-call-audit-${{ github.run_id }}
