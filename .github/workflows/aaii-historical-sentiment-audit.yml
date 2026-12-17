@@ -1,0 +1,31 @@
+name: AAII historical sentiment workbook audit
+run-name: AAII historical workbook audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/aaii_historical_sentiment_audit.py"
+      - ".github/workflows/aaii-historical-sentiment-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parsing dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas xlrd
+      - name: Retrieve and audit historical AAII workbook
+        run: python research/aaii_historical_sentiment_audit.py
+      - name: Upload raw workbook and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: aaii-historical-sentiment-audit-${{ github.run_id }}
+          path: research_output/aaii_historical_audit/
+          if-no-files-found: error
+          retention-days: 90
