@@ -32,7 +32,7 @@ No alternative moving-average lengths, thresholds, z-scores, percentile bands, o
 - Reuse the exact audited SPY adjusted-close panel from the prior downside-volume screen.
 - Fixed SPY price features: 20-session momentum, 20-session annualized volatility, distance from 252-session high, and distance from 50-session average.
 - Training ends 2018-09-28; holdout starts 2019-01-02 and ends 2026-09-18.
-- Training begins at the first date when both the four fixed price features and the two post-2012 CBOE features are available; expected first usable date is around 2012-06-08.
+- Training begins at the first date when both the four fixed price features and the two post-2012 CBOE features are available; expected first usable date is around 2012-06-11.
 - Price-only comparator and price-plus-CBOE challenger must use exactly the same rows.
 - StandardScaler fit on training only; L2 logistic regression C=1.0; fixed top-decile alert budget.
 - Targets: next-20-session minimum SPY adjusted close <= -5%; next-60-session minimum <= -8%.
