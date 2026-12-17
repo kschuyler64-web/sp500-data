@@ -35,7 +35,7 @@ def main():
  sheets={}; first_rows={}
  for name in book.sheet_names:
   df=pd.read_excel(xls,sheet_name=name,header=None,dtype=object,engine="xlrd")
-  csv_path=OUT/(re.sub(r"[^A-Za-z0-9_-]+","_",name).strip("_") or "sheet")+".csv"
+  csv_path=OUT/((re.sub(r"[^A-Za-z0-9_-]+","_",name).strip("_") or "sheet")+".csv")
   df.to_csv(csv_path,index=False,header=False)
   rows=[]
   for _,row in df.head(30).iterrows():
