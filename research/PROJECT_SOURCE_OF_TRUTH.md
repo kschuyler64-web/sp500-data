@@ -606,3 +606,14 @@ A distinct predictive screen is registered for Treasury curve inversion and re-s
 - Decision: LEI is DATA-BLOCKED — NOT TESTED, not rejected. Do not backtest current revised OECD values as if they were known in earlier periods or splice press releases into a synthetic full history. If a legitimate vintage archive becomes available, audit it before preregistering a test.
 - Assessment: `research/LEI_DATA_AVAILABILITY_ASSESSMENT_2026-12-17.md` (commit 8bc4c9d2adbfef83c1bd138bc8d374fd7f3d925a).
 - Frozen Candidates A/B unchanged; no allocation or signal changes.
+
+
+## 2026-12-17 — FINRA margin-debt leverage data gate
+
+- Investigated the untested Gemini hypothesis that elevated investor leverage / margin debt may precede or amplify corrections.
+- FINRA's official Margin Statistics page confirms month-end reporting under Rule 4521(d), typical publication in the third week of the following month, historical downloadable data from January 1997, and a warning that monthly variations may partly reflect firms changing calculation methods.
+- FINRA explicitly says it does not provide the data outside its webpage and data feeds are unavailable. The downloadable historical spreadsheet is not a preserved point-in-time vintage archive; no authoritative full historical vintage/revision log was established.
+- A publication lag alone does not solve missing historical vintages. Do not backtest current historical values as if they were contemporaneously known, and do not treat third-party redistributed current histories as vintage archives.
+- Decision: **DATA-BLOCKED — NOT TESTED**, not rejected. A prospective archive can be captured from now forward, but it cannot validate a long historical strategy.
+- Assessment: `research/FINRA_MARGIN_DEBT_DATA_AVAILABILITY_ASSESSMENT_2026-12-17.md` (commit 83a8ec832fbe45fbbc50b852eca005dc10f4979c).
+- Frozen Candidates A/B unchanged; no model or allocation change.
