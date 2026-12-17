@@ -1,0 +1,31 @@
+name: CBOE index put-call historical data retrieval and audit
+run-name: CBOE index put-call audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cboe_index_put_call_retrieve_audit.py"
+      - ".github/workflows/cboe-index-put-call-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas exchange-calendars
+      - name: Retrieve and audit full CBOE index put-call history
+        run: python research/cboe_index_put_call_retrieve_audit.py
+      - name: Upload raw source and audited combined history
+        uses: actions/upload-artifact@v4
+        with:
+          name: cboe-index-put-call-audit-${{ github.run_id }}
+          path: research_output/cboe_index_put_call/
+          if-no-files-found: error
+          retention-days: 90
