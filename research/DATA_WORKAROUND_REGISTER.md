@@ -965,3 +965,20 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Reports: research/AAII_SENTIMENT_DATA_READINESS_2026-12-17.md (commit 6dd526190f6c43746c810d6b2afc2ebe7de32758); research/AAII_SENTIMENT_INCREMENTAL_SCREEN_RESULTS_2026-12-17.md (commit 44f7b260a8a1bef7cd8a789f03e354e268962b62).
 - Reproducible scripts/workflows: research/aaii_historical_data_access_probe.py; research/aaii_historical_sentiment_audit.py; research/aaii_sentiment_incremental_screen.py; .github/workflows/aaii-historical-data-access-probe.yml; .github/workflows/aaii-historical-sentiment-audit.yml; .github/workflows/aaii-sentiment-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** Do not sweep alternative AAII feature sets or run a portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — CBOE index put/call ratio screen completed: NOT PROMOTED
+
+- Data gate passed. Official CBOE legacy indexpc.csv covered 2006-11-01 through 2019-10-04 (3,253 rows); official dated daily JSON covered 2019-10-07 through 2026-12-15 (1,808/1,808 expected XNYS sessions successful). Combined series has 5,061 XNYS sessions, no missing dates, no extra dates, no duplicates, and no zero/invalid ratios. Ratio range 0.35–3.50.
+- Legacy CSV SHA-256 d619345a5ad883c5180ade2e04fd152b463991325bb2001851038b1ce5baa805; normalized combined CSV SHA-256 239179f6660c92c4a8674c6e70efb9334594dbb8020302538bf9d387e3953819; raw daily JSONL SHA-256 c3ea9f51efcabd0da0ac04d00569d47f1130f054883dfc56755e781b8f880219.
+- Final data audit run 50151749354; artifact 17160698146; ZIP SHA-256 bd0a28d87c56cbe6b01234bc83ffae79425d68a69fc3fc8a6ae88140f91e261d. The artifact contains the legacy CSV, normalized combined series, validation summary, and 1,808 raw JSON responses.
+- CBOE legacy source notes a volume-methodology break on 2012-06-01 (cleared OCC volume through 2012-05-31, preliminary reported volume thereafter). Pre-2012-06-01 data excluded from model. The 2019-10 source transition has no overlapping business day for reconciliation; CBOE data are exchange-specific and CBOE disclaims guaranteed accuracy.
+- Frozen challenger used only CBOE INDEX PUT/CALL RATIO: five-session trailing mean and five-session absolute change. Availability is next XNYS session open after trade date.
+- Matched training sample 2012-06-11–2018-09-28 (1,587 observations); holdout 2019-01-02–2026-09-18 (1,939 observations). Price-only and price-plus-CBOE use identical rows; StandardScaler fit on training only; L2 logistic regression C=1.0; top-decile alert budget fixed.
+- Full holdout 5%/20-session event: price-only Brier 0.13964, AUC 0.49622, top-decile precision 16.49%, recall 10.60%, FPR 9.90%; price+CBOE Brier 0.14024, AUC 0.49780, precision 19.07%, recall 12.25%, FPR 9.59%.
+- Full holdout 8%/60-session event: price-only Brier 0.15466, AUC 0.50105, precision 22.68%, recall 13.06%, FPR 9.36%; price+CBOE Brier 0.15707, AUC 0.44997, precision 9.28%, recall 5.34%, FPR 10.99%.
+- The 5% target's top-decile precision/recall rose modestly but Brier worsened and AUC was essentially flat; the 8% target deteriorated materially. Month-end and subperiod results are not robust.
+- Final screen run 50152848164; artifact 17162556737; ZIP SHA-256 3c4c64f97523e3838cb9f92c61fe9f853dba51039c31e3be0789bdbe2cdabadd.
+- Reports: research/CBOE_INDEX_PUT_CALL_DATA_READINESS_2026-12-17.md (commit c46c4c1282db68776827f104038109c57ef447bd); research/CBOE_INDEX_PUT_CALL_SCREEN_RESULTS_2026-12-17.md (commit ddf2052a71f581b52f24c390ead229502c5f0e33); preregistration research/CBOE_INDEX_PUT_CALL_SCREEN_SPEC_2026-12-17.md.
+- Scripts/workflows: research/cboe_index_put_call_retrieve_audit.py; research/cboe_index_put_call_incremental_screen.py; .github/workflows/cboe-index-put-call-audit.yml; .github/workflows/cboe-index-put-call-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** Do not tune alternate ratios, windows, or thresholds; no portfolio backtest. Leading Candidates A and B remain frozen.
