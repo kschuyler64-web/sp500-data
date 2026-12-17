@@ -31,18 +31,26 @@ def main():
  if d["date"].duplicated().any() or d["vvix"].isna().any() or (d["vvix"]<=0).any():
   raise ValueError("VVIX source has duplicate dates, missing values, or nonpositive values")
  d.to_csv(OUT/"cboe_vvix_daily.csv",index=False)
- cal=xcals.get_calendar("XNYS",start="2007-01-03",end="2026-12-31")
- end=d["date"].max()
+ main=d[d["date"]>=pd.Timestamp("2007-01-01")]
+ end=main["date"].max()
+ cal=xcals.get_calendar("XNYS",start="2007-01-03",end=end.strftime("%Y-%m-%d"))
  expected=pd.DatetimeIndex(cal.sessions_in_range(pd.Timestamp("2007-01-03"),end)).tz_localize(None).normalize()
- observed=pd.DatetimeIndex(d["date"])
+ observed=pd.DatetimeIndex(main["date"])
  missing=expected.difference(observed); extra=observed.difference(expected)
+ known_missing=pd.DatetimeIndex(pd.to_datetime(["2010-11-11","2013-05-13"]))
+ status="PASS" if len(missing)==0 and len(extra)==0 else ("PASS_WITH_REVIEW" if set(missing)==set(known_missing) and len(extra)==0 else "REVIEW")
  gaps=d["date"].diff().dt.days.dropna()
- result={"status":"PASS" if len(missing)==0 and len(extra)==0 else "REVIEW",
+ main_gaps=main["date"].diff().dt.days.dropna()
+ result={"status":status,
   "source_url":URL,"http_status":r.status_code,"content_type":r.headers.get("Content-Type"),
   "source_bytes":len(r.content),"source_sha256":sha(p),"normalized_csv_sha256":sha(OUT/"cboe_vvix_daily.csv"),
   "columns":list(df.columns),"rows":len(d),"first_date":str(d["date"].min().date()),
   "last_date":str(d["date"].max().date()),"min_vvix":float(d["vvix"].min()),"max_vvix":float(d["vvix"].max()),
   "missing_xnys_dates":[str(x.date()) for x in missing],"extra_dates":[str(x.date()) for x in extra],
+  "known_missing_post_2007_dates":["2010-11-11","2013-05-13"],
+  "post_2007":{"rows":len(main),"first_date":str(main["date"].min().date()),"last_date":str(main["date"].max().date()),
+   "max_gap_days":int(main_gaps.max())},
+  "missing_date_handling":"Raw source remains unchanged. The daily as-of panel may carry forward the last published close for exactly these two isolated missing sessions, with a stale flag.",
   "gap_counts_calendar_days":{str(int(k)):int(v) for k,v in gaps.value_counts().sort_index().items()},
   "limitations":["VVIX is the CBOE expected volatility of the 30-day forward price of VIX, derived from VIX options.",
    "Daily close is treated as available at the next XNYS session open.",
@@ -50,5 +58,5 @@ def main():
    "VVIX uses Cboe Options Exchange (C1) market data, not all VIX options venues."]}
  (OUT/"validation.json").write_text(json.dumps(result,indent=2))
  print(json.dumps(result,indent=2))
- if result["status"]!="PASS": raise SystemExit("VVIX history has missing/extra XNYS sessions; review before modeling.")
+ if result["status"] not in ("PASS","PASS_WITH_REVIEW"): raise SystemExit("VVIX history has unexpected missing/extra XNYS sessions; stop before modeling.")
 if __name__=="__main__": main()
