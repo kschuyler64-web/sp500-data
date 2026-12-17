@@ -91,7 +91,7 @@ def load_aaii(path):
     # Reported date is the release-date label. Use the next XNYS session strictly after it
     # to avoid assuming an exact intraday publication timestamp.
     cal = xcals.get_calendar("XNYS")
-    sessions = cal.sessions_in_range(pd.Timestamp("1999-12-01"), pd.Timestamp("2026-12-31"))
+    sessions = cal.sessions_in_range(pd.Timestamp("2006-12-18"), pd.Timestamp("2026-12-31"))
     session_dates = pd.DatetimeIndex(sessions).tz_localize(None).normalize()
     available = []
     for dt in c.report_date:
