@@ -224,3 +224,14 @@ Separate reported results from reproduced calculations and verified input data. 
 - Reports: research/CBOE_INDEX_PUT_CALL_DATA_READINESS_2026-12-17.md (commit c46c4c1282db68776827f104038109c57ef447bd); research/CBOE_INDEX_PUT_CALL_SCREEN_RESULTS_2026-12-17.md (commit ddf2052a71f581b52f24c390ead229502c5f0e33); preregistration research/CBOE_INDEX_PUT_CALL_SCREEN_SPEC_2026-12-17.md.
 - Scripts/workflows: research/cboe_index_put_call_retrieve_audit.py; research/cboe_index_put_call_incremental_screen.py; .github/workflows/cboe-index-put-call-audit.yml; .github/workflows/cboe-index-put-call-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** Do not tune alternate ratios, windows, or thresholds; no portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — NAAIM Exposure Index: DATA-BLOCKED / NOT TESTED
+
+- NAAIM is a relevant professional-manager equity exposure survey, with weekly Wednesday reports on a -200% to +200% scale.
+- NAAIM's official page now provides only three-month-delayed public data; current values and more than 20 years of history are subscription-only for non-members. The FAQ confirms non-member subscriptions and API access are paid. Current NAAIM members retain complimentary access.
+- The public embedded table exposes only a limited delayed recent history (approximately 2.5 years), insufficient for the frozen training/holdout test. The chart iframe did not expose a downloadable full-history dataset.
+- No paid subscription or third-party paid API was used. Do not infer missing history from charts or third-party snippets.
+- Assessment: research/NAAIM_EXPOSURE_INDEX_DATA_AVAILABILITY_2026-12-17.md (commit 1f23d9e6a5).
+- Official sources: https://naaim.org/programs/naaim-exposure-index/ and https://naaim.org/programs/naaim-exposure-index/faqs/.
+- Status: **DATA-BLOCKED / NOT TESTED**. Reassess only if a lawful full-history export is supplied or paid access is explicitly authorized. Leading Candidates A and B remain frozen.
