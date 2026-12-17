@@ -1010,3 +1010,19 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Reports: research/CBOE_SKEW_DATA_READINESS_2026-12-17.md (commit 2a6d36dcf83f39a3b4d2e99535ce065ba9d79d74); research/CBOE_SKEW_SCREEN_RESULTS_2026-12-17.md (commit 5f7b41787d8244fd85e710994e4780cee2a89f7c); preregistration research/CBOE_SKEW_SCREEN_SPEC_2026-12-17.md.
 - Scripts/workflows: research/cboe_skew_retrieve_audit.py; research/cboe_skew_incremental_screen.py; .github/workflows/cboe-skew-audit.yml; .github/workflows/cboe-skew-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** No thresholds or feature sweeps, no portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — CBOE VVIX incremental screen completed: NOT PROMOTED
+
+- Official CBOE VVIX history file: 5,169 rows, 2006-03-06–2026-12-16. Original source SHA-256 7ad47959e57548c4f1241c16b8c954df3da35dbf2b5aada061626e86f359d011; normalized CSV SHA-256 5c39fca761cf4f525247b91f388e82d66714b100c5a1d16c1fb69195348bb67a.
+- Post-2007: 5,019 rows, 2007-01-03–2026-12-16. Two isolated missing XNYS sessions: 2010-11-11 and 2013-05-13. Raw source unchanged; last published close carried forward for one session only in as-of panel, with stale flag. Audit status PASS_WITH_REVIEW.
+- Data audit run 50155429680; artifact 17161559328; ZIP SHA-256 e405c821403486017c27187816db399101f2ce282073940af3ba15d1930a35b4.
+- Frozen features: five-session mean of latest available VVIX close and five-session absolute change. Daily close available next XNYS session open.
+- Matched training 2008-01-02–2018-09-28 (2,706 observations); holdout 2019-01-02–2026-09-18 (1,939 observations). Same price-only baseline, same rows/targets; StandardScaler training only; L2 logistic C=1; fixed top-decile alert budget.
+- Full holdout 5%/20-session: price-only Brier 0.13240, AUC 0.65755, precision 28.35%, recall 18.21%, FPR 8.49%; price+VVIX Brier 0.13274, AUC 0.65934, precision 26.29%, recall 16.89%, FPR 8.74%.
+- Full holdout 8%/60-session: price-only Brier 0.14782, AUC 0.62055, precision 24.23%, recall 13.95%, FPR 9.18%; price+VVIX Brier 0.14875, AUC 0.59705, precision 19.59%, recall 11.28%, FPR 9.74%.
+- 5% target shows a negligible AUC lift offset by worse Brier and top-decile precision/recall; 8% target deteriorates on every principal metric. Subperiod diagnostics are not robust.
+- Screen run 50155677780; artifact 17164105195; ZIP SHA-256 0301188ca1c85ad4567378e8a5a7b378c889b4b6452f62583883b5c30778501e.
+- Reports: research/CBOE_VVIX_DATA_READINESS_2026-12-17.md (commit 39d62d9567720f7210d80de9094788bcba120b6d); research/CBOE_VVIX_SCREEN_RESULTS_2026-12-17.md (commit 17bbdb8dcbfe4d0e0844318f569b0519d4f665d0); preregistration research/CBOE_VVIX_SCREEN_SPEC_2026-12-17.md.
+- Scripts/workflows: research/cboe_vvix_retrieve_audit.py; research/cboe_vvix_incremental_screen.py; .github/workflows/cboe-vvix-audit.yml; .github/workflows/cboe-vvix-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** No alternative windows or VVIX/VIX ratios tested; no portfolio backtest. Leading Candidates A and B remain frozen.
