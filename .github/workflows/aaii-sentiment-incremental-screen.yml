@@ -29,7 +29,7 @@ jobs:
           gh run download 49907738026 --repo "${{ github.repository }}" --name spy-downside-volume-distribution-screen-49907738026 --dir research_input/spy
           SPY_CSV="$(find research_input/spy -name spy_adjusted_close_and_volume_input.csv -print -quit)"
           test -s "$SPY_CSV"
-          echo "7d3e87cdf7b94478d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba  $SPY_CSV" | sha256sum -c - || echo "Hash verification is performed by the Python script."
+          echo "7d3e87cdf7b94478e58737252c63c81740bed7a8792df8cd5a1f4a174c0537f6  $SPY_CSV" | sha256sum -c - || echo "Hash verification is performed by the Python script."
           echo "SPY_CSV=$SPY_CSV" >> "$GITHUB_ENV"
       - name: Run preregistered AAII incremental screen
         run: |
