@@ -88,6 +88,11 @@ def load_aaii(path):
         raise ValueError("AAII sentiment percentages outside [0,1]")
     if ((vals.sum(axis=1) - 1).abs() > 0.003).any():
         raise ValueError("AAII sentiment percentages do not sum to approximately 100%")
+    # Build four-report changes with pre-2007 observations available as warm-up,
+    # then limit the mapped panel to the SPY audited sample beginning in 2007.
+    c["aaii_bullish_change4"] = c.aaii_bullish - c.aaii_bullish.shift(4)
+    c["aaii_bearish_change4"] = c.aaii_bearish - c.aaii_bearish.shift(4)
+    c = c.loc[c.report_date >= pd.Timestamp("2007-01-01")].copy()
     # Reported date is the release-date label. Use the next XNYS session strictly after it
     # to avoid assuming an exact intraday publication timestamp.
     cal = xcals.get_calendar("XNYS")
@@ -102,8 +107,6 @@ def load_aaii(path):
     c["available_date"] = available
     if c.available_date.duplicated().any():
         raise ValueError("Multiple AAII releases map to one availability session")
-    c["aaii_bullish_change4"] = c.aaii_bullish - c.aaii_bullish.shift(4)
-    c["aaii_bearish_change4"] = c.aaii_bearish - c.aaii_bearish.shift(4)
     return c, raw
 
 def add_price_features(d):
