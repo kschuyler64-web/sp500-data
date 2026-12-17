@@ -190,3 +190,20 @@ Separate reported results from reproduced calculations and verified input data. 
 - Result report: research/CFTC_TFF_POSITIONING_SCREEN_RESULTS_2026-12-17.md (commit 9ac64584d86202884865815f1348b047d5769620).
 - Reproducible scripts/workflows: research/cftc_tff_retrieve_validate.py; research/cftc_tff_incremental_screen.py; .github/workflows/cftc-tff-retrieve-validate.yml; .github/workflows/cftc-tff-incremental-screen.yml.
 - Decision: **NOT PROMOTED; close this feature definition.** No portfolio backtest is authorized or warranted. Do not tune variants against this holdout. Leading Candidates A and B remain frozen and unchanged.
+
+
+## 2026-12-17 — AAII weekly sentiment incremental screen completed: NOT PROMOTED
+
+- AAII historical XLS was successfully retrieved without credentials or paid membership from https://www.aaii.com/files/surveys/sentiment.xls. Workbook SHA-256 e96051b03a7d8b1b46eef6b01b18cfffdd61062c0ed098524025a09c28fff02c.
+- Workbook audit: run 50149403433, artifact 17161440415, ZIP SHA-256 3272451bb3e8ca6b8c876ec66ab366b3139d189a87f6bbb0e93dcf335aa023fd. The SENTIMENT sheet has 2,057 dated rows across 1987-06-26 to 2026-12-17; main test uses 1,041 online-era weekly reports from 2007-01-04 to 2026-12-17. No missing sentiment percentages in the main sample.
+- AAII's survey moved from mailed random sample to online member voting around 2000. Main test excludes pre-2000. AAII says survey results are published Thursday mornings; feature availability is conservatively delayed to the next XNYS session strictly after reported date.
+- One 14-day gap, 2021-01-07 to 2021-01-21, corresponds to the AAII-documented software error preventing tabulation of the survey period ending 2021-01-13. No synthetic weekly observation was inserted; the last actually published value remains the as-of reading until the next report.
+- Four fixed features: bullish share, bearish share, four-report change in bullish share, four-report change in bearish share. Workbook full-history averages, standard deviations, and other derived fields were ignored.
+- Exact audited SPY panel reused (CSV SHA-256 7d3e87cdf7b94478e58737252c63c81740bed7a8792df8cd5a1f4a174c0537f6). Matched training sample 2008-01-02–2018-09-28 (2,706 observations); holdout 2019-01-02–2026-09-18 (1,939 observations).
+- Full holdout 5%/20-session event: price-only Brier 0.13240, AUC 0.65755, top-decile precision 28.35%, recall 18.21%, FPR 8.49%; price+AAII Brier 0.13817, AUC 0.58151, precision 25.26%, recall 16.23%, FPR 8.86%.
+- Full holdout 8%/60-session event: price-only Brier 0.14782, AUC 0.62055, precision 24.23%, recall 13.95%, FPR 9.18%; price+AAII Brier 0.14760, AUC 0.61723, precision 25.26%, recall 14.54%, FPR 9.05%.
+- The tiny 8% target Brier improvement (0.00022) is offset by lower AUC and lack of stability: month-end and 2023+ diagnostics worsen; only 2019-2022 is modestly better. The 5% target deteriorates across all diagnostics.
+- Final screen run 50150219844 succeeded; artifact 17160642387; ZIP SHA-256 55bbd7585c615fdc2d6e96204a783931f316d9de18e0db636989453a37359232.
+- Reports: research/AAII_SENTIMENT_DATA_READINESS_2026-12-17.md (commit 6dd526190f6c43746c810d6b2afc2ebe7de32758); research/AAII_SENTIMENT_INCREMENTAL_SCREEN_RESULTS_2026-12-17.md (commit 44f7b260a8a1bef7cd8a789f03e354e268962b62).
+- Reproducible scripts/workflows: research/aaii_historical_data_access_probe.py; research/aaii_historical_sentiment_audit.py; research/aaii_sentiment_incremental_screen.py; .github/workflows/aaii-historical-data-access-probe.yml; .github/workflows/aaii-historical-sentiment-audit.yml; .github/workflows/aaii-sentiment-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close this feature definition.** Do not sweep alternative AAII feature sets or run a portfolio backtest. Leading Candidates A and B remain frozen.
