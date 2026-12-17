@@ -29,7 +29,7 @@ def main():
                  "skew":pd.to_numeric(df[skew_col],errors="coerce")})
  d=d[d.date.notna()].sort_values("date")
  if d.date.duplicated().any(): raise ValueError("Duplicate SKEW dates")
- if d.skew.isna().any() or (d.skew<=0).any(): raise ValueError("Missing or nonpositive SKEW observations")
+ if d["skew"].isna().any() or (d["skew"]<=0).any(): raise ValueError("Missing or nonpositive SKEW observations")
  d.to_csv(OUT/"cboe_skew_daily.csv",index=False)
  cal=xcals.get_calendar("XNYS",start="1990-01-01",end="2026-12-31")
  expected=pd.DatetimeIndex(cal.sessions_in_range(pd.Timestamp("1990-01-01"),pd.Timestamp("2026-12-31"))).tz_localize(None).normalize()
@@ -42,7 +42,7 @@ def main():
   "source_url":URL,"http_status":r.status_code,"content_type":r.headers.get("Content-Type"),
   "source_bytes":len(r.content),"source_sha256":sha(p),
   "rows":len(d),"first_date":str(d.date.min().date()),"last_date":str(d.date.max().date()),
-  "min_skew":float(d.skew.min()),"max_skew":float(d.skew.max()),
+  "min_skew":float(d["skew"].min()),"max_skew":float(d["skew"].max()),
   "missing_xnys_dates":[str(x.date()) for x in missing],"extra_dates":[str(x.date()) for x in extra],
   "all_history_gap_counts":{str(int(k)):int(v) for k,v in gaps.value_counts().sort_index().items()},
   "post_2007":{"rows":len(main),"first_date":str(main.date.min().date()),"last_date":str(main.date.max().date()),
