@@ -1,0 +1,32 @@
+name: AAII historical sentiment public-data access probe
+run-name: AAII historical data probe ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/aaii_historical_data_access_probe.py"
+      - ".github/workflows/aaii-historical-data-access-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install requests
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Probe public AAII history page and direct historical XLS
+        run: python research/aaii_historical_data_access_probe.py
+      - name: Upload probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aaii-historical-data-access-probe-${{ github.run_id }}
+          path: research_output/aaii_probe/
+          if-no-files-found: warn
+          retention-days: 90
