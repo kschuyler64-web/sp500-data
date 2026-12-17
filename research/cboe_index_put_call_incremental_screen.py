@@ -156,7 +156,7 @@ def main():
   "source":"CBOE Index Volume and Put/Call Ratios legacy CSV + dated daily options JSON",
   "inputs":{"spy_csv_sha256":sha(a.spy),"cboe_combined_csv_sha256":sha(a.cboe)},
   "CBOE_sample":{"first_raw_date":"2006-11-01","last_raw_date":"2026-12-15",
-   "model_source_start":"2012-06-01","model_first_available_date":str(cboe.available_date.min().date()),
+   "model_source_start":"2012-06-01","model_first_available_date":str(cboe.loc[cboe[CBOE].notna().all(axis=1), "available_date"].min().date()),
    "availability":"next XNYS session strictly after trade date",
    "methodology_break":"CBOE volume source changed on 2012-06-01; earlier data excluded"},
   "features":CBOE,
