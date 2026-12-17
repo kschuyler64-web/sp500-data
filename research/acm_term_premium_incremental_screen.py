@@ -162,7 +162,7 @@ def main():
   "feature_definitions":"5-session trailing mean of latest available ACMTP10 and 21-session absolute change in latest available ACMTP10.",
   "availability":"Each ACM source observation is available at the next XNYS session open strictly after its source date; carry forward last available value on XNYS sessions with no new Treasury-calendar estimate; stale flag retained.",
   "calendar":{"source_rows":len(raw),"source_first":str(raw["date"].min().date()),"source_last":str(raw["date"].max().date()),
-   "source_outside_xnys_rows":int((~raw["date"].isin(pd.DatetimeIndex(xcals.get_calendar("XNYS",start="2007-01-03",end="2026-12-31").sessions_in_range(pd.Timestamp("2007-01-03"),pd.Timestamp("2026-12-31"))).tz_localize(None).normalize())).sum()),
+   "source_outside_xnys_rows":int(((raw["date"]>=pd.Timestamp("2007-01-02"))&(~raw["date"].isin(pd.DatetimeIndex(xcals.get_calendar("XNYS",start="2007-01-03",end="2026-12-31").sessions_in_range(pd.Timestamp("2007-01-03"),pd.Timestamp("2026-12-31"))).tz_localize(None).normalize()))).sum()),
    "stale_xnys_sessions":int(asof["stale_flag"].sum()),"max_stale_age_calendar_days":int(asof["acm_age_calendar_days"].max())},
   "sample":{"matched_train_start":str(train.index.min().date()),"matched_train_end":str(train.index.max().date()),
    "matched_train_n":len(train),"holdout_start":str(test.index.min().date()),"holdout_end":str(test.index.max().date()),"holdout_n":len(test)},
