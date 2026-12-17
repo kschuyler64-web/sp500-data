@@ -1043,3 +1043,13 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - Reports: research/CBOE_VIX_VRP_DATA_READINESS_2026-12-17.md (commit 8abbdd7e5ad7a24e3398b41d336335c5448346f8); research/CBOE_VIX_VRP_SCREEN_RESULTS_2026-12-17.md (commit d3cb9b77a4875f6f1ad460e6a8dddc32deeb62d2); preregistration research/CBOE_VIX_REALIZED_VARIANCE_SCREEN_SPEC_2026-12-17.md.
 - Scripts/workflows: research/cboe_vix_retrieve_audit.py; research/cboe_vix_fred_crosscheck.py; research/cboe_vix_vrp_incremental_screen.py; .github/workflows/cboe-vix-audit.yml; .github/workflows/cboe-vix-fred-crosscheck.yml; .github/workflows/cboe-vix-vrp-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** Do not tune alternative realized-volatility windows or VRP thresholds; no portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — NYSE advance/decline and new-high/new-low breadth: DATA-BLOCKED
+
+- A daily NYSE breadth challenger (A/D line, new-high/new-low measures) was considered because it directly addresses breadth divergence.
+- Free Unicorn archive states historical data are available only through 2020-02-10 and that updates stopped because upstream data sources ceased providing the data or accepting server-side requests. Its own documentation warns that vendors disagree on advancing/declining definitions, issue universes, and unchanged thresholds; 52-week highs/lows began only 2005-11-27; volume history has a scale break from 2002-06-21.
+- McClellan Financial and Pinnacle Data provide historical breadth archives only as paid products. No paid data authorized.
+- A partial pre-2020 test would not cover the required 2023+ holdout and cannot be repaired with current snapshots. No model test run.
+- Assessment: research/NYSE_BREADTH_DATA_AVAILABILITY_2026-12-17.md (commit 1d74a0).
+- Status: **DATA-BLOCKED / NOT TESTED**. Reopen only with a complete consistent historical export or explicit paid-data authorization. Leading Candidates A and B remain frozen.
