@@ -54,7 +54,9 @@ def build_acm_asof(path,spy_index):
   if j>=len(sessions): raise ValueError("ACM availability date outside XNYS calendar")
   available.append(sessions[j])
  source["available_date"]=available
- if source["available_date"].duplicated().any(): raise ValueError("Multiple ACM observations map to same next XNYS session")
+ # If multiple Treasury-calendar observations precede the same next XNYS session
+ # (for example, Good Friday and the preceding Thursday), use the latest source date.
+ source=source.sort_values("date").drop_duplicates("available_date",keep="last")
  avail=source.set_index("available_date")
  panel=pd.DataFrame(index=pd.DatetimeIndex(spy_index))
  panel["new_acm_observation"]=avail["acm_tp10"].reindex(panel.index)
