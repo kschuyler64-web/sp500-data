@@ -1,0 +1,32 @@
+name: CBOE VIX and FRED cross-check
+run-name: VIX CBOE-FRED cross-check ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cboe_vix_fred_crosscheck.py"
+      - ".github/workflows/cboe-vix-fred-crosscheck.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crosscheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas exchange-calendars
+      - name: Cross-check CBOE VIX against FRED VIXCLS
+        run: python research/cboe_vix_fred_crosscheck.py
+      - name: Upload raw sources and comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cboe-vix-fred-crosscheck-${{ github.run_id }}
+          path: research_output/cboe_vix_crosscheck/
+          if-no-files-found: warn
+          retention-days: 90
