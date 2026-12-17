@@ -893,3 +893,15 @@ See `research/true_new_high_low/TRUE_HIGH_LOW_SOURCE_SELECTION_AUDIT_2026-12-15.
 - The extended training sample now contains 10Y-3M and 10Y-2Y inversion/recent-inversion/steepening observations, so the binary features are learnable.
 - Result: NOT PROMOTED. 10Y-3M combined model worsens both targets. 10Y-2Y combined model has some full-holdout improvement, especially 8%/60 sessions, but reverses materially in 2023+ and is mixed at month-end. No stable incremental warning value.
 - Close this yield-curve definition; no portfolio overlay, no allocation changes, no tuning on the same holdout. Leading Candidates A/B remain frozen.
+
+
+
+
+## 2026-12-17 — U.S. LEI / OECD CLI data gate
+
+- Completed a data-readiness review before attempting a model. OECD U.S. amplitude-adjusted CLI (FRED `USALOLITOAASTSAM`) has monthly observations from 1955, but ALFRED release/vintage history begins 2018-07-17. Current historical values are not a full point-in-time history.
+- OECD publishes CLIs monthly; observation reference periods lag publication. A simple month-end lag cannot repair revised-history look-ahead.
+- The Conference Board says its LEI press releases show only the latest six months and recommends the full BCI electronic dataset because historical revisions are common and irregular. It identifies the official online BCI files as the source of full history; we have not established a free, full point-in-time vintage archive. No paid data access is authorized.
+- Decision: LEI is DATA-BLOCKED — NOT TESTED, not rejected. Do not backtest current revised OECD values as if they were known in earlier periods or splice press releases into a synthetic full history. If a legitimate vintage archive becomes available, audit it before preregistering a test.
+- Assessment: `research/LEI_DATA_AVAILABILITY_ASSESSMENT_2026-12-17.md` (commit 8bc4c9d2adbfef83c1bd138bc8d374fd7f3d925a).
+- Frozen Candidates A/B unchanged; no allocation or signal changes.
