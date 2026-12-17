@@ -49,8 +49,8 @@ def load_cboe(path):
  c=c.loc[c.date>=pd.Timestamp("2012-06-01"),["date","index_pc"]].copy()
  c["cboe_index_pc_mean5"]=c.index_pc.rolling(5,min_periods=5).mean()
  c["cboe_index_pc_change5"]=c.index_pc-c.index_pc.shift(5)
- cal=xcals.get_calendar("XNYS",start="2012-01-01",end="2026-12-31")
- sessions=cal.sessions_in_range(pd.Timestamp("2012-01-01"),pd.Timestamp("2026-12-31"))
+ cal=xcals.get_calendar("XNYS",start="2012-01-03",end="2026-12-31")
+ sessions=cal.sessions_in_range(pd.Timestamp("2012-01-03"),pd.Timestamp("2026-12-31"))
  sd=pd.DatetimeIndex(sessions).tz_localize(None).normalize()
  av=[]
  for dt in c.date:
