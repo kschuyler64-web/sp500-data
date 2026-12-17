@@ -78,7 +78,7 @@ def main():
  # Preserve every successful source JSON response in a compact line-oriented raw archive.
  with (OUT/"cboe_daily_api_raw.jsonl").open("w",encoding="utf-8") as f:
   for item in ok:
-   f.write(json.dumps({"date":item["date"],"url":item["url"],"payload":item["raw_payload"]},separators=(",",":"))+"\\n")
+   f.write(json.dumps({"date":item["date"],"url":item["url"],"payload":item["raw_payload"]},separators=(",",":"))+"\n")
  current=pd.DataFrame(ok)
  current["date"]=pd.to_datetime(current.date)
  current=current[["date","index_pc","index_call_volume","index_put_volume"]].sort_values("date")
