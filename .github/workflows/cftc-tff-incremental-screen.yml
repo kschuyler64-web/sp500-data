@@ -1,0 +1,50 @@
+name: CFTC TFF S&P 500 incremental predictive screen
+run-name: CFTC TFF incremental screen ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cftc_tff_incremental_screen.py"
+      - ".github/workflows/cftc-tff-incremental-screen.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas numpy scikit-learn exchange-calendars
+      - name: Retrieve and validate CFTC TFF source
+        run: python research/cftc_tff_retrieve_validate.py research_input/cftc_tff
+      - name: Download exact pinned SPY price panel from prior audited screen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research_input/spy
+          gh run download 49907738026 --repo "${{ github.repository }}" --name spy-downside-volume-distribution-screen-49907738026 --dir research_input/spy
+          SPY_CSV="$(find research_input/spy -name spy_adjusted_close_and_volume_input.csv -print -quit)"
+          test -s "$SPY_CSV"
+          echo "7d3e87cdf7b94478e58737252c63c81740bed7a8792df8cd5a1f4a174c0537f6  $SPY_CSV" | sha256sum -c -
+          echo "SPY_CSV=$SPY_CSV" >> "$GITHUB_ENV"
+      - name: Run preregistered incremental screen
+        run: |
+          python research/cftc_tff_incremental_screen.py \
+            --spy "$SPY_CSV" \
+            --cot research_input/cftc_tff/cftc_tff_futures_only_normalized.csv \
+            --out research_output/cftc_tff_incremental_screen
+      - name: Upload complete research package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cftc-tff-incremental-screen-${{ github.run_id }}
+          path: |
+            research_input/cftc_tff/
+            research_output/cftc_tff_incremental_screen/
+          if-no-files-found: error
+          retention-days: 90
