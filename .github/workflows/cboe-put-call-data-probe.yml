@@ -1,0 +1,32 @@
+name: CBOE put-call historical data availability probe
+run-name: CBOE put-call data probe ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cboe_put_call_data_probe.py"
+      - ".github/workflows/cboe-put-call-data-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install requests
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Probe official CBOE legacy and dated data endpoints
+        run: python research/cboe_put_call_data_probe.py
+      - name: Upload raw responses and probe manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cboe-put-call-data-probe-${{ github.run_id }}
+          path: research_output/cboe_put_call_probe/
+          if-no-files-found: warn
+          retention-days: 90
