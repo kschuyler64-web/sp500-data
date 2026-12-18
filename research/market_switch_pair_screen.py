@@ -119,7 +119,8 @@ def main():
     for name,(risk,defensive) in PAIRS.items():
         rows.extend(run_pair(name,risk,defensive,raw))
     result=pd.DataFrame(rows)
-    result.to_csv(OUT/"market_switch_pair_screen.csv",index=False)\n    pd.DataFrame(DETAIL_ROWS).to_csv(OUT/"spy_xlp_daily_paths.csv",index=False)
+    result.to_csv(OUT/"market_switch_pair_screen.csv",index=False)
+    pd.DataFrame(DETAIL_ROWS).to_csv(OUT/"spy_xlp_daily_paths.csv",index=False)
     coverage=[]
     for t in TICKERS:
         q=raw[t].dropna(subset=["Open","Close"])
