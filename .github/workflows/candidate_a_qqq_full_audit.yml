@@ -42,7 +42,7 @@ jobs:
       - name: Run position-level explicit-cashflow audit
         run: >-
           python research/audit/audit_backtest_explicit_cashflow_portable.py
-          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
           --distributions research/audit/official_distributions_normalized.csv
           --reference-signals reference_signals/monthly_signals.csv
           --out independent_audit_engine_run1
@@ -128,7 +128,7 @@ jobs:
           comparison={"market_switch":challenger,"frozen_candidates":rows,
                       "interpretation":"Same pinned price snapshot, portfolio dates, issuer distribution ledger, 5 bps per-side costs, and explicit cashflow convention. Candidate A and B remain frozen."}
           Path("market_switch_explicit_cashflow_run/comparison_vs_frozen_candidates.json").write_text(json.dumps(comparison,indent=2))
-          assert challenger["sessions"]==5012, challenger
+          assert challenger["sessions"]==5019, challenger
           assert challenger["max_abs_nav_bridge_residual"]<1e-6, challenger
           assert challenger["nav_bridge_rows_over_1e_6"]==0, challenger
           print(json.dumps(comparison,indent=2))
