@@ -53,7 +53,7 @@ def main():
     retrieval = datetime.now(timezone.utc).isoformat()
     source = download_and_hash()
     if source["sha256"] != EXPECTED_SOURCE_SHA256:
-        raise RuntimeError("Canonical Parquet hash changed; stop and review the new source before any audit run.")
+        raise RuntimeError(f"Canonical Parquet hash changed; expected={EXPECTED_SOURCE_SHA256}, actual={source['sha256']}, bytes={source['downloaded_bytes']}, last_modified={source.get('last_modified')}. Stop and review the new source before any audit run.")
     con = duckdb.connect()
     q = f"""
       SELECT CAST(date AS DATE) AS date, ticker, open, high, low, close, volume,
