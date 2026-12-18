@@ -384,6 +384,8 @@ def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
     if op.isna().any().any() or cl.isna().any().any() or (op<=0).any().any() or (cl<=0).any().any():
         raise ValueError("Missing or invalid SPY/IEF/XLP execution prices")
     tri=core.build_total_return_indices(prices["close"],ledgers)
+    trend_guard=pd.Series(True,index=cl.index,dtype=bool)
+    sma50=pd.Series(np.nan,index=cl.index,dtype=float)
     if signal_mode=="DAILY_COMPOSITE":
         defensive_daily_return=0.75*tri.IEF.pct_change().fillna(0.0)+0.25*tri.XLP.pct_change().fillna(0.0)
         defensive_index=100.0*(1.0+defensive_daily_return).cumprod()
