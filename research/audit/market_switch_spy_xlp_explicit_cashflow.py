@@ -523,13 +523,14 @@ def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
              "gross_turnover":float(turnover),
              "max_abs_nav_bridge_residual":float(d.nav_bridge_residual.abs().max()),
              "nav_bridge_rows_over_1e_6":int((d.nav_bridge_residual.abs()>1e-6).sum()),
-             "terminal_receivables":float(d.receivables.iloc[-1])}
+             "terminal_receivables":float(d.receivables.iloc[-1]),
+             "signal_mode":signal_mode,"signal_definition":signal_label}
     outdir.mkdir(parents=True,exist_ok=True)
     d.to_csv(outdir/"daily_portfolio_ledger.csv",index=False,float_format="%.15g")
     pd.DataFrame(trades).to_csv(outdir/"trade_ledger.csv",index=False,float_format="%.15g")
     pd.DataFrame(dist_events).to_csv(outdir/"distribution_entitlements.csv",index=False,float_format="%.15g")
-    pd.DataFrame({"date":ratio.index,"SPY_defensive_ratio":ratio.values,
-                  "raw_MOM12":raw_mom.values,"confirmed_state":state.values,
+    pd.DataFrame({"date":ratio.index,"signal_ratio":ratio.values,
+                  "raw_signal":raw_mom.values,"confirmed_state":state.values,
                   "next_open_state":next_open_state.values}).to_csv(outdir/"daily_signal_ledger.csv",index=False,float_format="%.15g")
     (outdir/"summary.json").write_text(json.dumps(summary,indent=2,default=str))
     print(json.dumps(summary,indent=2,default=str))
