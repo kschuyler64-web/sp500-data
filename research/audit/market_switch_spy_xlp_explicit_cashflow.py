@@ -317,6 +317,177 @@ def run_fixed(prices, ledgers, asset):
              "nav_bridge_rows_over_1e_6":int((d.nav_bridge_residual.abs()>1e-6).sum())}
     return summary
 
+def rebalance_multi(shares, cash, open_px, weights):
+    assets=list(weights)
+    current={a:shares[a]*float(open_px[a]) for a in assets}
+    pre=sum(current.values())+cash
+    post=pre
+    for _ in range(1000):
+        targets={a:float(weights[a])*post for a in assets}
+        changes={a:targets[a]-current[a] for a in assets}
+        gross=sum(abs(v) for v in changes.values())
+        new=pre-FEE*gross
+        if abs(new-post)<1e-10:
+            post=new
+            break
+        post=new
+    else:
+        raise RuntimeError("Multi-asset trade-cost iteration did not converge")
+    targets={a:float(weights[a])*post for a in assets}
+    changes={a:targets[a]-current[a] for a in assets}
+    buys=sum(v for v in changes.values() if v>0)
+    sells=-sum(v for v in changes.values() if v<0)
+    fee=FEE*(buys+sells)
+    new_shares={a:targets[a]/float(open_px[a]) for a in assets}
+    end_cash=cash+sells-buys-fee
+    if abs(end_cash)>1e-6:
+        raise RuntimeError(f"Unexplained multi-asset rebalance cash: {end_cash}")
+    return new_shares,end_cash,buys,sells,fee,changes
+
+def run_defensive_blend(prices, ledgers, outdir):
+    """SPY risk-on vs 75% IEF / 25% XLP defensive portfolio.
+
+    Signal proxy is a daily-rebalanced 75/25 IEF/XLP total-return blend. Actual
+    holdings are only changed at state transitions and allowed to drift between.
+    """
+    assets=["SPY","IEF","XLP"]
+    dates=prices["close"].index
+    dates=dates[(dates>=START)&(dates<=END)]
+    op=prices["open"][assets].reindex(dates).astype(float)
+    cl=prices["close"][assets].reindex(dates).astype(float)
+    if op.isna().any().any() or cl.isna().any().any() or (op<=0).any().any() or (cl<=0).any().any():
+        raise ValueError("Missing or invalid SPY/IEF/XLP execution prices")
+    tri=core.build_total_return_indices(prices["close"],ledgers)
+    defensive_daily_return=0.75*tri.IEF.pct_change().fillna(0.0)+0.25*tri.XLP.pct_change().fillna(0.0)
+    defensive_index=100.0*(1.0+defensive_daily_return).cumprod()
+    ratio=tri.SPY/defensive_index
+    raw_mom=ratio/ratio.shift(252)>1.0
+    state=confirmed_state(raw_mom,2)
+    next_open_state=state.shift(1)
+    first=dates[0]
+    pos=tri.index.get_indexer([first])[0]
+    if pos<=0: raise ValueError("No prior close available for defensive blend first execution")
+    initial_risk=bool(state.iloc[pos-1])
+    defensive_weights={"SPY":0.0,"IEF":0.75,"XLP":0.25}
+    risk_weights={"SPY":1.0,"IEF":0.0,"XLP":0.0}
+    target=risk_weights.copy() if initial_risk else defensive_weights.copy()
+    initial_notional=INITIAL/(1.0+FEE)
+    initial_fee=INITIAL-initial_notional
+    shares={a:initial_notional*target[a]/float(op.loc[first,a]) for a in assets}
+    cash=0.0; fees_total=initial_fee; buys_total=initial_notional; sells_total=0.0; turnover=initial_notional
+    switches=0; receivables=[]; ex_map={}; pay_map={}; dist_events=[]
+    session_set=set(dates)
+    for a in assets:
+        for _,ev in ledgers[a][(ledgers[a].ex_date>=START)&(ledgers[a].ex_date<=END)].iterrows():
+            ex=pd.Timestamp(ev.ex_date); pay=pd.Timestamp(ev.payable_date)
+            if ex not in session_set: raise ValueError(f"{a} ex-date missing from defensive blend calendar: {ex}")
+            pay_session=next((d for d in dates if d>=pay),None)
+            item={"ticker":a,"ex_date":ex,"payable_date":pay,"pay_session":pay_session,
+                  "amount":float(ev.amount),"evidence_status":str(ev.evidence_status),"source":str(ev.source)}
+            ex_map.setdefault(ex,[]).append(item)
+            if pay_session is not None: pay_map.setdefault(pay_session,[]).append(item)
+            dist_events.append({**item,"entitled_shares":None,"receivable":None})
+    trades=[]
+    for a in assets:
+        if target[a]>0:
+            trades.append({"date":first,"event":"INITIAL_PURCHASE","ticker":a,
+                           "notional":initial_notional*target[a],"fee":initial_fee*target[a],
+                           "price":float(op.loc[first,a]),"shares_delta":shares[a]})
+    daily=[]; previous_nav=INITIAL
+    for i,day in enumerate(dates):
+        overnight=0.0
+        if i>0:
+            prev=dates[i-1]
+            for a in assets: overnight+=shares[a]*(float(op.loc[day,a])-float(cl.loc[prev,a]))
+        accrued=0.0
+        for ev in ex_map.get(day,[]):
+            ent=shares[ev["ticker"]] if i>0 else 0.0
+            amount=ent*ev["amount"]; accrued+=amount
+            receivables.append({"ticker":ev["ticker"],"ex_date":day,"payable_date":ev["payable_date"],
+                                "pay_session":ev["pay_session"],"amount":amount,"status":"OUTSTANDING"})
+            trades.append({"date":day,"event":"DIVIDEND_ACCRUAL","ticker":ev["ticker"],"notional":amount,"fee":0.0})
+            for item in dist_events:
+                if item["ticker"]==ev["ticker"] and item["ex_date"]==day:
+                    item["entitled_shares"]=ent; item["receivable"]=amount
+        desired_risk=bool(next_open_state.loc[day]) if day in next_open_state.index and pd.notna(next_open_state.loc[day]) else initial_risk
+        desired=risk_weights.copy() if desired_risk else defensive_weights.copy()
+        fee_today=0.0
+        if desired_risk != bool(target["SPY"]):
+            old=shares.copy()
+            shares,cash,buys,sells,fee,changes=rebalance_multi(shares,cash,op.loc[day].to_dict(),desired)
+            target=desired.copy()
+            fees_total+=fee; fee_today+=fee; buys_total+=buys; sells_total+=sells; turnover+=buys+sells
+            switches+=1
+            for a in assets:
+                if abs(changes[a])>1e-9:
+                    trades.append({"date":day,"event":"REBALANCE","ticker":a,"notional":abs(changes[a]),
+                                   "fee":fee*abs(changes[a])/(buys+sells) if buys+sells else 0.0,
+                                   "shares_delta":shares[a]-old[a],"price":float(op.loc[day,a])})
+        intraday=sum(shares[a]*(float(cl.loc[day,a])-float(op.loc[day,a])) for a in assets)
+        paid=0.0
+        for ev in pay_map.get(day,[]):
+            rec=next((x for x in receivables if x["ticker"]==ev["ticker"] and x["ex_date"]==ev["ex_date"] and x["status"]=="OUTSTANDING"),None)
+            if rec is not None:
+                rec["status"]="PAID"; cash+=rec["amount"]; paid+=rec["amount"]
+        reinvest_fee=0.0
+        if cash>1e-10:
+            spend=cash/(1.0+FEE); reinvest_fee=cash-spend
+            for a in assets:
+                if target[a]>0:
+                    add=spend*target[a]; add_shares=add/float(cl.loc[day,a]); shares[a]+=add_shares
+                    trades.append({"date":day,"event":"DIVIDEND_REINVESTMENT","ticker":a,
+                                   "notional":add,"fee":reinvest_fee*target[a],
+                                   "shares_delta":add_shares,"price":float(cl.loc[day,a])})
+            fees_total+=reinvest_fee; fee_today+=reinvest_fee; buys_total+=spend; turnover+=spend; cash=0.0
+        outstanding=sum(x["amount"] for x in receivables if x["status"]=="OUTSTANDING")
+        nav=sum(shares[a]*float(cl.loc[day,a]) for a in assets)+cash+outstanding
+        bridge=previous_nav+overnight+intraday+accrued-fee_today
+        if i==0: bridge=INITIAL-initial_fee+intraday
+        residual=nav-bridge
+        weights={a:(shares[a]*float(cl.loc[day,a])/nav if nav else 0.0) for a in assets}
+        daily.append({"date":day,"equity":nav,"daily_return":nav/previous_nav-1.0,
+                      "target_state":"SPY" if target["SPY"] else "IEF75_XLP25",
+                      "raw_mom12":bool(raw_mom.loc[day]) if pd.notna(raw_mom.loc[day]) else False,
+                      "confirmed_state":bool(state.loc[day]),"SPY_weight":weights["SPY"],
+                      "IEF_weight":weights["IEF"],"XLP_weight":weights["XLP"],
+                      "cash":cash,"receivables":outstanding,"dividends_accrued":accrued,
+                      "dividends_paid":paid,"overnight_pnl":overnight,"intraday_pnl":intraday,
+                      "fees_today":fee_today,"nav_bridge_residual":residual})
+        previous_nav=nav
+    d=pd.DataFrame(daily); d["drawdown"]=d.equity/d.equity.cummax()-1.0
+    rr=d.daily_return.iloc[1:]; sd=rr.std(ddof=1)
+    years=(d.date.iloc[-1]-d.date.iloc[0]).days/365.25
+    trough=d.drawdown.idxmin(); peak=d.loc[:trough,"equity"].idxmax(); peak_value=d.loc[peak,"equity"]
+    recovery=d[(d.index>trough)&(d.equity>=peak_value)]
+    summary={"strategy":"SPY vs 75% IEF / 25% XLP daily 12-month relative momentum, two-close persistence",
+             "start":str(d.date.iloc[0].date()),"end":str(d.date.iloc[-1].date()),"sessions":len(d),
+             "initial_capital":INITIAL,"initial_target":"SPY" if initial_risk else "IEF75_XLP25",
+             "initial_fee":initial_fee,"ending_value":float(d.equity.iloc[-1]),
+             "CAGR":float((d.equity.iloc[-1]/INITIAL)**(1.0/years)-1.0),
+             "max_drawdown":float(d.drawdown.min()),
+             "max_drawdown_peak":str(d.loc[peak,"date"].date()),
+             "max_drawdown_trough":str(d.loc[trough,"date"].date()),
+             "max_drawdown_recovery":str(recovery.date.iloc[0].date()) if len(recovery) else None,
+             "annualized_volatility":float(sd*np.sqrt(252)),
+             "Sharpe_rf0":float(rr.mean()/sd*np.sqrt(252)) if sd>0 else None,
+             "switches":int(switches),"SPY_session_share":float(d.SPY_weight.mean()),
+             "IEF_session_share":float(d.IEF_weight.mean()),"XLP_session_share":float(d.XLP_weight.mean()),
+             "total_fees":float(fees_total),"gross_buys":float(buys_total),"gross_sells":float(sells_total),
+             "gross_turnover":float(turnover),
+             "max_abs_nav_bridge_residual":float(d.nav_bridge_residual.abs().max()),
+             "nav_bridge_rows_over_1e_6":int((d.nav_bridge_residual.abs()>1e-6).sum()),
+             "terminal_receivables":float(d.receivables.iloc[-1])}
+    outdir.mkdir(parents=True,exist_ok=True)
+    d.to_csv(outdir/"daily_portfolio_ledger.csv",index=False,float_format="%.15g")
+    pd.DataFrame(trades).to_csv(outdir/"trade_ledger.csv",index=False,float_format="%.15g")
+    pd.DataFrame(dist_events).to_csv(outdir/"distribution_entitlements.csv",index=False,float_format="%.15g")
+    pd.DataFrame({"date":ratio.index,"SPY_defensive_ratio":ratio.values,
+                  "raw_MOM12":raw_mom.values,"confirmed_state":state.values,
+                  "next_open_state":next_open_state.values}).to_csv(outdir/"daily_signal_ledger.csv",index=False,float_format="%.15g")
+    (outdir/"summary.json").write_text(json.dumps(summary,indent=2,default=str))
+    print(json.dumps(summary,indent=2,default=str))
+    return summary
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--prices",required=True)
@@ -330,7 +501,9 @@ def main():
     run(prices,ledgers,outdir)
     benchmarks={a:run_fixed(prices,ledgers,a) for a in ASSETS}
     (outdir/"buy_hold_benchmarks.json").write_text(json.dumps(benchmarks,indent=2,default=str))
-    print(json.dumps({"buy_hold_benchmarks":benchmarks},indent=2,default=str))
+    blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25")
+    (outdir/"defensive_blend_75_25_summary.json").write_text(json.dumps(blend,indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend},indent=2,default=str))
 
 if __name__=="__main__":
     main()
