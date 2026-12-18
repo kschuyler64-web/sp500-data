@@ -29,3 +29,5 @@ jobs:
           name: relative-leadership-ratio-event-study
           path: research_output/relative_leadership/
           if-no-files-found: error
+
+# Sequential Yahoo requests avoid transient timezone-cache locking.
