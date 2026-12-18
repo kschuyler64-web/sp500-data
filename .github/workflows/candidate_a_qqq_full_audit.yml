@@ -49,13 +49,13 @@ jobs:
       - name: Run explicit-cashflow SPY/XLP Market Switch challenger
         run: >-
           python research/audit/market_switch_spy_xlp_explicit_cashflow.py
-          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
           --distributions research/audit/official_distributions_normalized.csv
           --out market_switch_explicit_cashflow_run
       - name: Run independent second implementation
         run: >-
           python research/audit/independent_second_implementation.py
-          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
           --distributions research/audit/official_distributions_normalized.csv
           --primary-run independent_audit_engine_run1
           --out independent_second_implementation_run1
