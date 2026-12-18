@@ -88,3 +88,31 @@ A signal that only looks good as an isolated event predictor is not sufficient.
 - The prior weekly SPY MACD histogram > 0 early-entry gate was rejected: it reduced early-entry reversals but materially reduced ending wealth and worsened drawdown in Candidate B. This does not directly reject MACD on the VUG/VTV or VDC/VCR ratios; it does warn that momentum confirmation can arrive too late.
 - The initial ratio screen found individual bearish ratio crossovers were not reliable forward SPY downside warnings. That weak result argues against broad threshold mining.
 - Candidate A and B remain frozen. This protocol authorizes isolated challenger tests only.
+
+
+## 11. Thesis reframing — Market Switch research (user clarification, 2026-12-18)
+
+The overarching research question is now broader than forecasting market tops or bottoms:
+
+**Can a systematic relative-strength / momentum switch between higher-risk and lower-risk ETFs keep capital invested while improving long-run returns versus the frozen candidates and SPY buy-and-hold?**
+
+This is a market-switch / cross-sectional or pairwise asset-allocation hypothesis, not necessarily a market-timing hypothesis. The mechanism may remain invested in a defensive or lower-volatility asset during unfavorable conditions for risk assets, then rotate toward higher-upside assets when relative conditions improve. It does not require a forecast that the whole market will fall or rise.
+
+### Research implications
+- Treat MACD as one candidate tool, not the governing framework. Other established trend, momentum, volatility, and relative-strength measures may be tested where they have a clear economic/behavioral rationale.
+- Test relative relationships between higher-risk and lower-risk ETFs, including but not limited to VUG/VTV and VDC/VCR. Ratios are relative-performance proxies, not fund-flow measurements.
+- Separate two questions: (1) which asset should be held now, and (2) whether switching improves portfolio outcomes after execution costs. A good signal or ratio forecast is not itself proof of a good allocation system.
+- Preserve continuous market exposure in the initial research design: compare a risk-on holding against a defined defensive holding or defensive basket. Do not assume cash is required. Treasury exposure may be one defensive sleeve, but lower-volatility equity ETFs are also legitimate candidates.
+- Start with a small, economically coherent universe and classify instruments by their intended role before testing. Avoid selecting assets based on hindsight performance.
+- Evaluate symmetric switching (risk-on to defensive and defensive back to risk-on), not just early exits. Measure time in each asset, missed upside, drawdown, whipsaws, turnover, and total-return outcomes.
+- Use the same execution, distribution, calendar, cost, and accounting conventions as Candidates A and B. Apply 5 bps per traded side.
+- Candidate A and Candidate B remain frozen controls. The new Market Switch work is a separate challenger research branch and must beat both controls to merit consideration.
+- Preserve chronological holdouts and correction/recovery episode reviews. Do not optimize indicator parameters or asset universes on the final holdout.
+- No candidate is adopted based on relative-ratio event studies alone; only full portfolio simulation can establish whether the switch adds value.
+
+### Initial staged research plan
+1. Define a small candidate universe with transparent risk-on / defensive roles and adequate common history.
+2. Measure each pair's relative total-return trend and momentum using a short list of established methods: MACD(12,26,9), 1/3/6/12-month relative momentum, and simple trend filters. Include a simple buy-and-hold or fixed-allocation baseline for each pair.
+3. Test simple switching rules first, one method at a time, with next-session execution and no lookahead. Use hysteresis or persistence only as a separately declared anti-whipsaw test, not a silently tuned parameter.
+4. Compare pair-level results, then test only the strongest robust pair(s) as portfolio challengers against frozen A and B.
+5. Require the strategy to demonstrate value in both risk-off protection and timely re-risking; a strategy that merely reduces drawdown by staying defensive too long is not a successful switch.
