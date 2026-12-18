@@ -1,0 +1,45 @@
+name: CBOE equity put-call history assembly and audit
+run-name: CBOE equity put-call audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cboe_equity_put_call_retrieve_audit.py"
+      - ".github/workflows/cboe-equity-put-call-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check pandas exchange-calendars
+      - name: Download official CBOE legacy equity CSV snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p research_input/equity_probe research_input/index_archive
+          gh run download 50150772888 --repo "${{ github.repository }}" --name cboe-put-call-data-probe-50150772888 --dir research_input/equity_probe
+          gh run download 50151749354 --repo "${{ github.repository }}" --name cboe-index-put-call-audit-50151749354 --dir research_input/index_archive
+          LEGACY="$(find research_input/equity_probe -name legacy_equitypc.csv -print -quit)"
+          RAW="$(find research_input/index_archive -name cboe_daily_api_raw.jsonl -print -quit)"
+          test -s "$LEGACY" && test -s "$RAW"
+          echo "LEGACY=$LEGACY" >> "$GITHUB_ENV"
+          echo "RAW=$RAW" >> "$GITHUB_ENV"
+      - name: Assemble and audit equity put-call history
+        run: |
+          python research/cboe_equity_put_call_retrieve_audit.py --legacy "$LEGACY" --daily-jsonl "$RAW" --out research_output/cboe_equity_put_call
+      - name: Upload assembled data and audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: cboe-equity-put-call-audit-${{ github.run_id }}
+          path: research_output/cboe_equity_put_call/
+          if-no-files-found: error
+          retention-days: 90
