@@ -252,6 +252,71 @@ def run(prices, ledgers, outdir):
     pd.DataFrame(event_rows).to_csv(outdir/"event_window_returns.csv",index=False,float_format="%.15g")
     print(json.dumps(summary,indent=2,default=str))
 
+def run_fixed(prices, ledgers, asset):
+    """Buy-and-hold benchmark with the same issuer cashflows and 5 bps costs."""
+    dates=prices["close"].index
+    dates=dates[(dates>=START)&(dates<=END)]
+    op=prices["open"][asset].reindex(dates).astype(float)
+    cl=prices["close"][asset].reindex(dates).astype(float)
+    if op.isna().any() or cl.isna().any() or (op<=0).any() or (cl<=0).any():
+        raise ValueError(f"Missing or invalid {asset} benchmark prices")
+    shares=INITIAL/(1.0+FEE)/float(op.iloc[0])
+    initial_fee=INITIAL-shares*float(op.iloc[0])
+    fees=initial_fee
+    turnover=shares*float(op.iloc[0])
+    cash=0.0
+    receivables=[]
+    ex_map={}; pay_map={}
+    for _,ev in ledgers[asset][(ledgers[asset].ex_date>=START)&(ledgers[asset].ex_date<=END)].iterrows():
+        ex=pd.Timestamp(ev.ex_date); pay=pd.Timestamp(ev.payable_date)
+        if ex not in set(dates): raise ValueError(f"{asset} ex-date missing from benchmark calendar: {ex}")
+        pay_session=next((d for d in dates if d>=pay),None)
+        item={"ex_date":ex,"payable_date":pay,"pay_session":pay_session,"amount":float(ev.amount)}
+        ex_map.setdefault(ex,[]).append(item)
+        if pay_session is not None: pay_map.setdefault(pay_session,[]).append(item)
+    daily=[]; previous_nav=INITIAL
+    for i,day in enumerate(dates):
+        overnight=shares*(float(op.loc[day])-float(cl.loc[dates[i-1]])) if i else 0.0
+        accrued=0.0
+        for ev in ex_map.get(day,[]):
+            entitlement=shares if i>0 else 0.0
+            amount=entitlement*ev["amount"]; accrued+=amount
+            receivables.append({"ex_date":day,"pay_session":ev["pay_session"],"amount":amount,"status":"OUTSTANDING"})
+        intraday=shares*(float(cl.loc[day])-float(op.loc[day]))
+        paid=0.0
+        for ev in pay_map.get(day,[]):
+            rec=next((x for x in receivables if x["ex_date"]==ev["ex_date"] and x["status"]=="OUTSTANDING"),None)
+            if rec is not None:
+                rec["status"]="PAID"; cash+=rec["amount"]; paid+=rec["amount"]
+        reinvest_fee=0.0
+        if cash>1e-10:
+            spend=cash/(1.0+FEE); reinvest_fee=cash-spend
+            add_shares=spend/float(cl.loc[day]); shares+=add_shares
+            fees+=reinvest_fee; turnover+=spend; cash=0.0
+        outstanding=sum(x["amount"] for x in receivables if x["status"]=="OUTSTANDING")
+        nav=shares*float(cl.loc[day])+cash+outstanding
+        bridge=previous_nav+overnight+intraday+accrued-reinvest_fee
+        if i==0: bridge=INITIAL-initial_fee+intraday
+        residual=nav-bridge
+        daily.append({"date":day,"equity":nav,"daily_return":nav/previous_nav-1.0,
+                      "dividends_accrued":accrued,"dividends_paid":paid,
+                      "fees_today":(initial_fee if i==0 else 0.0)+reinvest_fee,
+                      "nav_bridge_residual":residual})
+        previous_nav=nav
+    d=pd.DataFrame(daily); d["drawdown"]=d.equity/d.equity.cummax()-1.0
+    rr=d.daily_return.iloc[1:]; sd=rr.std(ddof=1)
+    years=(d.date.iloc[-1]-d.date.iloc[0]).days/365.25
+    summary={"asset":asset,"start":str(d.date.iloc[0].date()),"end":str(d.date.iloc[-1].date()),
+             "sessions":len(d),"ending_value":float(d.equity.iloc[-1]),
+             "CAGR":float((d.equity.iloc[-1]/INITIAL)**(1.0/years)-1.0),
+             "max_drawdown":float(d.drawdown.min()),
+             "annualized_volatility":float(sd*np.sqrt(252)),
+             "Sharpe_rf0":float(rr.mean()/sd*np.sqrt(252)) if sd>0 else None,
+             "total_fees":float(fees),"gross_turnover":float(turnover),
+             "max_abs_nav_bridge_residual":float(d.nav_bridge_residual.abs().max()),
+             "nav_bridge_rows_over_1e_6":int((d.nav_bridge_residual.abs()>1e-6).sum())}
+    return summary
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--prices",required=True)
@@ -261,7 +326,11 @@ def main():
     args=ap.parse_args()
     raw,prices=core.load_prices(args.prices)
     ledgers=core.load_ledgers(args.distributions)
-    run(prices,ledgers,Path(args.out))
+    outdir=Path(args.out)
+    run(prices,ledgers,outdir)
+    benchmarks={a:run_fixed(prices,ledgers,a) for a in ASSETS}
+    (outdir/"buy_hold_benchmarks.json").write_text(json.dumps(benchmarks,indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks},indent=2,default=str))
 
 if __name__=="__main__":
     main()
