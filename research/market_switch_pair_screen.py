@@ -62,6 +62,8 @@ def metrics(returns, equity, switches, risk_weight):
       "risk_asset_pct_sessions":float(risk_weight.mean()),
     }
 
+DETAIL_ROWS=[]
+
 def run_pair(name,risk,defensive,raw):
     x=raw.xs(risk,axis=1,level=0)
     y=raw.xs(defensive,axis=1,level=0)
@@ -113,7 +115,7 @@ def main():
     for name,(risk,defensive) in PAIRS.items():
         rows.extend(run_pair(name,risk,defensive,raw))
     result=pd.DataFrame(rows)
-    result.to_csv(OUT/"market_switch_pair_screen.csv",index=False)
+    result.to_csv(OUT/"market_switch_pair_screen.csv",index=False)\n    pd.DataFrame(DETAIL_ROWS).to_csv(OUT/"spy_xlp_daily_paths.csv",index=False)
     coverage=[]
     for t in TICKERS:
         q=raw[t].dropna(subset=["Open","Close"])
