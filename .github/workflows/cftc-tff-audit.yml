@@ -1,0 +1,32 @@
+name: CFTC TFF E-mini S&P 500 data retrieval and audit
+run-name: CFTC TFF audit ${{ github.sha }}
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/cftc_tff_retrieve_audit.py"
+      - ".github/workflows/cftc-tff-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check requests pandas
+      - name: Retrieve and audit official CFTC TFF data
+        run: python research/cftc_tff_retrieve_audit.py
+      - name: Upload raw CFTC source and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cftc-tff-audit-${{ github.run_id }}
+          path: research_output/cftc_tff_audit/
+          if-no-files-found: warn
+          retention-days: 90
