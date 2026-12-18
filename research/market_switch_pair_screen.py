@@ -34,14 +34,33 @@ def macd(s):
     sig=line.ewm(span=9,adjust=False,min_periods=9).mean()
     return line-sig
 
+def persist_state(signal, confirmations=2):
+    # Switch only after N consecutive completed closes confirm the opposite state.
+    raw=signal.fillna(False).astype(bool).to_numpy()
+    state=False
+    count=0
+    out=[]
+    for value in raw:
+        if value == state:
+            count=0
+        else:
+            count += 1
+            if count >= confirmations:
+                state=bool(value)
+                count=0
+        out.append(state)
+    return pd.Series(out,index=signal.index,dtype=bool)
+
 def indicators(ratio):
     # Signals use only information available after each completed close.
+    mom12=ratio/ratio.shift(252)>1
     return {
       "MACD": macd(ratio)>0,
       "EMA50": ratio>ratio.ewm(span=50,adjust=False,min_periods=50).mean(),
       "MOM3": ratio/ratio.shift(63)>1,
       "MOM6": ratio/ratio.shift(126)>1,
-      "MOM12": ratio/ratio.shift(252)>1,
+      "MOM12": mom12,
+      "MOM12_PERSIST2": persist_state(mom12,2),
       "MACD_EMA50": (macd(ratio)>0)&(ratio>ratio.ewm(span=50,adjust=False,min_periods=50).mean()),
     }
 
@@ -94,7 +113,11 @@ def run_pair(name,risk,defensive,raw):
         if name == "SPY_XLP":
             for dt, tw, ret, val in zip(rr.index, target.iloc[:-1], rr.values, eq.values):
                 DETAIL_ROWS.append({"date":str(dt.date()),"rule":rule,"risk_weight":int(tw),
-                                    "net_return":float(ret),"equity":float(val)})
+                                    "net_return":float(ret),"equity":float(val),
+                                    "relative_ratio":float(ratio.loc[dt]),
+                                    "raw_mom12_signal":bool(sigs["MOM12"].loc[dt]),
+                                    "risk_open":float(frame.loc[dt,"risk_open"]),
+                                    "defensive_open":float(frame.loc[dt,"def_open"])})
         rows.append({"pair":name,"risk_asset":risk,"defensive_asset":defensive,
           "rule":rule,**metrics(rr,eq,int(switch.iloc[:-1].sum()),target.iloc[:-1])})
     # Benchmarks: buy and hold each leg, same open-to-next-open convention.
