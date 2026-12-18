@@ -76,15 +76,23 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
     ratio=tri.SPY/tri.XLP
     if signal_mode == "MOM12":
         raw_signal=(ratio/ratio.shift(252)>1.0)
-        signal_label="daily 12-month SPY/XLP total-return relative momentum"
+        state=confirmed_state(raw_signal,2)
+        signal_label="daily 12-month SPY/XLP total-return relative momentum; two-close persistence"
     elif signal_mode == "MACD":
         macd_line=ratio.ewm(span=12,adjust=False,min_periods=26).mean()-ratio.ewm(span=26,adjust=False,min_periods=26).mean()
         signal_line=macd_line.ewm(span=9,adjust=False,min_periods=9).mean()
         raw_signal=macd_line>signal_line
-        signal_label="daily MACD(12,26,9) line above signal on SPY/XLP total-return ratio"
+        state=confirmed_state(raw_signal,2)
+        signal_label="daily MACD(12,26,9) line above signal on SPY/XLP total-return ratio; two-close persistence"
+    elif signal_mode == "MOM12_MONTHLY":
+        daily_mom=ratio/ratio.shift(252)>1.0
+        periods=pd.Series(ratio.index.to_period("M"),index=ratio.index)
+        month_end=periods.ne(periods.shift(-1))
+        raw_signal=daily_mom.where(month_end).ffill().fillna(False).astype(bool)
+        state=raw_signal.copy()
+        signal_label="12-month SPY/XLP total-return relative momentum observed only at completed month-end; next-session execution; no extra persistence"
     else:
         raise ValueError(f"Unknown signal_mode: {signal_mode}")
-    state=confirmed_state(raw_signal,2)
     next_open_state=state.shift(1)
     # First portfolio session target is determined by the prior completed close.
     first=dates[0]
@@ -510,12 +518,14 @@ def main():
     outdir=Path(args.out)
     momentum=run(prices,ledgers,outdir,signal_mode="MOM12")
     macd=run(prices,ledgers,outdir/"macd_2close",signal_mode="MACD")
+    monthly=run(prices,ledgers,outdir/"mom12_monthly",signal_mode="MOM12_MONTHLY")
     benchmarks={a:run_fixed(prices,ledgers,a) for a in ASSETS}
     (outdir/"buy_hold_benchmarks.json").write_text(json.dumps(benchmarks,indent=2,default=str))
     blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25")
     (outdir/"defensive_blend_75_25_summary.json").write_text(json.dumps(blend,indent=2,default=str))
     (outdir/"macd_2close_summary.json").write_text(json.dumps(macd,indent=2,default=str))
-    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"macd":macd},indent=2,default=str))
+    (outdir/"mom12_monthly_summary.json").write_text(json.dumps(monthly,indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"macd":macd,"monthly":monthly},indent=2,default=str))
 
 if __name__=="__main__":
     main()
