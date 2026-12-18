@@ -46,9 +46,8 @@ Only the first two beat SPY buy-and-hold on the full matched period. Neither bea
 
 ## Reproducibility
 
-- Successful workflow run for the month-end variant and matched comparison: 50375655882.
-- Artifact: 17262241004.
-- Final month-end calendar-validation run: 50375739486, artifact 17260264663.
-- The final metadata-only correction is being rerun separately; the portfolio metrics above are unchanged by that label correction.
+- Final successful workflow run with partial-month exclusion and corrected strategy metadata: 50375873610.
+- Final artifact: 17262556489.
+- Earlier discovery runs: 50375655882 / artifact 17262241004; 50375739486 / artifact 17260264663.
 - Script: `research/audit/market_switch_spy_xlp_explicit_cashflow.py`
 - Protocol: `research/MARKET_SWITCH_MONTHLY_MOMENTUM_TEST_PROTOCOL_2026-12-18.md`
