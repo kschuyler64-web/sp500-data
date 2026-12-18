@@ -87,13 +87,16 @@ def run_pair(name,risk,defensive,raw):
         net=gross-np.where(switch,FEE*2,0.0)
         idx=frame.index[:-1]
         rr=pd.Series(net[:-1],index=idx)
+        if len(rr): rr.iloc[0]-=FEE  # initial purchase of the selected ETF
         eq=INITIAL*(1+rr).cumprod()
         rows.append({"pair":name,"risk_asset":risk,"defensive_asset":defensive,
           "rule":rule,**metrics(rr,eq,int(switch.iloc[:-1].sum()),target.iloc[:-1])})
     # Benchmarks: buy and hold each leg, same open-to-next-open convention.
     for label,col in [("BUY_HOLD_RISK","risk_open"),("BUY_HOLD_DEFENSIVE","def_open")]:
         rr=frame[col].shift(-1)/frame[col]-1
-        rr=rr.iloc[:-1]; eq=INITIAL*(1+rr).cumprod()
+        rr=rr.iloc[:-1].copy()
+        if len(rr): rr.iloc[0]-=FEE  # initial purchase of the benchmark ETF
+        eq=INITIAL*(1+rr).cumprod()
         rows.append({"pair":name,"risk_asset":risk,"defensive_asset":defensive,
           "rule":label,**metrics(rr,eq,0,pd.Series(1.0 if label=="BUY_HOLD_RISK" else 0.0,index=rr.index))})
     return rows
