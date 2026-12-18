@@ -16,7 +16,9 @@ Current active research question: can a rules-based rotation between higher-risk
 | Challenger | Ending value | CAGR | Max drawdown | Sharpe rf=0 | Switches | Fees | Decision |
 |---|---:|---:|---:|---:|---:|---:|---|
 | SPY/XLP daily 12m relative momentum, two-close persistence | $913,558 | 11.730% | -33.440% | 0.795 | 67 | $16,746 | Beats SPY B&H; fails Candidate B risk/return hurdle |
-| SPY/XLP month-end 12m relative momentum | $987,451 | 12.166% | -35.572% | 0.811 | 29 | $8,220 | Highest challenger wealth; fails Candidate B risk-adjusted hurdle |
+| SPY/XLP month-end 12m relative momentum, 100% SPY / 100% XLP | $987,451 | 12.166% | -35.572% | 0.811 | 29 | $8,220 | Highest wealth; drawdown too deep |
+| **Market Switch Candidate C: month-end SPY/XLP signal, risk-off 75% IEF / 25% XLP** | **$870,548** | **11.460%** | **-19.482%** | **1.000** | **29** | **$7,601** | **Independently reproduced; best risk-adjusted challenger, but not promoted** |
+| Candidate C + 50-day SMA two-close override | $441,195 | 7.726% | -19.167% | 0.856 | 134 | $30,973 | Reject; excessive churn and lost CAGR |
 | SPY/XLP MACD(12,26,9) line > signal, two-close persistence | $376,044 | 6.866% | -50.631% | 0.484 | 363 | $68,757 | Reject; unstable and high turnover |
 | SPY vs 75% IEF / 25% XLP defensive sleeve, daily 12m momentum, two-close persistence | $425,089 | 7.525% | -27.870% | 0.634 | 62 | $12,514 | Reject; materially weak CAGR |
 
@@ -26,12 +28,12 @@ Same-period buy-and-hold comparators:
 
 ## Key conclusions
 
-1. The month-end SPY/XLP 12-month relative-momentum switch is the strongest Market Switch tested. It beats SPY buy-and-hold on ending wealth, CAGR, and drawdown, and finishes $52,329 above Candidate B. However, its max drawdown is 16.34 percentage points deeper than Candidate B and its Sharpe is lower (0.811 vs 0.865). It is a higher-return/higher-drawdown alternative, not a superior risk-adjusted system.
-2. The daily two-close SPY/XLP version has lower return than the month-end version and almost twice as many switches. It is not superior.
-3. MACD(12,26,9) on the relative ratio is decisively poor even with two-close persistence: 363 switches, $68.8k fees, and a 6.87% CAGR. Close this branch; do not optimize MACD periods.
-4. Using a 75% IEF / 25% XLP defensive destination with daily momentum sharply reduced return. Close this branch; do not optimize defensive weights.
-5. Candidate B remains the strongest overall risk-adjusted model among tested candidates. It preserves substantially better drawdown control while producing nearly the same wealth as the best Market Switch variant.
-6. Do not modify Candidate A or B. Do not promote a Market Switch challenger based solely on higher ending wealth.
+1. Market Switch Candidate C is the strongest risk-adjusted challenger so far. Its independently reproduced daily NAV matched the primary implementation exactly ($0.00 maximum difference, zero state mismatches). It has higher Sharpe (1.000) and Sortino (0.929) than Candidate A or B, lower volatility, and a maximum drawdown close to Candidate B. It beats Candidate A in ending wealth and CAGR, but ends about $64.6k below Candidate B.
+2. Candidate C's event profile is mixed. It was substantially worse than A/B in 2018 Q4 (-19.30% vs about -7% to -8%) and the 2025 correction (-10.64% vs +0.52%). This prevents promotion without a successful correction guard.
+3. A fixed 50-day SMA risk override improved 2018 and 2025 losses, but caused 134 switches, $31.0k fees, and reduced CAGR to 7.73%. Reject it; do not optimize moving-average lengths or confirmation counts.
+4. The month-end 100% SPY / 100% XLP variant has the highest Market Switch ending wealth, but its -35.57% drawdown is too deep.
+5. MACD(12,26,9) and daily 75/25 defensive-blend signal variants failed decisively. Close those branches.
+6. Candidate A and B remain frozen. Candidate C remains a research challenger, not a replacement. The next decision is whether its higher Sharpe/Sortino justifies retaining it as an alternative profile, not another broad parameter search.
 
 ## Data and accounting controls
 
@@ -40,13 +42,13 @@ Same-period buy-and-hold comparators:
 - The refreshed snapshot adds seven sessions through 2026-12-14. Overlapping raw OHLC, volume, and split factors were unchanged; the IEF 2026-12-01 dividend action was newly populated.
 - Yahoo adjusted-close history changed, but audited engines use split-adjusted raw close plus issuer distribution ledgers for total-return indices.
 - XLP 2009-12-18 distribution is issuer-confirmed at $0.171410, not Yahoo's $0.249000. See `research/XLP_2009_DISTRIBUTION_RECONCILIATION_NOTE_2026-12-18.md`.
-- All challenger NAV bridges passed with residuals below $1e-6. Candidate A/B independent second-implementation reconciliation passed. The Market Switch adapter itself has not yet been reproduced in a separate second implementation.
+- All challenger NAV bridges passed with residuals below $1e-6. Candidate A/B independent second-implementation reconciliation passed. Candidate C's independent implementation matched every daily NAV exactly with zero allocation-state mismatches.
 
 ## Research decision and next step
 
-The Market Switch branch has not produced a challenger that improves on Candidate B's risk-adjusted outcome. The month-end version remains the only one worth preserving as an alternate higher-return/higher-drawdown profile. Further parameter searches on daily MACD, daily persistence, or defensive weights are not justified.
+Market Switch Candidate C is a credible alternative profile with stronger Sharpe/Sortino than A/B, but it has not clearly dominated Candidate B: its ending wealth is lower and its event losses in 2018 and 2025 were much worse. The 50-day guard repaired those events only by destroying long-term return. Do not continue optimizing this guard. Preserve Candidate C for consideration, but keep Candidate A/B frozen and unchanged.
 
-Return focus to the frozen Candidate A/B system and its active research question. Any further Market Switch work should require a materially new economic hypothesis and be tested once, pre-registered, against both frozen candidates—not a large parameter grid.
+Further Market Switch work should require a materially new economic hypothesis and be tested once, pre-registered, against both frozen candidates—not a large parameter grid.
 
 ## Primary files
 
@@ -54,6 +56,8 @@ Return focus to the frozen Candidate A/B system and its active research question
 - `research/MARKET_SWITCH_DEFENSIVE_BLEND_RESULTS_2026-12-18.md`
 - `research/MARKET_SWITCH_MACD_TWO_CLOSE_RESULTS_2026-12-18.md`
 - `research/MARKET_SWITCH_MONTHLY_MOMENTUM_RESULTS_2026-12-18.md`
+- `research/MARKET_SWITCH_CANDIDATE_C_INDEPENDENT_AUDIT_2026-12-18.md`
+- `research/MARKET_SWITCH_SMA50_GUARD_RESULTS_2026-12-18.md`
 - `research/CANONICAL_PRICE_SNAPSHOT_REFRESH_2026-12-18.md`
 - `research/audit/market_switch_spy_xlp_explicit_cashflow.py`
 - `.github/workflows/candidate_a_qqq_full_audit.yml`
@@ -63,3 +67,10 @@ Return focus to the frozen Candidate A/B system and its active research question
 - Run: 50375873610
 - Artifact: 17262556489
 - Price snapshot hash: `e1e8c9b2223e1253e593884ab57aef9045fba5f56a214c7fe5ac169768c4a799`
+
+
+## Candidate C independent audit and 50-day guard
+
+- Candidate C independently reproduced in workflow run 50376851722 (attempt 2), artifact 17261804656.
+- 50-day guard test run 50377452971, artifact 17263635244.
+- Candidate C independent daily NAV difference: $0.00; allocation mismatches: 0.
