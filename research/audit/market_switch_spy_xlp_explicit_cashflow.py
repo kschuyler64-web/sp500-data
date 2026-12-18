@@ -394,7 +394,7 @@ def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
         state=confirmed_state(raw_mom,2)
         strategy_label="SPY vs 75% IEF / 25% XLP daily composite momentum, two-close persistence"
         signal_label="daily SPY total-return index vs daily-rebalanced 75/25 IEF/XLP total-return blend; 252-session momentum; two-close persistence"
-    elif signal_mode in ("MONTHLY_SPY_XLP","MONTHLY_SPY_XLP_SMA50_GUARD"):
+    elif signal_mode in ("MONTHLY_SPY_XLP","MONTHLY_SPY_XLP_SMA50_GUARD","MONTHLY_SPY_XLP_IEF100"):
         ratio=tri.SPY/tri.XLP
         daily_mom=ratio/ratio.shift(252)>1.0
         periods=pd.Series(ratio.index.to_period("M"),index=ratio.index)
@@ -409,11 +409,15 @@ def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
         base_state=daily_mom.where(month_end).ffill().fillna(False).astype(bool)
         trend_guard=pd.Series(True,index=cl.index,dtype=bool)
         sma50=cl.SPY.rolling(50,min_periods=50).mean()
-        if signal_mode=="MONTHLY_SPY_XLP":
+        if signal_mode in ("MONTHLY_SPY_XLP","MONTHLY_SPY_XLP_IEF100"):
             raw_mom=base_state.copy()
             state=base_state.copy()
-            strategy_label="SPY vs 75% IEF / 25% XLP defensive target using month-end SPY/XLP 12-month relative momentum"
-            signal_label="month-end SPY/XLP total-return ratio 12-month momentum; next-session execution; defensive target 75% IEF/25% XLP"
+            if signal_mode=="MONTHLY_SPY_XLP":
+                strategy_label="SPY vs 75% IEF / 25% XLP defensive target using month-end SPY/XLP 12-month relative momentum"
+                signal_label="month-end SPY/XLP total-return ratio 12-month momentum; next-session execution; defensive target 75% IEF/25% XLP"
+            else:
+                strategy_label="SPY vs 100% IEF defensive target using month-end SPY/XLP 12-month relative momentum"
+                signal_label="month-end SPY/XLP total-return ratio 12-month momentum; next-session execution; defensive target 100% IEF"
         else:
             trend=True; below_count=0; above_count=0; guard=[]
             for dt in cl.index:
@@ -441,7 +445,8 @@ def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
     pos=tri.index.get_indexer([first])[0]
     if pos<=0: raise ValueError("No prior close available for defensive blend first execution")
     initial_risk=bool(state.iloc[pos-1])
-    defensive_weights={"SPY":0.0,"IEF":0.75,"XLP":0.25}
+    defensive_weights=({"SPY":0.0,"IEF":1.0,"XLP":0.0} if signal_mode=="MONTHLY_SPY_XLP_IEF100"
+                        else {"SPY":0.0,"IEF":0.75,"XLP":0.25})
     risk_weights={"SPY":1.0,"IEF":0.0,"XLP":0.0}
     target=risk_weights.copy() if initial_risk else defensive_weights.copy()
     initial_notional=INITIAL/(1.0+FEE)
@@ -583,12 +588,14 @@ def main():
     blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25",signal_mode="DAILY_COMPOSITE")
     monthly_blend=run_defensive_blend(prices,ledgers,outdir/"monthly_defensive_blend_75_25",signal_mode="MONTHLY_SPY_XLP")
     monthly_sma_guard=run_defensive_blend(prices,ledgers,outdir/"monthly_sma50_guard_75_25",signal_mode="MONTHLY_SPY_XLP_SMA50_GUARD")
+    monthly_ief100=run_defensive_blend(prices,ledgers,outdir/"monthly_ief100_defensive",signal_mode="MONTHLY_SPY_XLP_IEF100")
     (outdir/"defensive_blend_75_25_summary.json").write_text(json.dumps(blend,indent=2,default=str))
     (outdir/"monthly_defensive_blend_75_25_summary.json").write_text(json.dumps(monthly_blend,indent=2,default=str))
     (outdir/"monthly_sma50_guard_75_25_summary.json").write_text(json.dumps(monthly_sma_guard,indent=2,default=str))
+    (outdir/"monthly_ief100_summary.json").write_text(json.dumps(monthly_ief100,indent=2,default=str))
     (outdir/"macd_2close_summary.json").write_text(json.dumps(macd,indent=2,default=str))
     (outdir/"mom12_monthly_summary.json").write_text(json.dumps(monthly,indent=2,default=str))
-    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"monthly_defensive_blend":monthly_blend,"monthly_sma50_guard":monthly_sma_guard,"macd":macd,"monthly":monthly},indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"monthly_defensive_blend":monthly_blend,"monthly_sma50_guard":monthly_sma_guard,"monthly_ief100":monthly_ief100,"macd":macd,"monthly":monthly},indent=2,default=str))
 
 if __name__=="__main__":
     main()
