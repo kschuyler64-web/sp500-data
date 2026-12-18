@@ -88,6 +88,14 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
         daily_mom=ratio/ratio.shift(252)>1.0
         periods=pd.Series(ratio.index.to_period("M"),index=ratio.index)
         month_end=periods.ne(periods.shift(-1))
+        # Do not treat the final partial month in the frozen sample as completed.
+        last_period=ratio.index[-1].to_period("M")
+        cal=core.xc.get_calendar("XNYS",start=str(ratio.index.min().date()),end=str(ratio.index.max().date()))
+        sessions=pd.DatetimeIndex(cal.sessions)
+        if sessions.tz is not None: sessions=sessions.tz_localize(None)
+        month_sessions=sessions[sessions.to_period("M")==last_period]
+        if len(month_sessions) and ratio.index[-1] != month_sessions.max():
+            month_end.loc[periods.eq(last_period)]=False
         raw_signal=daily_mom.where(month_end).ffill().fillna(False).astype(bool)
         state=raw_signal.copy()
         signal_label="12-month SPY/XLP total-return relative momentum observed only at completed month-end; next-session execution; no extra persistence"
