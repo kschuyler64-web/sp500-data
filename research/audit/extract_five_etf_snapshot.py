@@ -13,8 +13,8 @@ SOURCE_URL = "https://github.com/Johnbrick123/sp500-data/releases/download/data/
 TICKERS = ["SPY", "XLU", "QQQ", "IEF", "XLP"]
 DATA_START = "1995-01-01"
 PORTFOLIO_START = "2007-01-03"
-DATA_END = "2026-12-03"
-EXPECTED_SOURCE_SHA256 = "2804dfd6cc14ff0c2f0213882b25a6a03237cdc7b51c188daffafbae9cf1c01d"
+DATA_END = "2026-12-14"
+EXPECTED_SOURCE_SHA256 = "13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba"
 OUT = pathlib.Path("independent_audit_snapshot")
 OUT.mkdir(exist_ok=True)
 PARQUET = pathlib.Path(tempfile.gettempdir()) / "canonical_prices_audit.parquet"
@@ -106,12 +106,12 @@ def main():
         if len(missing) or len(extra) or len(pmissing) or len(pextra):
             raise RuntimeError(f"{ticker} XNYS calendar mismatch: missing={list(missing[:5])}, extra={list(extra[:5])}, portfolio_missing={list(pmissing[:5])}, portfolio_extra={list(pextra[:5])}")
         calendar_rows.append(row)
-    # Portfolio period must have exactly 5,012 common sessions for every ticker.
-    if any(x["portfolio_observed_sessions"] != 5012 for x in calendar_rows):
+    # Portfolio period must have exactly 5,019 common sessions for every ticker.
+    if any(x["portfolio_observed_sessions"] != 5019 for x in calendar_rows):
         raise RuntimeError("Portfolio window does not contain 5,012 observations for every ticker.")
     splits = df[df.stock_splits.fillna(0) != 0][["date", "ticker", "stock_splits", "source"]].copy()
     splits["date"] = splits.date.dt.strftime("%Y-%m-%d")
-    prices_path = OUT / "five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv"
+    prices_path = OUT / "five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv"
     df["date"] = df.date.dt.strftime("%Y-%m-%d")
     df.to_csv(prices_path, index=False, float_format="%.10f")
     calendar_path = OUT / "calendar_validation.csv"
@@ -126,7 +126,7 @@ def main():
         "portfolio_window": {"start": PORTFOLIO_START, "end": DATA_END},
         "tickers": TICKERS,
         "schema": list(df.columns),
-        "expected_xnys_sessions_in_portfolio_window": 5012,
+        "expected_xnys_sessions_in_portfolio_window": 5019,
         "calendar_validation": calendar_rows,
         "split_events": splits.to_dict(orient="records"),
         "files": {},
