@@ -116,6 +116,7 @@ jobs:
           from pathlib import Path
           challenger=json.loads(Path("market_switch_explicit_cashflow_run/summary.json").read_text())
           benchmarks=json.loads(Path("market_switch_explicit_cashflow_run/buy_hold_benchmarks.json").read_text())
+          defensive_blend=json.loads(Path("market_switch_explicit_cashflow_run/defensive_blend_75_25_summary.json").read_text())
           candidates=json.loads(Path("independent_audit_engine_run1/summary.json").read_text())
           by_name={x["strategy"]:x for x in candidates}
           rows=[]
@@ -126,12 +127,15 @@ jobs:
                            "CAGR":x["CAGR"],"max_drawdown":x["max_drawdown"],
                            "annualized_volatility":x["annualized_volatility"],
                            "Sharpe_rf0":x["Sharpe_rf0"],"total_fees":x["total_fees"]})
-          comparison={"market_switch":challenger,"buy_and_hold":benchmarks,"frozen_candidates":rows,
+          comparison={"market_switch_spy_xlp":challenger,"market_switch_spy_vs_ief75_xlp25":defensive_blend,
+                      "buy_and_hold":benchmarks,"frozen_candidates":rows,
                       "interpretation":"Same pinned price snapshot, portfolio dates, issuer distribution ledger, 5 bps per-side costs, and explicit cashflow convention. Candidate A and B remain frozen."}
           Path("market_switch_explicit_cashflow_run/comparison_vs_frozen_candidates.json").write_text(json.dumps(comparison,indent=2))
           assert challenger["sessions"]==5019, challenger
           assert challenger["max_abs_nav_bridge_residual"]<1e-6, challenger
           assert challenger["nav_bridge_rows_over_1e_6"]==0, challenger
+          assert defensive_blend["sessions"]==5019, defensive_blend
+          assert defensive_blend["max_abs_nav_bridge_residual"]<1e-6 and defensive_blend["nav_bridge_rows_over_1e_6"]==0, defensive_blend
           for asset,row in benchmarks.items():
               assert row["max_abs_nav_bridge_residual"]<1e-6 and row["nav_bridge_rows_over_1e_6"]==0, (asset,row)
           print(json.dumps(comparison,indent=2))
