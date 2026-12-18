@@ -127,6 +127,7 @@ jobs:
           macd=json.loads(Path("market_switch_explicit_cashflow_run/macd_2close_summary.json").read_text())
           monthly=json.loads(Path("market_switch_explicit_cashflow_run/mom12_monthly_summary.json").read_text())
           monthly_defensive_blend=json.loads(Path("market_switch_explicit_cashflow_run/monthly_defensive_blend_75_25_summary.json").read_text())
+          monthly_sma_guard=json.loads(Path("market_switch_explicit_cashflow_run/monthly_sma50_guard_75_25_summary.json").read_text())
           independent_blend=json.loads(Path("market_switch_monthly_blend_independent_run/independent_summary.json").read_text())
           import pandas as pd
           primary_path=pd.read_csv("market_switch_explicit_cashflow_run/monthly_defensive_blend_75_25/daily_portfolio_ledger.csv")
@@ -148,6 +149,7 @@ jobs:
                       "market_switch_spy_xlp_macd_2close":macd,
                       "market_switch_spy_xlp_mom12_monthly":monthly,
                       "market_switch_monthly_spy_xlp_signal_defensive_ief75_xlp25":monthly_defensive_blend,
+                      "market_switch_monthly_spy_xlp_sma50_guard_defensive_ief75_xlp25":monthly_sma_guard,
                       "independent_monthly_defensive_blend":independent_blend,
                       "independent_nav_max_abs_difference":max_nav_diff,
                       "independent_target_mismatches":target_mismatches,
@@ -166,6 +168,8 @@ jobs:
           assert monthly["max_abs_nav_bridge_residual"]<1e-6 and monthly["nav_bridge_rows_over_1e_6"]==0, monthly
           assert monthly_defensive_blend["sessions"]==5019, monthly_defensive_blend
           assert monthly_defensive_blend["max_abs_nav_bridge_residual"]<1e-6 and monthly_defensive_blend["nav_bridge_rows_over_1e_6"]==0, monthly_defensive_blend
+          assert monthly_sma_guard["sessions"]==5019, monthly_sma_guard
+          assert monthly_sma_guard["max_abs_nav_bridge_residual"]<1e-6 and monthly_sma_guard["nav_bridge_rows_over_1e_6"]==0, monthly_sma_guard
           assert independent_blend["sessions"]==5019, independent_blend
           assert independent_blend["max_abs_nav_bridge_residual"]<1e-6 and independent_blend["nav_bridge_rows_over_1e_6"]==0, independent_blend
           assert max_nav_diff<0.01, max_nav_diff
