@@ -1149,3 +1149,19 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - Reports: research/ACM_TERM_PREMIUM_DATA_READINESS_2026-12-17.md (commit d657d5e46bf884f65c1f65b71327ddb43d0b48ef); research/ACM_TERM_PREMIUM_SCREEN_RESULTS_2026-12-17.md (commit 26dcf206b3c756729c9b64876a712136d0e07163); preregistration research/ACM_TERM_PREMIUM_SCREEN_SPEC_2026-12-17.md.
 - Scripts/workflows: research/acm_term_premium_retrieve_audit.py; research/acm_term_premium_incremental_screen.py; .github/workflows/acm-term-premium-audit.yml; .github/workflows/acm-term-premium-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close this feature definition.** No maturity or threshold sweeps; no portfolio backtest. Leading Candidates A and B remain frozen.
+
+
+## 2026-12-17 — CBOE SKEW incremental screen completed: NOT PROMOTED
+
+- Official CBOE SKEW history retrieved: 9,292 observations, 1990-01-02 through 2026-12-16; normalized CSV SHA-256 a918b97b1786f7416c23351a71b98fa424d2ae30f4d127265e9b8a32d5cd059e.
+- Five isolated post-2007 single-session omissions (2011-02-09, 2017-09-14, 2018-12-03, 2019-07-05, 2024-11-29) are carried forward for one session only in the as-of panel with stale flags. Raw source unchanged. A 13-day gap in 2000 precedes model sample.
+- CBOE closes available next XNYS session open. Source is current snapshot; no historical vintage archive.
+- Frozen features: five-session trailing mean of available SKEW and five-session absolute change. No alternate windows or thresholds.
+- Matched train 2008-01-02–2018-09-28 (2,706 rows); holdout 2019-01-02–2026-09-18 (1,939 rows). Same fixed price-only features, matched rows, scaler fit on train only, L2 logistic C=1.0, top-decile alert budget.
+- 5%/20-session target: price-only Brier/AUC 0.13240/0.65755; price+SKEW 0.13245/0.64103. Precision/recall fall from 28.35%/18.21% to 27.84%/17.88%.
+- 8%/60-session target: price-only Brier/AUC 0.14782/0.62055; price+SKEW 0.15392/0.54512. Precision/recall fall from 24.23%/13.95% to 18.56%/10.68%.
+- Both targets worsen on Brier and AUC in all reported month-end, 2019-2022 and 2023+ stability samples.
+- Report: research/CBOE_SKEW_SCREEN_RESULTS_2026-12-17.md (commit 3c9711543ac1597909076b33661dcaaf70750b76); preregistration research/CBOE_SKEW_SCREEN_SPEC_2026-12-17.md.
+- Audit run 50154198949; artifact 17161958111. Screen run 50154712844; artifact 17162529230; ZIP SHA-256 eac5760212f63491a4b14d497fe447036495ef882997cf86e9429fd6a2bccfa6.
+- Scripts/workflows: research/cboe_skew_retrieve_audit.py; research/cboe_skew_incremental_screen.py; .github/workflows/cboe-skew-audit.yml; .github/workflows/cboe-skew-incremental-screen.yml.
+- Decision: **NOT PROMOTED / close feature definition**. No portfolio backtest; do not tune against holdout. Leading Candidates A and B unchanged.
