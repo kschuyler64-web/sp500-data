@@ -72,7 +72,7 @@ def run(prices, ledgers, outdir):
         raise ValueError("Missing or invalid common-session execution prices")
     if len(dates)!=len(pd.bdate_range(dates[0],dates[-1])) and len(dates)<4000:
         raise ValueError("Unexpectedly short portfolio calendar")
-    tri=core.build_total_return_indices(prices["close"][ASSETS], {a:ledgers[a] for a in ASSETS})
+    tri=core.build_total_return_indices(prices["close"], ledgers)
     ratio=tri.SPY/tri.XLP
     raw_mom=(ratio/ratio.shift(252)>1.0)
     state=confirmed_state(raw_mom,2)
