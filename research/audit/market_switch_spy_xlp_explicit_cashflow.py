@@ -193,7 +193,7 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
         weights={a:(shares[a]*float(cl.loc[day,a])/nav if nav else 0.0) for a in ASSETS}
         daily.append({"date":day,"equity":nav,"daily_return":nav/prior_nav-1.0,
                       "target_state":"SPY" if target["SPY"] else "XLP",
-                      "raw_mom12":bool(raw_signal.loc[day]) if pd.notna(raw_mom.loc[day]) else False,
+                      "raw_signal":bool(raw_signal.loc[day]) if pd.notna(raw_signal.loc[day]) else False,
                       "confirmed_state":bool(state.loc[day]),
                       "SPY_weight":weights["SPY"],"XLP_weight":weights["XLP"],
                       "cash":cash,"receivables":outstanding,"dividends_accrued":accrued,
