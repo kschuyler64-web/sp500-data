@@ -108,6 +108,30 @@ jobs:
           print("Completed-month, state-transition, initial-cost, event-window, and daily NAV bridge checks passed.")
           print("Reference signal differences are retained for audit review:", sig)
           PY
+      - name: Compare SPY/XLP challenger against frozen candidates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          challenger=json.loads(Path("market_switch_explicit_cashflow_run/summary.json").read_text())
+          candidates=json.loads(Path("independent_audit_engine_run1/summary.json").read_text())
+          by_name={x["strategy"]:x for x in candidates}
+          rows=[]
+          for key,label in [("Leading Candidate A control","Candidate A"),
+                            ("Candidate A + 100% QQQ overlay","Candidate B")]:
+              x=by_name[key]
+              rows.append({"candidate":label,"ending_value":x["ending_value"],
+                           "CAGR":x["CAGR"],"max_drawdown":x["max_drawdown"],
+                           "annualized_volatility":x["annualized_volatility"],
+                           "Sharpe_rf0":x["Sharpe_rf0"],"total_fees":x["total_fees"]})
+          comparison={"market_switch":challenger,"frozen_candidates":rows,
+                      "interpretation":"Same pinned price snapshot, portfolio dates, issuer distribution ledger, 5 bps per-side costs, and explicit cashflow convention. Candidate A and B remain frozen."}
+          Path("market_switch_explicit_cashflow_run/comparison_vs_frozen_candidates.json").write_text(json.dumps(comparison,indent=2))
+          assert challenger["sessions"]==5012, challenger
+          assert challenger["max_abs_nav_bridge_residual"]<1e-6, challenger
+          assert challenger["nav_bridge_rows_over_1e_6"]==0, challenger
+          print(json.dumps(comparison,indent=2))
+          PY
       - name: Upload complete audit run
         uses: actions/upload-artifact@v4
         with:
