@@ -64,8 +64,6 @@ def metrics(returns, equity, switches, risk_weight):
 
 DETAIL_ROWS=[]
 
-DETAIL_ROWS=[]
-
 def run_pair(name,risk,defensive,raw):
     x=raw.xs(risk,axis=1,level=0)
     y=raw.xs(defensive,axis=1,level=0)
