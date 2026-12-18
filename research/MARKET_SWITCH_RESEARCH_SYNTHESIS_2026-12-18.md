@@ -44,6 +44,14 @@ Same-period buy-and-hold comparators:
 - XLP 2009-12-18 distribution is issuer-confirmed at $0.171410, not Yahoo's $0.249000. See `research/XLP_2009_DISTRIBUTION_RECONCILIATION_NOTE_2026-12-18.md`.
 - All challenger NAV bridges passed with residuals below $1e-6. Candidate A/B independent second-implementation reconciliation passed. Candidate C's independent implementation matched every daily NAV exactly with zero allocation-state mismatches.
 
+## Candidate C and guard follow-up
+
+A further fixed test combined the month-end SPY/XLP signal with a 75% IEF / 25% XLP defensive destination. This is now **Market Switch Candidate C (research challenger only)**. It was independently reproduced with zero allocation-state mismatches and $0.00 maximum daily NAV difference versus a separately written implementation. Full-period metrics: $870,548 ending value, 11.460% CAGR, -19.482% max drawdown, 11.569% volatility, Sharpe 1.000, Sortino 0.929, 29 switches, $7,601 fees. It has a higher Sharpe than A/B and more ending wealth than A, but less ending wealth than B and a slightly worse max drawdown than B.
+
+A fixed two-close SPY 50-day SMA override was tested and rejected: ending value fell to $441,195, CAGR to 7.726%, Sharpe to 0.856, switches rose to 134 and fees to $30,973, while max drawdown improved only marginally to -19.167%. It reduced 2018 Q4 and 2025 losses but surrendered too much compounded wealth. Do not optimize this guard.
+
+Candidate C is regime-dependent. Its 2007–2016 CAGR was 7.56%, below Candidate A (8.94%) and B (9.96%); in 2017–2026 it rose to 15.53%, above A (13.22%) and B (13.81%), with a deeper drawdown than either. This is descriptive, not a true out-of-sample result, because C was discovered after reviewing the full period.
+
 ## Research decision and next step
 
 Market Switch Candidate C is a credible alternative profile with stronger Sharpe/Sortino than A/B, but it has not clearly dominated Candidate B: its ending wealth is lower and its event losses in 2018 and 2025 were much worse. The 50-day guard repaired those events only by destroying long-term return. Do not continue optimizing this guard. Preserve Candidate C for consideration, but keep Candidate A/B frozen and unchanged.
