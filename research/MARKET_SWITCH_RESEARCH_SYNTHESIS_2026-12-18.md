@@ -28,12 +28,12 @@ Same-period buy-and-hold comparators:
 
 ## Key conclusions
 
-1. Market Switch Candidate C is the strongest risk-adjusted challenger so far. Its independently reproduced daily NAV matched the primary implementation exactly ($0.00 maximum difference, zero state mismatches). It has higher Sharpe (1.000) and Sortino (0.929) than Candidate A or B, lower volatility, and a maximum drawdown close to Candidate B. It beats Candidate A in ending wealth and CAGR, but ends about $64.6k below Candidate B.
-2. Candidate C's event profile is mixed. It was substantially worse than A/B in 2018 Q4 (-19.30% vs about -7% to -8%) and the 2025 correction (-10.64% vs +0.52%). This prevents promotion without a successful correction guard.
-3. A fixed 50-day SMA risk override improved 2018 and 2025 losses, but caused 134 switches, $31.0k fees, and reduced CAGR to 7.73%. Reject it; do not optimize moving-average lengths or confirmation counts.
-4. The month-end 100% SPY / 100% XLP variant has the highest Market Switch ending wealth, but its -35.57% drawdown is too deep.
-5. MACD(12,26,9) and daily 75/25 defensive-blend signal variants failed decisively. Close those branches.
-6. Candidate A and B remain frozen. Candidate C remains a research challenger, not a replacement. The next decision is whether its higher Sharpe/Sortino justifies retaining it as an alternative profile, not another broad parameter search.
+1. Market Switch Candidate C is the strongest risk-adjusted challenger so far. Its independently reproduced daily NAV matched the primary implementation exactly ($0.00 maximum difference, zero state mismatches). It has higher full-sample Sharpe (1.000) and Sortino (0.929) than Candidate A or B, lower volatility, and a maximum drawdown close to Candidate B. It beats Candidate A in ending wealth and CAGR, but ends about $64.6k below Candidate B.
+2. Candidate C's advantage is concentrated in the later period. Its 2017–2026 CAGR/Sharpe was 15.65%/1.255 versus Candidate B's 13.92%/0.942, but in 2007–2016 it lagged both A and B. In overlapping five-year windows, Candidate C's Sharpe exceeded Candidate B's in 74.3% of windows, but its CAGR exceeded B's in only 34.7%.
+3. Candidate C's event profile is mixed. It was substantially worse than A/B in 2018 Q4 (-19.30% vs about -7% to -8%) and the 2025 correction (-10.64% vs +0.52%). This prevents promotion as a replacement.
+4. A fixed 50-day SMA risk override improved 2018 and 2025 losses, but caused 134 switches, $31.0k fees, and reduced CAGR to 7.73%. Reject it; do not optimize moving-average lengths or confirmation counts.
+5. The month-end 100% SPY / 100% XLP variant has the highest Market Switch ending wealth, but its -35.57% drawdown is too deep. MACD(12,26,9) and daily 75/25 defensive-blend signal variants failed decisively.
+6. Candidate A and B remain frozen. Candidate C remains an independently verified research alternative, not a replacement. The next decision is whether its higher average risk-adjusted efficiency is worth retaining despite lower full-period wealth than B and weak 2018/2025 correction behavior.
 
 ## Data and accounting controls
 
