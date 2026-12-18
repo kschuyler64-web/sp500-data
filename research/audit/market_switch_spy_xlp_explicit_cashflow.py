@@ -63,7 +63,7 @@ def rebalance_two(shares, cash, open_px, weights):
         raise RuntimeError(f"Unexplained rebalance cash: {end_cash}")
     return new_shares,end_cash,buys,sells,fee,changes
 
-def run(prices, ledgers, outdir):
+def run(prices, ledgers, outdir, signal_mode='MOM12'):
     dates=prices["close"].index
     dates=dates[(dates>=START)&(dates<=END)]
     op=prices["open"][ASSETS].reindex(dates).astype(float)
@@ -74,8 +74,17 @@ def run(prices, ledgers, outdir):
         raise ValueError("Unexpectedly short portfolio calendar")
     tri=core.build_total_return_indices(prices["close"], ledgers)
     ratio=tri.SPY/tri.XLP
-    raw_mom=(ratio/ratio.shift(252)>1.0)
-    state=confirmed_state(raw_mom,2)
+    if signal_mode == "MOM12":
+        raw_signal=(ratio/ratio.shift(252)>1.0)
+        signal_label="daily 12-month SPY/XLP total-return relative momentum"
+    elif signal_mode == "MACD":
+        macd_line=ratio.ewm(span=12,adjust=False,min_periods=26).mean()-ratio.ewm(span=26,adjust=False,min_periods=26).mean()
+        signal_line=macd_line.ewm(span=9,adjust=False,min_periods=9).mean()
+        raw_signal=macd_line>signal_line
+        signal_label="daily MACD(12,26,9) line above signal on SPY/XLP total-return ratio"
+    else:
+        raise ValueError(f"Unknown signal_mode: {signal_mode}")
+    state=confirmed_state(raw_signal,2)
     next_open_state=state.shift(1)
     # First portfolio session target is determined by the prior completed close.
     first=dates[0]
@@ -184,7 +193,7 @@ def run(prices, ledgers, outdir):
         weights={a:(shares[a]*float(cl.loc[day,a])/nav if nav else 0.0) for a in ASSETS}
         daily.append({"date":day,"equity":nav,"daily_return":nav/prior_nav-1.0,
                       "target_state":"SPY" if target["SPY"] else "XLP",
-                      "raw_mom12":bool(raw_mom.loc[day]) if pd.notna(raw_mom.loc[day]) else False,
+                      "raw_mom12":bool(raw_signal.loc[day]) if pd.notna(raw_mom.loc[day]) else False,
                       "confirmed_state":bool(state.loc[day]),
                       "SPY_weight":weights["SPY"],"XLP_weight":weights["XLP"],
                       "cash":cash,"receivables":outstanding,"dividends_accrued":accrued,
@@ -200,7 +209,7 @@ def run(prices, ledgers, outdir):
     peak=d.loc[:trough,"equity"].idxmax()
     peak_value=d.loc[peak,"equity"]
     recovery=d[(d.index>trough)&(d.equity>=peak_value)]
-    summary={"strategy":"SPY/XLP daily 12-month total-return momentum with two-close persistence",
+    summary={"strategy":f"SPY/XLP {signal_mode} with two-close persistence",
              "start":str(d.date.iloc[0].date()),"end":str(d.date.iloc[-1].date()),"sessions":len(d),
              "initial_capital":INITIAL,"initial_asset":initial_asset,"initial_fee":initial_fee,
              "ending_value":float(d.equity.iloc[-1]),
@@ -223,7 +232,7 @@ def run(prices, ledgers, outdir):
     pd.DataFrame(trades).to_csv(outdir/"trade_ledger.csv",index=False,float_format="%.15g")
     pd.DataFrame(dist_events).to_csv(outdir/"distribution_entitlements.csv",index=False,float_format="%.15g")
     signal=pd.DataFrame({"date":ratio.index,"SPY_XLP_total_return_ratio":ratio.values,
-                         "raw_MOM12":raw_mom.values,"confirmed_state":state.values,
+                         "raw_signal":raw_signal.values,"confirmed_state":state.values,
                          "next_open_state":next_open_state.values})
     signal.to_csv(outdir/"daily_signal_ledger.csv",index=False,float_format="%.15g")
     (outdir/"summary.json").write_text(json.dumps(summary,indent=2,default=str))
@@ -231,7 +240,7 @@ def run(prices, ledgers, outdir):
         "price_snapshot_sha256":hashlib.sha256(Path(args.prices).read_bytes()).hexdigest(),
         "distribution_input_sha256":hashlib.sha256(Path(args.distributions).read_bytes()).hexdigest(),
         "start":str(START.date()),"end":str(END.date()),"fee_bps_per_side":5,
-        "signal":"daily SPY/XLP issuer-distribution total-return ratio > value 252 sessions earlier",
+        "signal":signal_label,
         "persistence":"retain state until two consecutive completed closes confirm the opposite state",
         "execution":"next XNYS session open; no scheduled rebalance within a state",
         "cashflows":"ex-date entitlement from prior-close shares; payable-date reinvestment at close into current target",
@@ -251,6 +260,7 @@ def run(prices, ledgers, outdir):
                            "worst_drawdown_in_window":float((w.equity/w.equity.cummax()-1).min())})
     pd.DataFrame(event_rows).to_csv(outdir/"event_window_returns.csv",index=False,float_format="%.15g")
     print(json.dumps(summary,indent=2,default=str))
+    return summary
 
 def run_fixed(prices, ledgers, asset):
     """Buy-and-hold benchmark with the same issuer cashflows and 5 bps costs."""
@@ -498,12 +508,14 @@ def main():
     raw,prices=core.load_prices(args.prices)
     ledgers=core.load_ledgers(args.distributions)
     outdir=Path(args.out)
-    run(prices,ledgers,outdir)
+    momentum=run(prices,ledgers,outdir,signal_mode="MOM12")
+    macd=run(prices,ledgers,outdir/"macd_2close",signal_mode="MACD")
     benchmarks={a:run_fixed(prices,ledgers,a) for a in ASSETS}
     (outdir/"buy_hold_benchmarks.json").write_text(json.dumps(benchmarks,indent=2,default=str))
     blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25")
     (outdir/"defensive_blend_75_25_summary.json").write_text(json.dumps(blend,indent=2,default=str))
-    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend},indent=2,default=str))
+    (outdir/"macd_2close_summary.json").write_text(json.dumps(macd,indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"macd":macd},indent=2,default=str))
 
 if __name__=="__main__":
     main()
