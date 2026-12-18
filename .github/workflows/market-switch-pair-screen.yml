@@ -30,4 +30,5 @@ jobs:
           path: |
             output/market_switch_pair_screen.csv
             output/market_switch_manifest.json
+            output/spy_xlp_daily_paths.csv
           if-no-files-found: error
