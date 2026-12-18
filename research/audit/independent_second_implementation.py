@@ -15,7 +15,7 @@ ASSETS=['SPY','QQQ','XLU','IEF','XLP']
 FEE_RATE=0.0005
 CAPITAL=100000.0
 FIRST_DAY=pd.Timestamp('2007-01-03')
-LAST_DAY=pd.Timestamp('2026-12-03')
+LAST_DAY=pd.Timestamp('2026-12-14')
 SPLIT_DAY=pd.Timestamp('2025-12-05')
 EVENTS=[('Great Recession','2007-10-09','2009-03-09'),('2015 correction','2015-05-21','2015-08-25'),('2015-16 correction','2015-11-03','2016-02-11'),('2018 volatility shock','2018-01-26','2018-02-08'),('2018 Q4 decline','2018-09-20','2018-12-24'),('COVID decline','2020-02-19','2020-03-23'),('2022 bear market','2022-01-03','2022-10-12'),('2023 correction','2023-07-31','2023-10-27'),('2025 correction','2025-02-19','2025-04-08'),('2026 correction 1','2026-01-27','2026-03-30'),('2026 correction 2','2026-10-06','2026-11-20')]
 
