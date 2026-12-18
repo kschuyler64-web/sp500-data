@@ -387,3 +387,4 @@ def main():
     print('Files:')
     for f in OUT.iterdir(): print(f.name,f.stat().st_size,hashlib.sha256(f.read_bytes()).hexdigest())
 if __name__=='__main__': main()
+# Workflow trigger update: explicit-cashflow partial-sizing run.
