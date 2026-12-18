@@ -23,12 +23,15 @@ def rsi(s, n=14):
     return 100-100/(1+au/ad.replace(0,np.nan))
 
 def main():
-    raw=yf.download(TICKERS,start=START,end=END,auto_adjust=True,actions=False,
-                    progress=False,group_by="ticker",threads=True)
-    if raw.empty: raise RuntimeError("Yahoo returned no observations")
+    # Fetch sequentially: Yahoo's yfinance timezone cache can throw SQLite
+    # "database is locked" errors when several symbols are requested concurrently.
     frames={}
     for t in TICKERS:
-        x=raw[t].copy() if isinstance(raw.columns,pd.MultiIndex) else raw.copy()
+        raw=yf.download(t,start=START,end=END,auto_adjust=True,actions=False,
+                        progress=False,threads=False,timeout=30)
+        if raw.empty: raise RuntimeError(f"Yahoo returned no observations for {t}")
+        x=raw.copy()
+        if isinstance(x.columns,pd.MultiIndex): x.columns=x.columns.get_level_values(0)
         x=x.rename(columns=str.lower)
         x=x[["open","high","low","close"]].dropna()
         x.index=pd.to_datetime(x.index).tz_localize(None).normalize()
