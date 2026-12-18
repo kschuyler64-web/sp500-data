@@ -10,11 +10,11 @@ When the audit workflow was rerun on 2026-12-18, the upstream release no longer 
 
 ## New pinned snapshot
 
-The latest client-ready daily report source manifest identifies the frozen Parquet SHA-256 as:
+The client-ready daily report had frozen an earlier Parquet SHA-256 of `13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba`. The upstream release was refreshed again before this audit could run. A new extraction probe identified the current upstream SHA-256 as:
 
-`13a423db743ec878d99a3babddee7dab3267ad151bfb83b836822fe12eee81ba`
+`e1e8c9b2223e1253e593884ab57aef9045fba5f56a214c7fe5ac169768c4a799`
 
-That snapshot covers SPY, XLU, QQQ, IEF, and XLP through 2026-12-14. The audit extraction is being refreshed to this exact hash and date range. The portfolio period 2007-01-03 through 2026-12-14 contains 5,019 common XNYS sessions.
+The upstream file was last modified 2026-12-18 02:31:57 UTC and is 237,221,302 bytes. The extractor is now pinned to this newly observed hash while still limiting the portfolio window to 2026-12-14. The portfolio period 2007-01-03 through 2026-12-14 contains 5,019 common XNYS sessions.
 
 ## Controls
 
