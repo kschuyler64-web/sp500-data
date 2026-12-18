@@ -27,3 +27,18 @@ The upstream file was last modified 2026-12-18 02:31:57 UTC and is 237,221,302 b
 ## Reproducibility note
 
 The source hash, date range, common-session count, and all output hashes are captured in the new workflow artifact. If the upstream Parquet changes again, the audit must stop and require explicit source review rather than automatically accepting a new file.
+
+
+## Historical continuity check against the prior frozen audit snapshot
+
+The refreshed extraction artifact was compared with the prior 2026-12-03 five-ETF snapshot from the archived independent audit run.
+
+- Prior snapshot: 35,199 date/ticker rows.
+- Refreshed snapshot through 2026-12-14: 35,234 date/ticker rows.
+- All 35,199 prior date/ticker keys are present in the new file; the new file adds 35 rows (seven additional XNYS sessions across five ETFs).
+- Raw OHLC and volume fields are identical on every overlapping date/ticker row.
+- Split factors are identical on every overlapping row.
+- The Yahoo `dividends` action field differs on one overlapping row: IEF 2026-12-01 changes from 0.000 to 0.306. The official IEF distribution ledger already contains the December 1 event.
+- Yahoo `adj_close` differs on 6,124 overlapping rows, with maximum absolute difference about 0.3512. This is expected to reflect changes in the vendor's dividend-adjusted history. The audited portfolio engines do not use Yahoo `adj_close` for portfolio returns; they build total-return indices from the split-adjusted raw `close` plus the issuer distribution ledger. The Market Switch adapter uses the same method.
+
+Conclusion: the refreshed release adds seven sessions and one newly populated IEF distribution action, while preserving all overlapping raw OHLC/volume and split observations. Adjusted-close history changed, so the exploratory Yahoo auto-adjusted screen must not be substituted for the official-ledger audit. This overlap comparison is now part of the data provenance record.
