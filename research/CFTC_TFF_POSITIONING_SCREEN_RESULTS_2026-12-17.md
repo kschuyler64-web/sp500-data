@@ -98,3 +98,15 @@ The positioning variables may describe market structure, but this particular fix
 - The weekly-to-semiweekly reporting change requires a separate future live-data handling rule; it was excluded from this weekly historical screen.
 - Daily observations and forward labels overlap, so adjacent observations are not statistically independent.
 - A predictive warning screen cannot establish that a signal improves portfolio CAGR, drawdown, or risk-adjusted returns. No capital-allocation conclusion is drawn.
+
+
+## Independent source re-audit — 2026-12-18
+
+After the screen had completed, I ran a separate retrieval against the same official Socrata filtered view to independently confirm the selected contract and required position fields. It returned the same 855 report dates, 2010-07-27 through 2026-12-08, with the same six 8-calendar-day intervals and no duplicate report dates, null required positions, nonpositive open interest, contract mismatches, or negative long/short counts.
+
+- Independent audit run: 50317691461.
+- Artifact: 17235971045; ZIP SHA-256 17a03b1a5eede7897ac5a4c018100e41b34dc99919410a565e741e42adcea82b.
+- Independent raw JSON SHA-256: 2ed028b6d6fb6c069a361dffd890258e01cb4111f75762c5fba3037d2325a6ec.
+- Independent raw CSV SHA-256: 000fc8201144e0d6a431aa4f11d08b652fbe8370715bddc3d1b3bfe3afc6e74c.
+- Independent audited CSV SHA-256: 921b13ad026780013eb4f4a97467f269e6db076caa8bd4bb6c88bf058865cfaf.
+- The independent audit is a corroboration only; the original normalized CSV hash 16e345c42c7dc74f33e9cf97bf04ba784ad7ab00e4674bb5604891e7005715a0 remains the exact input to the already completed model screen. No model was rerun and no results changed.
