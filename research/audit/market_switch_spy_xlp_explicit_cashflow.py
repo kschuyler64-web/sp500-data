@@ -90,7 +90,7 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
         month_end=periods.ne(periods.shift(-1))
         # Do not treat the final partial month in the frozen sample as completed.
         last_period=ratio.index[-1].to_period("M")
-        cal=core.xc.get_calendar("XNYS",start=str(ratio.index.min().date()),end=str(ratio.index.max().date()))
+        cal=core.xc.get_calendar("XNYS",start=str(ratio.index.min().date()),end=str(last_period.end_time.date()))
         sessions=pd.DatetimeIndex(cal.sessions)
         if sessions.tz is not None: sessions=sessions.tz_localize(None)
         month_sessions=sessions[sessions.to_period("M")==last_period]
