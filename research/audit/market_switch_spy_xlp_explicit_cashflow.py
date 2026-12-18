@@ -242,7 +242,7 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
              "gross_sells":float(sells_total),"gross_turnover":float(turnover),
              "max_abs_nav_bridge_residual":float(d.nav_bridge_residual.abs().max()),
              "nav_bridge_rows_over_1e_6":int((d.nav_bridge_residual.abs()>1e-6).sum()),
-             "terminal_receivables":float(d.receivables.iloc[-1])}
+             "terminal_receivables":float(d.receivables.iloc[-1]),"signal_mode":signal_mode,"signal_definition":signal_label}
     outdir.mkdir(parents=True,exist_ok=True)
     d.to_csv(outdir/"daily_portfolio_ledger.csv",index=False,float_format="%.15g")
     pd.DataFrame(trades).to_csv(outdir/"trade_ledger.csv",index=False,float_format="%.15g")
@@ -370,7 +370,7 @@ def rebalance_multi(shares, cash, open_px, weights):
         raise RuntimeError(f"Unexplained multi-asset rebalance cash: {end_cash}")
     return new_shares,end_cash,buys,sells,fee,changes
 
-def run_defensive_blend(prices, ledgers, outdir):
+def run_defensive_blend(prices, ledgers, outdir, signal_mode="DAILY_COMPOSITE"):
     """SPY risk-on vs 75% IEF / 25% XLP defensive portfolio.
 
     Signal proxy is a daily-rebalanced 75/25 IEF/XLP total-return blend. Actual
@@ -384,11 +384,32 @@ def run_defensive_blend(prices, ledgers, outdir):
     if op.isna().any().any() or cl.isna().any().any() or (op<=0).any().any() or (cl<=0).any().any():
         raise ValueError("Missing or invalid SPY/IEF/XLP execution prices")
     tri=core.build_total_return_indices(prices["close"],ledgers)
-    defensive_daily_return=0.75*tri.IEF.pct_change().fillna(0.0)+0.25*tri.XLP.pct_change().fillna(0.0)
-    defensive_index=100.0*(1.0+defensive_daily_return).cumprod()
-    ratio=tri.SPY/defensive_index
-    raw_mom=ratio/ratio.shift(252)>1.0
-    state=confirmed_state(raw_mom,2)
+    if signal_mode=="DAILY_COMPOSITE":
+        defensive_daily_return=0.75*tri.IEF.pct_change().fillna(0.0)+0.25*tri.XLP.pct_change().fillna(0.0)
+        defensive_index=100.0*(1.0+defensive_daily_return).cumprod()
+        ratio=tri.SPY/defensive_index
+        raw_mom=ratio/ratio.shift(252)>1.0
+        state=confirmed_state(raw_mom,2)
+        strategy_label="SPY vs 75% IEF / 25% XLP daily composite momentum, two-close persistence"
+        signal_label="daily SPY total-return index vs daily-rebalanced 75/25 IEF/XLP total-return blend; 252-session momentum; two-close persistence"
+    elif signal_mode=="MONTHLY_SPY_XLP":
+        ratio=tri.SPY/tri.XLP
+        daily_mom=ratio/ratio.shift(252)>1.0
+        periods=pd.Series(ratio.index.to_period("M"),index=ratio.index)
+        month_end=periods.ne(periods.shift(-1))
+        last_period=ratio.index[-1].to_period("M")
+        cal=core.xc.get_calendar("XNYS",start=str(ratio.index.min().date()),end=str(last_period.end_time.date()))
+        sessions=pd.DatetimeIndex(cal.sessions)
+        if sessions.tz is not None: sessions=sessions.tz_localize(None)
+        month_sessions=sessions[sessions.to_period("M")==last_period]
+        if len(month_sessions) and ratio.index[-1] != month_sessions.max():
+            month_end.loc[periods.eq(last_period)]=False
+        raw_mom=daily_mom.where(month_end).ffill().fillna(False).astype(bool)
+        state=raw_mom.copy()
+        strategy_label="SPY vs 75% IEF / 25% XLP defensive target using month-end SPY/XLP 12-month relative momentum"
+        signal_label="month-end SPY/XLP total-return ratio 12-month momentum; next-session execution; defensive target 75% IEF/25% XLP"
+    else:
+        raise ValueError(f"Unknown defensive blend signal mode: {signal_mode}")
     next_open_state=state.shift(1)
     first=dates[0]
     pos=tri.index.get_indexer([first])[0]
@@ -485,7 +506,7 @@ def run_defensive_blend(prices, ledgers, outdir):
     years=(d.date.iloc[-1]-d.date.iloc[0]).days/365.25
     trough=d.drawdown.idxmin(); peak=d.loc[:trough,"equity"].idxmax(); peak_value=d.loc[peak,"equity"]
     recovery=d[(d.index>trough)&(d.equity>=peak_value)]
-    summary={"strategy":"SPY vs 75% IEF / 25% XLP daily 12-month relative momentum, two-close persistence",
+    summary={"strategy":strategy_label,
              "start":str(d.date.iloc[0].date()),"end":str(d.date.iloc[-1].date()),"sessions":len(d),
              "initial_capital":INITIAL,"initial_target":"SPY" if initial_risk else "IEF75_XLP25",
              "initial_fee":initial_fee,"ending_value":float(d.equity.iloc[-1]),
@@ -529,11 +550,13 @@ def main():
     monthly=run(prices,ledgers,outdir/"mom12_monthly",signal_mode="MOM12_MONTHLY")
     benchmarks={a:run_fixed(prices,ledgers,a) for a in ASSETS}
     (outdir/"buy_hold_benchmarks.json").write_text(json.dumps(benchmarks,indent=2,default=str))
-    blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25")
+    blend=run_defensive_blend(prices,ledgers,outdir/"defensive_blend_75_25",signal_mode="DAILY_COMPOSITE")
+    monthly_blend=run_defensive_blend(prices,ledgers,outdir/"monthly_defensive_blend_75_25",signal_mode="MONTHLY_SPY_XLP")
     (outdir/"defensive_blend_75_25_summary.json").write_text(json.dumps(blend,indent=2,default=str))
+    (outdir/"monthly_defensive_blend_75_25_summary.json").write_text(json.dumps(monthly_blend,indent=2,default=str))
     (outdir/"macd_2close_summary.json").write_text(json.dumps(macd,indent=2,default=str))
     (outdir/"mom12_monthly_summary.json").write_text(json.dumps(monthly,indent=2,default=str))
-    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"macd":macd,"monthly":monthly},indent=2,default=str))
+    print(json.dumps({"buy_hold_benchmarks":benchmarks,"defensive_blend":blend,"monthly_defensive_blend":monthly_blend,"macd":macd,"monthly":monthly},indent=2,default=str))
 
 if __name__=="__main__":
     main()
