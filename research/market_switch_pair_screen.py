@@ -64,6 +64,8 @@ def metrics(returns, equity, switches, risk_weight):
 
 DETAIL_ROWS=[]
 
+DETAIL_ROWS=[]
+
 def run_pair(name,risk,defensive,raw):
     x=raw.xs(risk,axis=1,level=0)
     y=raw.xs(defensive,axis=1,level=0)
@@ -91,6 +93,10 @@ def run_pair(name,risk,defensive,raw):
         rr=pd.Series(net[:-1],index=idx)
         if len(rr): rr.iloc[0]-=FEE  # initial purchase of the selected ETF
         eq=INITIAL*(1+rr).cumprod()
+        if name == "SPY_XLP":
+            for dt, tw, ret, val in zip(rr.index, target.iloc[:-1], rr.values, eq.values):
+                DETAIL_ROWS.append({"date":str(dt.date()),"rule":rule,"risk_weight":int(tw),
+                                    "net_return":float(ret),"equity":float(val)})
         rows.append({"pair":name,"risk_asset":risk,"defensive_asset":defensive,
           "rule":rule,**metrics(rr,eq,int(switch.iloc[:-1].sum()),target.iloc[:-1])})
     # Benchmarks: buy and hold each leg, same open-to-next-open convention.
