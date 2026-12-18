@@ -1,0 +1,31 @@
+name: Growth-value and defensive-cyclical relative leadership event study
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/relative-leadership-ratio-event-study.yml"
+      - "research/relative_leadership_ratio_event_study.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install yfinance pandas numpy scipy
+      - name: Run pre-registered event study
+        run: python research/relative_leadership_ratio_event_study.py
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: relative-leadership-ratio-event-study
+          path: research_output/relative_leadership/
+          if-no-files-found: error
