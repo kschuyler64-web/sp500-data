@@ -8,6 +8,7 @@ on:
       - "research/audit/audit_backtest_explicit_cashflow_portable.py"
       - "research/audit/independent_second_implementation.py"
       - "research/audit/market_switch_spy_xlp_explicit_cashflow.py"
+      - "research/audit/market_switch_monthly_blend_independent.py"
       - "research/audit/test_rule_a_state_transition.py"
       - "research/audit/official_distributions_normalized.csv"
   workflow_dispatch:
@@ -52,6 +53,12 @@ jobs:
           --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
           --distributions research/audit/official_distributions_normalized.csv
           --out market_switch_explicit_cashflow_run
+      - name: Independently reproduce month-end defensive-blend challenger
+        run: >-
+          python research/audit/market_switch_monthly_blend_independent.py
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
+          --distributions research/audit/official_distributions_normalized.csv
+          --out market_switch_monthly_blend_independent_run
       - name: Run independent second implementation
         run: >-
           python research/audit/independent_second_implementation.py
@@ -120,6 +127,13 @@ jobs:
           macd=json.loads(Path("market_switch_explicit_cashflow_run/macd_2close_summary.json").read_text())
           monthly=json.loads(Path("market_switch_explicit_cashflow_run/mom12_monthly_summary.json").read_text())
           monthly_defensive_blend=json.loads(Path("market_switch_explicit_cashflow_run/monthly_defensive_blend_75_25_summary.json").read_text())
+          independent_blend=json.loads(Path("market_switch_monthly_blend_independent_run/independent_summary.json").read_text())
+          import pandas as pd
+          primary_path=pd.read_csv("market_switch_explicit_cashflow_run/monthly_defensive_blend_75_25/daily_portfolio_ledger.csv")
+          independent_path=pd.read_csv("market_switch_monthly_blend_independent_run/independent_daily_portfolio_ledger.csv")
+          joined=primary_path.merge(independent_path,on="date",suffixes=("_primary","_independent"),validate="one_to_one")
+          max_nav_diff=float((joined.equity_primary-joined.equity_independent).abs().max())
+          target_mismatches=int((joined.target_state_primary!=joined.target_state_independent).sum())
           candidates=json.loads(Path("independent_audit_engine_run1/summary.json").read_text())
           by_name={x["strategy"]:x for x in candidates}
           rows=[]
@@ -134,6 +148,9 @@ jobs:
                       "market_switch_spy_xlp_macd_2close":macd,
                       "market_switch_spy_xlp_mom12_monthly":monthly,
                       "market_switch_monthly_spy_xlp_signal_defensive_ief75_xlp25":monthly_defensive_blend,
+                      "independent_monthly_defensive_blend":independent_blend,
+                      "independent_nav_max_abs_difference":max_nav_diff,
+                      "independent_target_mismatches":target_mismatches,
                       "market_switch_spy_vs_ief75_xlp25_daily_signal":defensive_blend,
                       "buy_and_hold":benchmarks,"frozen_candidates":rows,
                       "interpretation":"Same pinned price snapshot, portfolio dates, issuer distribution ledger, 5 bps per-side costs, and explicit cashflow convention. Candidate A and B remain frozen."}
@@ -149,6 +166,10 @@ jobs:
           assert monthly["max_abs_nav_bridge_residual"]<1e-6 and monthly["nav_bridge_rows_over_1e_6"]==0, monthly
           assert monthly_defensive_blend["sessions"]==5019, monthly_defensive_blend
           assert monthly_defensive_blend["max_abs_nav_bridge_residual"]<1e-6 and monthly_defensive_blend["nav_bridge_rows_over_1e_6"]==0, monthly_defensive_blend
+          assert independent_blend["sessions"]==5019, independent_blend
+          assert independent_blend["max_abs_nav_bridge_residual"]<1e-6 and independent_blend["nav_bridge_rows_over_1e_6"]==0, independent_blend
+          assert max_nav_diff<0.01, max_nav_diff
+          assert target_mismatches==0, target_mismatches
           for asset,row in benchmarks.items():
               assert row["max_abs_nav_bridge_residual"]<1e-6 and row["nav_bridge_rows_over_1e_6"]==0, (asset,row)
           print(json.dumps(comparison,indent=2))
