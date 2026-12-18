@@ -119,6 +119,7 @@ jobs:
           defensive_blend=json.loads(Path("market_switch_explicit_cashflow_run/defensive_blend_75_25_summary.json").read_text())
           macd=json.loads(Path("market_switch_explicit_cashflow_run/macd_2close_summary.json").read_text())
           monthly=json.loads(Path("market_switch_explicit_cashflow_run/mom12_monthly_summary.json").read_text())
+          monthly_defensive_blend=json.loads(Path("market_switch_explicit_cashflow_run/monthly_defensive_blend_75_25_summary.json").read_text())
           candidates=json.loads(Path("independent_audit_engine_run1/summary.json").read_text())
           by_name={x["strategy"]:x for x in candidates}
           rows=[]
@@ -132,7 +133,8 @@ jobs:
           comparison={"market_switch_spy_xlp_mom12_daily_2close":challenger,
                       "market_switch_spy_xlp_macd_2close":macd,
                       "market_switch_spy_xlp_mom12_monthly":monthly,
-                      "market_switch_spy_vs_ief75_xlp25":defensive_blend,
+                      "market_switch_monthly_spy_xlp_signal_defensive_ief75_xlp25":monthly_defensive_blend,
+                      "market_switch_spy_vs_ief75_xlp25_daily_signal":defensive_blend,
                       "buy_and_hold":benchmarks,"frozen_candidates":rows,
                       "interpretation":"Same pinned price snapshot, portfolio dates, issuer distribution ledger, 5 bps per-side costs, and explicit cashflow convention. Candidate A and B remain frozen."}
           Path("market_switch_explicit_cashflow_run/comparison_vs_frozen_candidates.json").write_text(json.dumps(comparison,indent=2))
@@ -145,6 +147,8 @@ jobs:
           assert macd["max_abs_nav_bridge_residual"]<1e-6 and macd["nav_bridge_rows_over_1e_6"]==0, macd
           assert monthly["sessions"]==5019, monthly
           assert monthly["max_abs_nav_bridge_residual"]<1e-6 and monthly["nav_bridge_rows_over_1e_6"]==0, monthly
+          assert monthly_defensive_blend["sessions"]==5019, monthly_defensive_blend
+          assert monthly_defensive_blend["max_abs_nav_bridge_residual"]<1e-6 and monthly_defensive_blend["nav_bridge_rows_over_1e_6"]==0, monthly_defensive_blend
           for asset,row in benchmarks.items():
               assert row["max_abs_nav_bridge_residual"]<1e-6 and row["nav_bridge_rows_over_1e_6"]==0, (asset,row)
           print(json.dumps(comparison,indent=2))
