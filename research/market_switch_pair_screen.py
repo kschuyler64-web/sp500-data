@@ -103,6 +103,11 @@ def run_pair(name,risk,defensive,raw):
         rr=rr.iloc[:-1].copy()
         if len(rr): rr.iloc[0]-=FEE  # initial purchase of the benchmark ETF
         eq=INITIAL*(1+rr).cumprod()
+        if name == "SPY_XLP":
+            fixed_weight = 1 if label == "BUY_HOLD_RISK" else 0
+            for dt, ret, val in zip(rr.index, rr.values, eq.values):
+                DETAIL_ROWS.append({"date":str(dt.date()),"rule":label,"risk_weight":fixed_weight,
+                                    "net_return":float(ret),"equity":float(val)})
         rows.append({"pair":name,"risk_asset":risk,"defensive_asset":defensive,
           "rule":label,**metrics(rr,eq,0,pd.Series(1.0 if label=="BUY_HOLD_RISK" else 0.0,index=rr.index))})
     return rows
