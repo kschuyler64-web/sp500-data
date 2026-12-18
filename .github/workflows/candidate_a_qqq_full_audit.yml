@@ -183,5 +183,6 @@ jobs:
             independent_audit_engine_run1/*
             independent_second_implementation_run1/*
             market_switch_explicit_cashflow_run/*
+            market_switch_monthly_blend_independent_run/*
           if-no-files-found: error
           retention-days: 90
