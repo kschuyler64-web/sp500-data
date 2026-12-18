@@ -10,10 +10,10 @@ import numpy as np
 import pandas as pd
 import exchange_calendars as xc
 
-DEFAULT_PRICE_FILE=Path('independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-03.csv')
+DEFAULT_PRICE_FILE=Path('independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv')
 DEFAULT_DISTRIBUTIONS=Path('research/audit/official_distributions_normalized.csv')
 DEFAULT_REFERENCE_SIGNALS=Path('research/audit/reference_monthly_signals_original_exploratory.csv')
-START=pd.Timestamp('2007-01-03'); END=pd.Timestamp('2026-12-03')
+START=pd.Timestamp('2007-01-03'); END=pd.Timestamp('2026-12-14')
 WARM_START=START-pd.DateOffset(years=2)
 TICKERS=['SPY','XLU','QQQ','IEF','XLP']
 FEE=0.0005
