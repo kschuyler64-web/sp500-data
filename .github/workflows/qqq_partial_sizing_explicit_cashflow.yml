@@ -1,0 +1,68 @@
+name: Explicit-cashflow QQQ partial sizing comparison
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/qqq_partial_sizing_explicit_cashflow.yml"
+      - "research/audit/qqq_partial_sizing_explicit_cashflow.py"
+      - "research/audit/extract_five_etf_snapshot.py"
+      - "research/audit/official_distributions_normalized.csv"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sizing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned audit dependencies
+        run: pip install pandas numpy exchange-calendars requests duckdb
+      - name: Download archived exploratory signal reference
+        uses: actions/download-artifact@v4
+        with:
+          name: qqq-rsi-sizing-diagnostic
+          path: reference_signals
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 48073029405
+      - name: Verify reference signal file
+        run: test -f reference_signals/monthly_signals.csv
+      - name: Extract and validate pinned canonical price snapshot
+        run: python research/audit/extract_five_etf_snapshot.py
+      - name: Run 0%, 25%, 50%, and 100% QQQ explicit-cashflow comparison
+        run: >-
+          python research/audit/qqq_partial_sizing_explicit_cashflow.py
+          --prices independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
+          --distributions research/audit/official_distributions_normalized.csv
+          --reference-signals reference_signals/monthly_signals.csv
+          --out qqq_partial_sizing_explicit_cashflow_run
+      - name: Validate accounting bridge and expected strategies
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows=json.loads(Path("qqq_partial_sizing_explicit_cashflow_run/summary.json").read_text())
+          assert len(rows)==4, rows
+          assert [x["strategy"] for x in rows] == [
+            "Leading Candidate A control",
+            "Candidate A + 25% QQQ when RSI leads",
+            "Candidate A + 50% QQQ when RSI leads",
+            "Candidate A + 100% QQQ when RSI leads"]
+          for x in rows:
+            assert x["observations"]==5019, x
+            assert x["nav_bridge_rows_over_1e_6"]==0, x
+            assert x["max_abs_nav_bridge_residual"]<1e-6, x
+          print(json.dumps(rows,indent=2))
+          PY
+      - name: Upload complete sizing run
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqq-partial-sizing-explicit-cashflow-run
+          path: |
+            independent_audit_snapshot/*
+            qqq_partial_sizing_explicit_cashflow_run/*
+          if-no-files-found: error
+          retention-days: 90
