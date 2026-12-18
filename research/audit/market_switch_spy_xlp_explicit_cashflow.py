@@ -225,7 +225,7 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
     peak=d.loc[:trough,"equity"].idxmax()
     peak_value=d.loc[peak,"equity"]
     recovery=d[(d.index>trough)&(d.equity>=peak_value)]
-    summary={"strategy":f"SPY/XLP {signal_mode} with two-close persistence",
+    summary={"strategy":(f"SPY/XLP {signal_mode} with two-close persistence" if signal_mode in ("MOM12","MACD") else "SPY/XLP month-end 12-month relative momentum, no extra persistence"),
              "start":str(d.date.iloc[0].date()),"end":str(d.date.iloc[-1].date()),"sessions":len(d),
              "initial_capital":INITIAL,"initial_asset":initial_asset,"initial_fee":initial_fee,
              "ending_value":float(d.equity.iloc[-1]),
@@ -257,7 +257,7 @@ def run(prices, ledgers, outdir, signal_mode='MOM12'):
         "distribution_input_sha256":hashlib.sha256(Path(args.distributions).read_bytes()).hexdigest(),
         "start":str(START.date()),"end":str(END.date()),"fee_bps_per_side":5,
         "signal":signal_label,
-        "persistence":"retain state until two consecutive completed closes confirm the opposite state",
+        "persistence":("retain state until two consecutive completed closes confirm the opposite state" if signal_mode in ("MOM12","MACD") else "month-end only; no additional persistence"),
         "execution":"next XNYS session open; no scheduled rebalance within a state",
         "cashflows":"ex-date entitlement from prior-close shares; payable-date reinvestment at close into current target",
         "universe":ASSETS,"BIL_included":False,
