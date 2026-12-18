@@ -77,3 +77,24 @@ One pre-registered next test is justified: retain the month-end SPY/XLP relative
 - Primary adapter: `research/audit/market_switch_spy_xlp_explicit_cashflow.py`.
 - Independent implementation: `research/audit/market_switch_monthly_blend_independent.py`.
 - Test protocol: `research/MARKET_SWITCH_MONTHLY_SIGNAL_DEFENSIVE_BLEND_PROTOCOL_2026-12-18.md`.
+
+
+## Chronological and rolling-window robustness
+
+The full-sample advantage in Sharpe is not uniform across decades.
+
+| Period | Candidate A CAGR / Sharpe | Candidate B CAGR / Sharpe | Candidate C CAGR / Sharpe |
+|---|---:|---:|---:|
+| 2007–2016 | 8.55% / 0.836 | 8.14% / 0.777 | 7.48% / 0.716 |
+| 2017–2026 | 13.85% / 1.058 | 13.92% / 0.942 | 15.65% / 1.255 |
+| 2021–2026 | 11.71% / 0.930 | 13.04% / 0.943 | 16.00% / 1.303 |
+
+The split is descriptive, not a true untouched holdout: the signal family was selected after viewing the full sample. Still, it shows that Candidate C's relative advantage is concentrated in the more recent period; it lagged both frozen candidates in the first decade.
+
+Across overlapping five-year rolling windows (1,260 sessions):
+- Candidate C's median rolling Sharpe was 1.108, versus 0.983 for Candidate B and 1.038 for Candidate A.
+- Candidate C had a higher rolling Sharpe than Candidate B in 74.3% of valid windows, but a higher rolling CAGR than Candidate B in only 34.7% of windows.
+- Candidate C had a higher rolling Sharpe than Candidate A in 46.7% of windows and a higher rolling CAGR in 49.8% of windows.
+- Median five-year rolling CAGR was 11.73% for Candidate C, 13.43% for Candidate B, and 12.46% for Candidate A.
+
+These rolling windows overlap and are not independent statistical observations. The result reinforces the tradeoff: Candidate C has tended to deliver a better return per unit of volatility, but Candidate B more often delivers the higher compounded return. Candidate C's strong post-2017 period should not be extrapolated without further forward data.
