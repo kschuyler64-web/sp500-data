@@ -809,3 +809,12 @@ A distinct predictive screen is registered for Treasury curve inversion and re-s
 - Spec: research/CBOE_EQUITY_PUT_CALL_EXPLORATORY_SPEC_2026-12-18.md; data readiness: research/CBOE_EQUITY_PUT_CALL_DATA_READINESS_2026-12-18.md; results: research/CBOE_EQUITY_PUT_CALL_SCREEN_RESULTS_2026-12-18.md.
 - Audit run 50318501328; artifact 17234334805; ZIP SHA-256 bb232c391e6d4b0b3083280697622ca52b761242460c07afd1784eabdc6af5eb. Screen run 50318569586; artifact 17235866927; ZIP SHA-256 4c673fb6d272d4df1eb8a46de1835bf417d6b1009a05f6a5f63661e4b4cd0b4a.
 - Scripts/workflows: research/cboe_equity_put_call_retrieve_audit.py; research/cboe_equity_put_call_incremental_screen.py; .github/workflows/cboe-equity-put-call-audit.yml; .github/workflows/cboe-equity-put-call-incremental-screen.yml.
+
+
+## 2026-12-18 — Consolidated challenger research synthesis
+
+- Created research/CHALLENGER_RESEARCH_SYNTHESIS_2026-12-18.md (commit 82acc35009fa58cb823145855979859f03ed3970) to consolidate the recent completed predictive-warning screens and selected portfolio-variant results.
+- No new indicator or overlay has demonstrated robust incremental value sufficient to justify a portfolio test against Leading Candidate A. The synthesis separates predictive-screen metrics from actual portfolio performance and records the main failure modes.
+- Completed negative/mixed challengers include AAII, CFTC TFF, CBOE index/equity put-call, CBOE SKEW, VVIX, VIX-implied minus realized variance, ACM term premium, cross-asset risk appetite, SPY downside-volume distribution, Treasury yield curve, and RF2 recovery-failure variants.
+- Data-blocked without a complete free point-in-time history: NYSE breadth, NAAIM full history, FINRA margin-debt vintages, LEI/OECD CLI vintages, and broad point-in-time earnings revisions.
+- No rejected feature is to be tuned on its existing holdout. Leading Candidates A and B remain frozen and unchanged.
