@@ -335,3 +335,18 @@ Separate reported results from reproduced calculations and verified input data. 
 - Independent audit run 50317691461; artifact 17235971045; ZIP SHA-256 17a03b1a5eede7897ac5a4c018100e41b34dc99919410a565e741e42adcea82b.
 - This was a source-integrity cross-check only. It did not rerun or alter the already completed CFTC predictive screen. The original model input hash remains 16e345c42c7dc74f33e9cf97bf04ba784ad7ab00e4674bb5604891e7005715a0.
 - Updated result report: research/CFTC_TFF_POSITIONING_SCREEN_RESULTS_2026-12-17.md (commit a66a88ebbddcc1c906d78aa75e3cb02a0586b985).
+
+
+## 2026-12-18 — CBOE Equity put/call exploratory screen completed: NOT PROMOTED
+
+- Official CBOE legacy Equity Volume and Put/Call Ratio CSV plus the existing audited daily-options JSON archive form a continuous 5,061-XNYS-session series, 2006-11-01–2026-12-15. No duplicate, missing or extra XNYS dates. Combined equity ratio CSV SHA-256 95dd869cf3fcddcecc3746a35cf63d5f298a5ac82a84e719d8b37c051ace3b70.
+- The CBOE legacy source documents an equity-volume definition change effective 2012-06-11; all pre-break data excluded. Daily ratios are available at the next XNYS session open. Legacy and current API sources have no overlap date; CBOE disclaims guaranteed accuracy.
+- Important disclosure: exploratory pilot, not preregistered before initial calculation. No feature/threshold tuning was performed; results are not confirmatory.
+- Features: five-session mean of CBOE EQUITY PUT/CALL RATIO and five-session absolute change. Same price-only comparator, matched rows, scaler/training-only, L2 logistic C=1.0 and fixed top-decile alert budget.
+- Training 2012-06-19–2018-09-28 (1,581 rows); holdout 2019-01-02–2026-09-18 (1,939 rows).
+- 5%/20-session target: price-only Brier/AUC 0.13949/0.49893; price+equity-PCR 0.13884/0.50329. Full holdout top-decile precision/recall improve 16.49%/10.60% to 21.13%/13.58%, but absolute AUC remains near random; month-end and 2023+ stability diagnostics worsen.
+- 8%/60-session target: price-only Brier/AUC 0.15453/0.50184; price+equity-PCR 0.16392/0.40943. Precision/recall fall 22.68%/13.06% to 6.19%/3.56%, FPR rises 9.36% to 11.36%.
+- Decision: **NOT PROMOTED / close this exploratory feature definition**. No portfolio backtest; no tuning against holdout; Leading Candidates A and B unchanged.
+- Spec: research/CBOE_EQUITY_PUT_CALL_EXPLORATORY_SPEC_2026-12-18.md; data readiness: research/CBOE_EQUITY_PUT_CALL_DATA_READINESS_2026-12-18.md; results: research/CBOE_EQUITY_PUT_CALL_SCREEN_RESULTS_2026-12-18.md.
+- Audit run 50318501328; artifact 17234334805; ZIP SHA-256 bb232c391e6d4b0b3083280697622ca52b761242460c07afd1784eabdc6af5eb. Screen run 50318569586; artifact 17235866927; ZIP SHA-256 4c673fb6d272d4df1eb8a46de1835bf417d6b1009a05f6a5f63661e4b4cd0b4a.
+- Scripts/workflows: research/cboe_equity_put_call_retrieve_audit.py; research/cboe_equity_put_call_incremental_screen.py; .github/workflows/cboe-equity-put-call-audit.yml; .github/workflows/cboe-equity-put-call-incremental-screen.yml.
