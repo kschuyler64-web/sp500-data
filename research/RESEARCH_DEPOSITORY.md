@@ -327,3 +327,11 @@ Separate reported results from reproduced calculations and verified input data. 
 - Audit run 50154198949; artifact 17161958111. Screen run 50154712844; artifact 17162529230; ZIP SHA-256 eac5760212f63491a4b14d497fe447036495ef882997cf86e9429fd6a2bccfa6.
 - Scripts/workflows: research/cboe_skew_retrieve_audit.py; research/cboe_skew_incremental_screen.py; .github/workflows/cboe-skew-audit.yml; .github/workflows/cboe-skew-incremental-screen.yml.
 - Decision: **NOT PROMOTED / close feature definition**. No portfolio backtest; do not tune against holdout. Leading Candidates A and B unchanged.
+
+
+## 2026-12-18 — Independent CFTC TFF source re-audit
+
+- A separate retrieval of official TFF Futures Only dataset gpe5-46if independently confirmed the canonical screen input: 855 E-mini S&P 500 reports, 2010-07-27 through 2026-12-08; 855 unique dates; no null required position values, nonpositive OI, negative position counts, contract identity mismatches, or gaps longer than 8 calendar days.
+- Independent audit run 50317691461; artifact 17235971045; ZIP SHA-256 17a03b1a5eede7897ac5a4c018100e41b34dc99919410a565e741e42adcea82b.
+- This was a source-integrity cross-check only. It did not rerun or alter the already completed CFTC predictive screen. The original model input hash remains 16e345c42c7dc74f33e9cf97bf04ba784ad7ab00e4674bb5604891e7005715a0.
+- Updated result report: research/CFTC_TFF_POSITIONING_SCREEN_RESULTS_2026-12-17.md (commit a66a88ebbddcc1c906d78aa75e3cb02a0586b985).
