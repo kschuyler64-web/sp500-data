@@ -1,0 +1,77 @@
+name: Independent second-engine fixed QQQ sizing audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/independent-second-fixed-sizing-audit.yml"
+      - "research/audit/independent_second_fixed_sizing.py"
+      - "research/audit/official_distributions_normalized.csv"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned audit dependencies
+        run: pip install pandas numpy exchange-calendars
+      - name: Download retained primary four-sizing audit artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: qqq-partial-sizing-explicit-cashflow-run
+          path: primary_run
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 50383327381
+      - name: Verify required primary references and frozen price snapshot
+        run: |
+          test -f primary_run/independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv
+          test -f primary_run/qqq_partial_sizing_explicit_cashflow_run/monthly_signal_ledger.csv
+          test -f primary_run/qqq_partial_sizing_explicit_cashflow_run/daily_portfolio_ledger.csv
+          test -f research/audit/official_distributions_normalized.csv
+      - name: Run independent four-sizing source-to-portfolio reconstruction
+        run: |
+          python research/audit/independent_second_fixed_sizing.py \
+            --prices primary_run/independent_audit_snapshot/five_etf_daily_ohlc_actions_1995-01-01_2026-12-14.csv \
+            --distributions research/audit/official_distributions_normalized.csv \
+            --primary-run primary_run/qqq_partial_sizing_explicit_cashflow_run \
+            --out independent_second_fixed_sizing_run
+      - name: Enforce independent audit acceptance checks
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("independent_second_fixed_sizing_run")
+          rows=json.loads((p/"second_summary.json").read_text())
+          assert len(rows)==4, rows
+          assert [x["strategy"] for x in rows] == [
+            "Leading Candidate A control",
+            "Candidate A + 25% QQQ when RSI leads",
+            "Candidate A + 50% QQQ when RSI leads",
+            "Candidate A + 100% QQQ when RSI leads"]
+          syn=json.loads((p/"synthetic_transition_tests.json").read_text())
+          assert syn["passed"] and len(syn["transitions"])==7, syn
+          rec=json.loads((p/"second_reconciliation.json").read_text())
+          assert rec["daily_rows_compared"]==20076, rec
+          assert rec["max_abs_daily_equity_difference"]<1e-6, rec
+          assert rec["trade_key_mismatches"]==0, rec
+          assert rec["distribution_key_mismatches"]==0, rec
+          assert rec["distribution_paid_session_mismatches"]==0, rec
+          assert rec["distribution_payable_date_mismatches"]==0, rec
+          assert rec["event_window_key_mismatches"]==0, rec
+          print(json.dumps({"summaries":rows,"synthetic":syn,"reconciliation":rec},indent=2))
+          PY
+      - name: Retain independent source-to-portfolio audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent-second-fixed-sizing-audit
+          path: |
+            independent_second_fixed_sizing_run/*
+            primary_run/independent_audit_snapshot/snapshot_manifest.json
+            research/audit/official_distributions_normalized.csv
+          if-no-files-found: error
+          retention-days: 90
