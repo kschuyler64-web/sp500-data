@@ -77,7 +77,7 @@ def main():
         records.append({"asof":asof,"nfci":latest.nfci,"nfci_obs_date":latest.obs_date,
                         "sma50w":sma50w,"history_count":len(g)})
     snap=pd.DataFrame(records).sort_values("asof")
-    sessions=pd.merge_asof(sessions,snap,on="asof",left_on="date",right_on="asof",direction="backward")
+    sessions=pd.merge_asof(sessions,snap,left_on="date",right_on="asof",direction="backward")
     sessions=sessions.set_index("date")
     # 50-session mean of the vintage-correct value available on each session.
     sessions["sma50d"]=sessions.nfci.rolling(50,min_periods=50).mean()
