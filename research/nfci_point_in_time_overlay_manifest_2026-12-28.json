@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-28",
+  "sample_start": "2007-01-03",
+  "sample_end": "2026-12-03",
+  "sessions": 5012,
+  "initial_nav": 100000,
+  "cost_bps_per_traded_side": 5,
+  "nfci_source_workflow_run_id": 52344640242,
+  "nfci_source_artifact_id": 18070448813,
+  "nfci_source_artifact_zip_sha256": "bcf613b65e24a757a76675f5f3cd7b1354c628f01484551eb33f0f6afa8571eb",
+  "alfred_snapshots": 813,
+  "first_50w_sma_available": "2012-05-10",
+  "latest_alfred_vintage_used": "2026-12-03",
+  "nfci_signal": "point-in-time NFCI > trailing 50 weekly observations average",
+  "timing": "ALFRED Thursday vintage merged backward to sessions; completed close signal; next session open execution",
+  "variants": {
+    "exit_only": "Exit fully risk-on to 75% IEF / 25% XLP; no NFCI re-entry authority; latch clears only when base candidate enters defensive monthly regime.",
+    "bidirectional": "Exit when NFCI > 50-week average; re-enter at next open when NFCI <= 50-week average, only while base candidate remains risk-on."
+  },
+  "issuer_official_distribution_rows_in_window": 557,
+  "price_sha256": "96b28d03acfbf0f5044a2de74bc938965b7825c0c15f8dce345c8a8984585bd9",
+  "distribution_sha256": "5dd44cf016568388f7e28a2475975a7f01f6c39ebc800ca46484795be6e3cb50",
+  "alfred_long_sha256": "e2721fcf6103205203b85214274a7d3376882d5c37ff8ad54b8177f668c5cd71",
+  "test_script_sha256": "607adc1d33ef5ad129915f63b3fd8b81da01e37d5dda5bda6035ed300e6afa6b",
+  "summary_sha256": "fc5ab0dfad54b371399effd099c24fa0dc4d5c8328110f6d76c9a0e60164f73a",
+  "event_log_sha256": "01b2e8f05104ba58d26e01e7c735e3a8d1a36f31af5c2db70b8f1426a0b27b0c",
+  "nav_bridge_max_residual": 4.656612873077393e-10,
+  "rows_over_1e-6": 0,
+  "status": "exploratory challenger only; no model change or adoption"
+}
