@@ -64,12 +64,10 @@ def main():
     vint.to_csv("research_output/qqq_nfci_alfred_vintage_test/alfred_nfci_long.csv",index=False)
     out=Path("research_output/qqq_nfci_alfred_vintage_test");out.mkdir(parents=True,exist_ok=True)
     # At each trading session, select the Thursday vintage already available.
-    sessions=pd.DataFrame({"date":px.index})
-    sessions["asof"]=sessions.date.dt.to_period("W-THU").dt.end_time.dt.normalize()
-    # Normalize to Thursday date; pandas period end is Thursday 23:59:59.
-    sessions["asof"]=sessions["asof"].dt.normalize()
-    # For each as-of date, derive latest released NFCI and both SMA definitions
-    # solely from values present in that historical vintage.
+    sessions=pd.DataFrame({"date":px.index}).sort_values("date")
+    # Join each trading session to the latest Thursday vintage already available;
+    # Friday must use the prior Thursday, never the following week's snapshot.
+    # For each as-of date, derive latest released NFCI and SMA solely from that vintage.
     records=[]
     for asof,g in vint.groupby("asof"):
         g=g.sort_values("obs_date").drop_duplicates("obs_date",keep="last")
@@ -79,10 +77,10 @@ def main():
         records.append({"asof":asof,"nfci":latest.nfci,"nfci_obs_date":latest.obs_date,
                         "sma50w":sma50w,"history_count":len(g)})
     snap=pd.DataFrame(records).sort_values("asof")
-    sessions=sessions.merge(snap,on="asof",how="left")
+    sessions=pd.merge_asof(sessions,snap,on="asof",left_on="date",right_on="asof",direction="backward")
+    sessions=sessions.set_index("date")
     # 50-session mean of the vintage-correct value available on each session.
     sessions["sma50d"]=sessions.nfci.rolling(50,min_periods=50).mean()
-    sessions=sessions.set_index("date")
     signals={
       "RSI14_OR_NFCI_SMA50W_PIT":px.rsi14.lt(40)|sessions.nfci.lt(sessions.sma50w),
       "RSI14_OR_NFCI_SMA50D_PIT":px.rsi14.lt(40)|sessions.nfci.lt(sessions.sma50d),
