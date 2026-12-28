@@ -1,0 +1,38 @@
+name: QQQ RSI NFCI claim replication screen
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/qqq-rsi-nfci-claim-screen.yml"
+      - "research/qqq_rsi_nfci_claim_screen.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy
+      - name: Download pinned price and NFCI inputs
+        run: |
+          mkdir -p research_input research_output
+          curl -fL --retry 3 'https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet' -o research_input/prices.parquet
+          echo '600dd2f649c1906c422ae1d5170abe123df2dff183e4112e6c6e5582bb38e164  research_input/prices.parquet' | sha256sum -c -
+          curl -fL --retry 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI' -o research_input/NFCI.csv
+          python research/qqq_rsi_nfci_claim_screen.py
+      - name: Upload results and source data
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqq-rsi-nfci-claim-screen-${{ github.run_id }}
+          path: |
+            research_input/prices.parquet
+            research_input/NFCI.csv
+            research_output/qqq_rsi_nfci_claim_test/
+          if-no-files-found: error
+          retention-days: 90
