@@ -26,6 +26,10 @@ jobs:
           echo '600dd2f649c1906c422ae1d5170abe123df2dff183e4112e6c6e5582bb38e164  research_input/prices.parquet' | sha256sum -c -
           curl -fL --retry 3 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI' -o research_input/NFCI.csv
           python research/qqq_rsi_nfci_claim_screen.py
+      - name: Build weekly point-in-time ALFRED NFCI vintages
+        run: |
+          python -m pip install --disable-pip-version-check requests
+          python research/qqq_nfci_alfred_vintage_screen.py
       - name: Upload results and source data
         uses: actions/upload-artifact@v4
         with:
@@ -34,5 +38,6 @@ jobs:
             research_input/prices.parquet
             research_input/NFCI.csv
             research_output/qqq_rsi_nfci_claim_test/
+            research_output/qqq_nfci_alfred_vintage_test/
           if-no-files-found: error
           retention-days: 90
