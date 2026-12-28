@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 import duckdb
 
-START = "1999-03-10"
+START = "2011-05-26"  # first ALFRED point-in-time release was 2011-05-25
 END = "2026-12-28"
 BATCH = 10
 BASE = "https://alfred.stlouisfed.org/graph/alfredgraph.csv"
@@ -33,6 +33,8 @@ def main():
 
     # NFCI weekly observation is assumed available on the following Thursday
     # (Friday observation date + 6 calendar days), matching the conservative lag.
+    # Official ALFRED release history starts 2011-05-25; no genuine NFCI vintages
+    # are available before that date, so the PIT test begins on 2011-05-26.
     asofs=pd.date_range(pd.Timestamp(START)+pd.Timedelta(days=6),
                         pd.Timestamp(END),freq="W-THU")
     snapshots=[]
