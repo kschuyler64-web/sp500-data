@@ -86,7 +86,13 @@ def main():
         # A signal observed at close(t-2) enters at open(t-1), so its
         # position earns the open(t-1)-to-open(t) return recorded at row t.
         position_earning_return = position.shift(1).fillna(False).astype(bool)
-        strategy_return = position_earning_return.astype(float) * prices["open_to_open"] - fee
+        # Return row t spans open(t-1) to open(t); position and fee must
+        # therefore be those in force/paid at open(t-1). The first row is
+        # the initial investment date and records any initial purchase fee.
+        fee_for_interval = fee.shift(1).fillna(fee.iloc[0])
+        strategy_return = position_earning_return.astype(float) * prices["open_to_open"] - fee_for_interval
+        if name != "QQQ_BUY_HOLD":
+            strategy_return.iloc[0] = 0.0
         wealth = 10000 * (1 + strategy_return).cumprod()
 
         for cutoff_label, cutoff in (("advertised_cutoff", END_CLAIM), ("latest", END_LATEST)):
@@ -117,7 +123,8 @@ def main():
             "position_earning_open_to_open_return": position_earning_return.to_numpy(),
             "open_to_open_return": prices["open_to_open"].to_numpy(),
             "strategy_return": strategy_return.to_numpy(),
-            "fee": fee.to_numpy(),
+            "fee_at_open": fee.to_numpy(),
+            "fee_charged_for_return_interval": fee_for_interval.to_numpy(),
             "adjusted_open": prices["adj_open"].to_numpy(),
             "adjusted_close": prices["adj_close"].to_numpy(),
             "rsi14": daily["rsi14"].to_numpy(), "rsi2": daily["rsi2"].to_numpy(),
