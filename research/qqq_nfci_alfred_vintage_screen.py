@@ -115,8 +115,8 @@ def main():
           "sma50d_pit":sessions.sma50d.values}))
     pd.DataFrame(summaries).to_csv(out/"summary_pit.csv",index=False)
     pd.concat(daily,ignore_index=True).to_csv(out/"daily_pit_signals_returns.csv",index=False)
-    pd.DataFrame([{"asof_snapshots":len(snap),"first_asof":str(snap.asof.min().date()),
-      "last_asof":str(snap.asof.max().date()),"price_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+    pd.DataFrame([{"asof_snapshots":len(snap),"first_asof":str(snap["asof"].min().date()),
+      "last_asof":str(snap["asof"].max().date()),"price_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
       "alfred_endpoint":BASE,"vintage_policy":"Thursday as-of vintage; Friday NFCI observation +6 calendar days",
       "cash_return":0.0,"cost_per_transition":0.0005}]).to_csv(out/"manifest.csv",index=False)
     (out/"methodology.md").write_text("""# Point-in-time NFCI test
