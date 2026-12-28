@@ -1,107 +1,153 @@
 from pathlib import Path
-import hashlib, json
-import duckdb, pandas as pd, numpy as np
+import hashlib
+import duckdb
+import pandas as pd
+import numpy as np
 
-PRICE_URL="https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet"
-PRICE_SHA="600dd2f649c1906c422ae1d5170abe123df2dff183e4112e6c6e5582bb38e164"
-NFCI_URL="https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI"
-END_CLAIM="2026-09-01"
-END_LATEST="2026-12-28"
+END_CLAIM = pd.Timestamp("2026-09-01")
+END_LATEST = pd.Timestamp("2026-12-28")
 
-def rsi_wilder(s,n):
-    d=s.diff(); up=d.clip(lower=0); dn=-d.clip(upper=0)
-    ag=up.ewm(alpha=1/n,adjust=False,min_periods=n).mean()
-    al=dn.ewm(alpha=1/n,adjust=False,min_periods=n).mean()
-    rs=ag/al
-    return 100-100/(1+rs)
+def rsi_wilder(close, period):
+    delta = close.diff()
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    avg_loss = loss.ewm(alpha=1 / period, adjust=False, min_periods=period).mean()
+    rs = avg_gain / avg_loss
+    return 100 - 100 / (1 + rs)
 
 def main():
-    p=Path("research_input/prices.parquet"); nfpath=Path("research_input/NFCI.csv")
-    con=duckdb.connect()
-    df=con.execute("""SELECT CAST(date AS DATE) date, upper(ticker) ticker,
-       CAST(open AS DOUBLE) open, CAST(close AS DOUBLE) close, CAST(adj_close AS DOUBLE) adj_close
-       FROM read_parquet(?) WHERE upper(ticker)='QQQ' AND lower(source)='yahoo'
-       ORDER BY date""",[str(p)]).df()
-    if df.empty: raise RuntimeError("No QQQ Yahoo rows in pinned parquet")
-    df["date"]=pd.to_datetime(df.date)
-    if df.date.duplicated().any(): raise RuntimeError("Duplicate QQQ dates")
-    df=df.set_index("date").sort_index()
-    # Adjusted open proxy makes overnight and intraday returns consistent with adjusted-close distributions.
-    df["adj_open"]=df.open*df.adj_close/df.close
-    nf=pd.read_csv(nfpath)
-    dc=next(c for c in nf.columns if c.lower() in ("observation_date","date"))
-    nf["obs"]=pd.to_datetime(nf[dc],errors="coerce")
-    nf["nfci"]=pd.to_numeric(nf["NFCI"],errors="coerce")
-    nf=nf.dropna(subset=["obs","nfci"]).sort_values("obs")
-    nf["available"]=nf.obs+pd.Timedelta(days=6)
-    nf["sma50w"]=nf.nfci.rolling(50,min_periods=50).mean()
-    nf["sma10w"]=nf.nfci.rolling(10,min_periods=10).mean()
-    # Only released weekly data may inform a session's signal.
-    daily=pd.merge_asof(pd.DataFrame({"date":df.index}).sort_values("date"),
-       nf[["available","nfci","sma50w","sma10w"]].sort_values("available"),
-       left_on="date",right_on="available",direction="backward").set_index("date")
-    daily["rsi14"]=rsi_wilder(df.adj_close,14)
-    daily["rsi2"]=rsi_wilder(df.adj_close,2)
-    variants={
-      "OR_RSI14_40_NFCI_SMA50W": daily.rsi14.lt(40)|daily.nfci.lt(daily.sma50w),
-      "OR_RSI14_40_NFCI_SMA10W": daily.rsi14.lt(40)|daily.nfci.lt(daily.sma10w),
-      "OR_RSI2_40_NFCI_SMA50W": daily.rsi2.lt(40)|daily.nfci.lt(daily.sma50w),
-      "NFCI_SMA50W_ONLY": daily.nfci.lt(daily.sma50w),
-      "RSI14_40_ONLY": daily.rsi14.lt(40),
-      "QQQ_BUY_HOLD": pd.Series(True,index=df.index)
-    }
-    # Signal observed at close; trade at next session's adjusted open. Hold state until changed.
-    rows=[]; dailyout=[]
-    for name,sig in variants.items():
-      sig=sig.reindex(df.index).fillna(False)
-      # First valid session establishes signal, then next-session execution.
-      held=sig.shift(1).fillna(False)
-      held.iloc[0]=True if name=="QQQ_BUY_HOLD" else False
-      # For first strategy session, no lookahead: start cash until first close signal.
-      prev=held.shift(1).fillna(held.iloc[0])
-      change=held.ne(prev)
-      fees=change.astype(float)*0.0005
-      gross=(df.adj_close/df.adj_close.shift(1)-1).fillna(0)
-      # Return for session t is position held from previous close, minus transaction cost at t open.
-      ret=held.astype(float)*gross-fees
-      # initial buy-and-hold starts invested at first close; report cost of initial position.
-      if name=="QQQ_BUY_HOLD": ret.iloc[0]=-0.0005
-      wealth=10000*(1+ret).cumprod()
-      for end in [END_CLAIM,END_LATEST]:
-        e=pd.Timestamp(end)
-        mask=df.index<=e
-        rr=ret.loc[mask]
-        ww=wealth.loc[mask]
-        years=(ww.index[-1]-ww.index[0]).days/365.25
-        dd=ww/ww.cummax()-1
-        sd=rr.iloc[1:].std(ddof=1)
-        rows.append({"strategy":name,"through":str(ww.index[-1].date()),"ending_10000":float(ww.iloc[-1]),
-          "CAGR":float((ww.iloc[-1]/10000)**(1/years)-1),"max_drawdown":float(dd.min()),
-          "Sharpe_rf0":float(rr.iloc[1:].mean()/sd*np.sqrt(252)) if sd>0 else None,
-          "time_in_market":float(held.loc[mask].mean()),"switches":int(change.loc[mask].sum()),
-          "5bps_costs_paid":float(fees.loc[mask].sum())})
-      temp=pd.DataFrame({"date":df.index,"strategy":name,"signal_at_close":sig.values,
-         "held_next_session":held.values,"rsi14":daily.rsi14.values,"rsi2":daily.rsi2.values,
-         "nfci":daily.nfci.values,"nfci_sma50w":daily.sma50w.values,"nfci_sma10w":daily.sma10w.values,
-         "adjusted_close":df.adj_close.values})
-      dailyout.append(temp)
-    out=Path("research_output/qqq_rsi_nfci_claim_test");out.mkdir(parents=True,exist_ok=True)
-    pd.DataFrame(rows).to_csv(out/"summary.csv",index=False)
-    pd.concat(dailyout).to_csv(out/"daily_signals_and_positions.csv",index=False)
-    pd.DataFrame({"price_sha256":[hashlib.sha256(p.read_bytes()).hexdigest()],
-       "nfci_sha256":[hashlib.sha256(nfpath.read_bytes()).hexdigest()],
-       "price_first_date":[str(df.index.min().date())],"price_last_date":[str(df.index.max().date())],
-       "nfci_latest_obs":[str(nf.obs.max().date())]}).to_csv(out/"input_manifest.csv",index=False)
-    (out/"methodology.md").write_text("""# QQQ RSI/NFCI screen
-- Claim window ends 2026-09-01; extension ends 2026-12-28 (or latest input date).
-- Daily RSI uses Wilder smoothing on QQQ adjusted close; periods 14 and 2; threshold strictly below 40.
-- NFCI is weekly; publication availability conservatively observation date + 6 calendar days.
-- NFCI SMA50W is 50 weekly observations; SMA10W is a 50-trading-day-equivalent approximation.
-- Signals are computed after close and applied next session. Adjusted-open is approximated as raw open * adjusted close / raw close.
-- 5 bps charged on each position transition. Cash return is 0%; results are therefore conservative relative to interest-bearing cash.
-- This is a preliminary screen, not an exact replication of the advertiser's undefined settings. Latest-history NFCI values are revised; ALFRED vintage reconstruction remains necessary.
-""")
-    print(pd.DataFrame(rows).to_string(index=False))
-    print((out/"input_manifest.csv").read_text())
+    price_path = Path("research_input/prices.parquet")
+    nfci_path = Path("research_input/NFCI.csv")
+    out = Path("research_output/qqq_rsi_nfci_claim_test")
+    out.mkdir(parents=True, exist_ok=True)
 
-if __name__=="__main__": main()
+    con = duckdb.connect()
+    prices = con.execute("""
+        SELECT CAST(date AS DATE) AS date,
+               CAST(open AS DOUBLE) AS open,
+               CAST(close AS DOUBLE) AS close,
+               CAST(adj_close AS DOUBLE) AS adj_close
+        FROM read_parquet(?)
+        WHERE upper(ticker) = 'QQQ' AND lower(source) = 'yahoo'
+        ORDER BY date
+    """, [str(price_path)]).df()
+    if prices.empty:
+        raise RuntimeError("No QQQ Yahoo rows found.")
+    prices["date"] = pd.to_datetime(prices["date"])
+    if prices["date"].duplicated().any():
+        raise RuntimeError("Duplicate QQQ dates.")
+    prices = prices.set_index("date").sort_index()
+    prices["adj_open"] = prices["open"] * prices["adj_close"] / prices["close"]
+    prices["open_to_open"] = prices["adj_open"].pct_change().fillna(0)
+
+    nfci = pd.read_csv(nfci_path)
+    date_col = next(c for c in nfci.columns if c.lower() in ("observation_date", "date"))
+    nfci["obs_date"] = pd.to_datetime(nfci[date_col], errors="coerce")
+    nfci["nfci"] = pd.to_numeric(nfci["NFCI"], errors="coerce")
+    nfci = nfci.dropna(subset=["obs_date", "nfci"]).sort_values("obs_date")
+    nfci["available_date"] = nfci["obs_date"] + pd.Timedelta(days=6)
+    nfci["nfci_sma50w"] = nfci["nfci"].rolling(50, min_periods=50).mean()
+
+    # Map only already-released weekly observations onto each QQQ session.
+    daily = pd.merge_asof(
+        pd.DataFrame({"date": prices.index}).sort_values("date"),
+        nfci[["available_date", "nfci", "nfci_sma50w"]].sort_values("available_date"),
+        left_on="date", right_on="available_date", direction="backward"
+    ).set_index("date")
+    # 50 trading-session SMA of the latest released weekly NFCI, carried forward.
+    daily["nfci_sma50d"] = daily["nfci"].rolling(50, min_periods=50).mean()
+    daily["rsi14"] = rsi_wilder(prices["adj_close"], 14)
+    daily["rsi2"] = rsi_wilder(prices["adj_close"], 2)
+
+    signals = {
+        "RSI14_LT40_OR_NFCI_LT_SMA50W": daily["rsi14"].lt(40) | daily["nfci"].lt(daily["nfci_sma50w"]),
+        "RSI14_LT40_OR_NFCI_LT_SMA50D": daily["rsi14"].lt(40) | daily["nfci"].lt(daily["nfci_sma50d"]),
+        "RSI2_LT40_OR_NFCI_LT_SMA50W": daily["rsi2"].lt(40) | daily["nfci"].lt(daily["nfci_sma50w"]),
+        "NFCI_LT_SMA50W_ONLY": daily["nfci"].lt(daily["nfci_sma50w"]),
+        "RSI14_LT40_ONLY": daily["rsi14"].lt(40),
+        "QQQ_BUY_HOLD": pd.Series(True, index=prices.index),
+    }
+
+    summary = []
+    daily_frames = []
+    for name, signal in signals.items():
+        signal = signal.reindex(prices.index).fillna(False)
+        # A close signal becomes the position at the next session's open.
+        position = signal.shift(1).fillna(False).astype(bool)
+        if name == "QQQ_BUY_HOLD":
+            position.iloc[0] = True
+        previous = position.shift(1).fillna(False).astype(bool)
+        transition = position.ne(previous)
+        if name == "QQQ_BUY_HOLD":
+            transition.iloc[0] = True  # initial purchase
+        fee = transition.astype(float) * 0.0005
+        strategy_return = position.astype(float) * prices["open_to_open"] - fee
+        wealth = 10000 * (1 + strategy_return).cumprod()
+
+        for cutoff_label, cutoff in (("advertised_cutoff", END_CLAIM), ("latest", END_LATEST)):
+            mask = prices.index <= cutoff
+            if not mask.any():
+                continue
+            w = wealth.loc[mask]
+            r = strategy_return.loc[mask]
+            p = position.loc[mask]
+            years = (w.index[-1] - w.index[0]).days / 365.25
+            drawdown = w / w.cummax() - 1
+            volatility = r.iloc[1:].std(ddof=1)
+            summary.append({
+                "strategy": name, "period": cutoff_label, "through": str(w.index[-1].date()),
+                "ending_10000": float(w.iloc[-1]),
+                "CAGR": float((w.iloc[-1] / 10000) ** (1 / years) - 1),
+                "max_drawdown": float(drawdown.min()),
+                "Sharpe_rf0": float(r.iloc[1:].mean() / volatility * np.sqrt(252)) if volatility > 0 else np.nan,
+                "time_in_market": float(p.mean()),
+                "position_transitions": int(transition.loc[mask].sum()),
+                "total_fees_fractional_sum": float(fee.loc[mask].sum()),
+            })
+
+        daily_frames.append(pd.DataFrame({
+            "date": prices.index, "strategy": name,
+            "signal_at_close": signal.to_numpy(),
+            "position_at_open_next_session": position.to_numpy(),
+            "open_to_open_return": prices["open_to_open"].to_numpy(),
+            "strategy_return": strategy_return.to_numpy(),
+            "fee": fee.to_numpy(),
+            "adjusted_open": prices["adj_open"].to_numpy(),
+            "adjusted_close": prices["adj_close"].to_numpy(),
+            "rsi14": daily["rsi14"].to_numpy(), "rsi2": daily["rsi2"].to_numpy(),
+            "nfci": daily["nfci"].to_numpy(),
+            "nfci_sma50w": daily["nfci_sma50w"].to_numpy(),
+            "nfci_sma50d": daily["nfci_sma50d"].to_numpy(),
+        }))
+
+    pd.DataFrame(summary).to_csv(out / "summary.csv", index=False)
+    pd.concat(daily_frames, ignore_index=True).to_csv(out / "daily_signals_positions_returns.csv", index=False)
+    nfci.to_csv(out / "nfci_release_and_sma_inputs.csv", index=False)
+    manifest = pd.DataFrame([{
+        "price_sha256": hashlib.sha256(price_path.read_bytes()).hexdigest(),
+        "nfci_sha256": hashlib.sha256(nfci_path.read_bytes()).hexdigest(),
+        "price_first_date": str(prices.index.min().date()),
+        "price_last_date": str(prices.index.max().date()),
+        "nfci_latest_observation": str(nfci["obs_date"].max().date()),
+        "execution": "signal after close; position changes at next session adjusted open; open-to-open holding returns",
+        "cash_return": 0.0, "transaction_cost_per_transition": 0.0005
+    }])
+    manifest.to_csv(out / "input_manifest.csv", index=False)
+    (out / "methodology.md").write_text("""# QQQ RSI/NFCI preliminary screen — corrected execution accounting
+
+- RSI uses Wilder smoothing on QQQ adjusted close, periods 14 or 2, threshold strictly below 40.
+- NFCI weekly observations become available conservatively on observation date + 6 calendar days.
+- 50-week SMA uses 50 weekly NFCI observations.
+- 50-day SMA uses 50 QQQ trading sessions of the latest released weekly NFCI carried forward.
+- Signals are calculated after the session close and applied at the next session adjusted open.
+- Position returns are adjusted-open to adjusted-open; transitions incur 5 bps at the execution open.
+- Cash earns 0%. This is a zero-yield baseline, not a claim about actual brokerage cash yield.
+- NFCI uses latest-history FRED data, not ALFRED point-in-time vintages; revisions remain an unresolved limitation.
+- The advertiser's precise RSI and SMA conventions are unknown; this is a sensitivity screen, not exact replication.
+""")
+    print(pd.DataFrame(summary).to_string(index=False))
+    print(manifest.to_string(index=False))
+
+if __name__ == "__main__":
+    main()
