@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/qqq-rsi-nfci-claim-screen.yml"
       - "research/qqq_rsi_nfci_claim_screen.py"
+      - "research/qqq_nfci_alfred_vintage_screen.py"
   workflow_dispatch:
 permissions:
   contents: read
