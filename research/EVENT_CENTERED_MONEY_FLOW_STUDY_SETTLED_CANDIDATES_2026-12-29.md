@@ -103,6 +103,10 @@ Only after Stage B, test a limited number of two-indicator confirmations. Prefer
 
 Do not combine highly correlated SPY-only transforms and call that independent confirmation. Compare each pair against both individual components.
 
+### Stage D0 — Forward-return timing diagnostic
+
+Before full portfolio challengers, evaluate the first and latest three-session persistent flow runs in the 60-session pre-event window. Enter at the next eligible session open and measure 5-, 10-, and 20-session incremental returns for the relevant allocation change. Use adjusted open/close total-return prices and the frozen 5 bps per traded side cost assumption. Exclude left-censored first runs from forward-return scoring because their true first trigger predates the observation window; retain them in trigger-rate diagnostics. Compare event observations with state-matched controls, equal-weighting controls within each event. This is an event study, not a portfolio backtest; only promising signals advance to full portfolio challengers.
+
 ### Stage D — Portfolio impact
 For any promising signal, implement a narrowly defined challenger against both settled controls:
 - earlier action: move the relevant existing transition forward only when the indicator condition was already satisfied at D-k;
