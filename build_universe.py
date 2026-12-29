@@ -16,8 +16,8 @@ OUT = Path(__file__).parent / "data" / "universe"
 OUT.mkdir(parents=True, exist_ok=True)
 
 HIST_URL = ("https://raw.githubusercontent.com/fja05680/sp500/master/"
-            "S%26P%20500%20Historical%20Components%20%26%20Changes.csv")
-CURR_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/sp500.csv"
+            "S%26P%20500%20Historical%20Components.csv")
+CURR_URL = "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Current%20Components.csv"
 
 # ~50 ETFs chosen for the longest available history.
 # Inception years noted: most ETFs simply did not exist before 2000.
