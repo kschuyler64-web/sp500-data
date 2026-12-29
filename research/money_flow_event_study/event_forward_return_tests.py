@@ -56,9 +56,9 @@ def find_first_persistent(date,typ,conditions,n=60):
             lead=int(p-confirm+1) # sessions from confirmation to candidate signal close D
             return {"triggered":True,"run_start_date":pd.Timestamp(w[start]),
                     "confirmation_date":confirm_date,"execution_date":exec_date,
-                    "lead_to_candidate_signal_sessions":lead,"left_censored":bool(start==0)}
+                    "lead_to_anchor_date_sessions":lead,"left_censored":bool(start==0)}
     return {"triggered":False,"run_start_date":pd.NaT,"confirmation_date":pd.NaT,
-            "execution_date":pd.NaT,"lead_to_candidate_signal_sessions":np.nan,"left_censored":False}
+            "execution_date":pd.NaT,"lead_to_anchor_date_sessions":np.nan,"left_censored":False}
 def total_return(asset,exec_date,h):
     if pd.isna(exec_date) or exec_date not in dates:return np.nan
     i=dates.get_loc(exec_date); end=i+h-1
@@ -74,15 +74,16 @@ def delta_return(return_type,exec_date,h):
     xlp=total_return("XLP",exec_date,h)
     if any(pd.isna(x) for x in [spy,ief,xlp]): return {}
     defensive=0.75*ief+0.25*xlp
-    if return_type=="A_entry": delta=0.5*(spy-defensive)
-    elif return_type=="A_exit": delta=0.5*(defensive-spy)
-    elif return_type=="A_monthly_risk_on": delta=spy-defensive
-    elif return_type=="A_monthly_defensive": delta=defensive-spy
-    elif return_type=="B_QQQ_entry": delta=qqq-spy if pd.notna(qqq) else np.nan
-    elif return_type=="B_QQQ_exit": delta=spy-qqq if pd.notna(qqq) else np.nan
-    else: delta=np.nan
+    if return_type=="A_entry": delta=0.5*(spy-defensive); cost=0.0005
+    elif return_type=="A_exit": delta=0.5*(defensive-spy); cost=0.0005
+    elif return_type=="A_monthly_risk_on": delta=spy-defensive; cost=0.0010
+    elif return_type=="A_monthly_defensive": delta=defensive-spy; cost=0.0010
+    elif return_type=="B_QQQ_entry": delta=qqq-spy if pd.notna(qqq) else np.nan; cost=0.0010
+    elif return_type=="B_QQQ_exit": delta=spy-qqq if pd.notna(qqq) else np.nan; cost=0.0010
+    else: delta=np.nan; cost=np.nan
     return {"SPY_return":spy,"QQQ_return":qqq,"IEF_return":ief,"XLP_return":xlp,
-            "defensive_75_25_return":defensive,"incremental_return":delta}
+            "defensive_75_25_return":defensive,"incremental_return":delta,
+            "transition_cost":cost,"incremental_return_after_cost":delta-cost}
 details=[]; returns=[]
 for spec in specs:
     typ=spec["event_type"]
@@ -98,7 +99,9 @@ for spec in specs:
                   "sample_type":sample_type,"control_date":control_date,
                   **sig}
             details.append(base)
-            if not sig["triggered"] or pd.isna(sig["execution_date"]):continue
+            # A left-censored first run began before the 60-session window; its true first trigger date is unknown.
+            # Keep it in trigger diagnostics, but exclude it from forward-return scoring.
+            if not sig["triggered"] or sig["left_censored"] or pd.isna(sig["execution_date"]):continue
             for h in [5,10,20]:
                 r=delta_return(spec["return_type"],sig["execution_date"],h)
                 if not r or pd.isna(r.get("incremental_return")):continue
@@ -118,15 +121,21 @@ for (typ,name,h),g in ret.groupby(["event_type","signal_name","horizon_sessions"
     summ.append({"event_type":typ,"signal_name":name,"horizon_sessions":h,
                  "event_trigger_rate":ev_hit.triggered.mean() if len(ev_hit) else np.nan,
                  "matched_control_trigger_rate":ctl_hit.triggered.mean() if len(ctl_hit) else np.nan,
+                 "event_non_left_censored_trigger_rate":(ev_hit.triggered & (~ev_hit.left_censored)).mean() if len(ev_hit) else np.nan,
+                 "matched_control_non_left_censored_trigger_rate":(ctl_hit.triggered & (~ctl_hit.left_censored)).mean() if len(ctl_hit) else np.nan,
+                 "event_left_censored_rate":ev_hit.left_censored.mean() if len(ev_hit) else np.nan,
+                 "matched_control_left_censored_rate":ctl_hit.left_censored.mean() if len(ctl_hit) else np.nan,
                  "events_with_return":len(ev),"control_events_with_return":len(ctl_by_event),
                  "event_mean_incremental_return":ev.incremental_return.mean(),
-                 "event_median_incremental_return":ev.incremental_return.median(),
-                 "event_positive_rate":(ev.incremental_return>0).mean(),
+                 "event_mean_incremental_return_after_cost":ev.incremental_return_after_cost.mean(),
+                 "event_median_incremental_return_after_cost":ev.incremental_return_after_cost.median(),
+                 "event_positive_rate_after_cost":(ev.incremental_return_after_cost>0).mean(),
                  "matched_control_mean_incremental_return":ctl_by_event.mean(),
-                 "matched_control_median_incremental_return":ctl_by_event.median(),
-                 "matched_control_positive_rate":(ctl_by_event>0).mean(),
+                 "matched_control_mean_incremental_return_after_cost":ctl_by_event.mean()-ev.transition_cost.mean(),
+                 "matched_control_positive_rate_after_cost":((ctl_by_event-ev.transition_cost.mean())>0).mean(),
                  "mean_incremental_lift":ev.incremental_return.mean()-ctl_by_event.mean(),
-                 "median_lead_to_candidate_signal_sessions":ev.lead_to_candidate_signal_sessions.median(),
+                 "mean_incremental_lift_after_cost":ev.incremental_return_after_cost.mean()-(ctl_by_event.mean()-ev.transition_cost.mean()),
+                 "median_lead_to_candidate_signal_sessions":ev.lead_to_anchor_date_sessions.median(),
                  "left_censored_event_rate":ev.left_censored.mean()})
 pd.DataFrame(summ).to_csv(O/"flow_trigger_forward_return_summary.csv",index=False)
 print(json.dumps({"signal_specs":len(specs),"event_or_control_windows":len(detail),
