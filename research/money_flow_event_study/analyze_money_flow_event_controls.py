@@ -83,7 +83,7 @@ if len(sd):
 # D-20 to D-1 trajectory change and monotonic-direction evidence for each actual event.
 sn=pd.read_csv(O/"event_snapshots.csv",parse_dates=["signal_date","snapshot_date"])
 sn=sn.merge(events[["model","event_type","signal_date","event_id"]],on=["model","event_type","signal_date"],how="inner")
-traj_features=["net_volume_share_10d","net_volume_share_20d_slope","up_down_ratio_10d",
+traj_features=["net_volume_share_10d","net_volume_share_20d_slope","up_down_ratio_10d","trin_sp500_5d","trin_sp500_10d",
 "spy_cmf20","spy_mfi14","spy_obv_slope20_norm",
 "qqq_minus_spy_cmf20","qqq_minus_spy_mfi14","qqq_minus_spy_obv_slope20_norm"]
 piv=sn[sn.sessions_before.isin([20,1])].pivot_table(index=["event_id","model","event_type","signal_date"],columns="sessions_before",values=traj_features,aggfunc="first")
