@@ -30,8 +30,8 @@ jobs:
         env:
           GH_TOKEN: \${{ github.token }}
         run: |
-          gh release download data --repo Johnbrick123/sp500-data \
-            --pattern prices.parquet --pattern membership_intervals.parquet --dir input
+          curl -fL --retry 3 -o input/prices.parquet https://github.com/Johnbrick123/sp500-data/releases/download/data/prices.parquet
+          curl -fL --retry 3 -o input/membership_intervals.parquet https://github.com/Johnbrick123/sp500-data/releases/download/data/membership_intervals.parquet
       - name: Build event ledger and money-flow features
         run: python research/money_flow_event_study/run_event_centered_money_flow_study.py
       - name: Upload event study outputs
