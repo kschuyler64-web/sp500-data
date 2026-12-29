@@ -45,11 +45,11 @@ px["ret"]=px.close/px.prev_close-1
 mc={r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{m}')").fetchall()}
 if not {"ticker","start","end"}.issubset(mc):
     raise RuntimeError(f"Unexpected membership schema: {sorted(mc)}")
-mem=con.execute(f"""SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet('{m}')""").df()
-mem["start"]=pd.to_datetime(mem.start); mem["end"]=pd.to_datetime(mem.end)
+mem=con.execute(f"""SELECT upper(ticker) ticker, CAST("start" AS DATE) start_date, CAST("end" AS DATE) end_date FROM read_parquet('{m}')""").df()
+mem["start_date"]=pd.to_datetime(mem.start_date); mem["end_date"]=pd.to_datetime(mem.end_date)
 # Point-in-time member rows only. Missing coverage is reported, not imputed.
 active=px.merge(mem,on="ticker",how="inner")
-active=active[(active.date>=active.start)&(active.end.isna()|(active.date<=active.end))]
+active=active[(active.date>=active.start_date)&(active.end_date.isna()|(active.date<=active.end_date))]
 active["upvol"]=np.where(active.ret>0,active.volume,0.0)
 active["downvol"]=np.where(active.ret<0,active.volume,0.0)
 active["netvol"]=active.upvol-active.downvol
@@ -108,7 +108,7 @@ feat=breadth.join(wide["SPY"].drop(columns=["ticker","open","high","low","volume
 qcols=["cmf20","mfi14","obv_slope20_norm","ad_slope20_norm","close_ret5","close_ret20","obv_div_bear20","obv_div_bull20","ad_div_bear20","ad_div_bull20"]
 for c in qcols:
     feat["qqq_"+c]=wide["QQQ"][c]
-    feat["qqq_minus_spy_"+c]=wide["QQQ"][c]-wide["SPY"][c] if pd.api.types.is_numeric_dtype(wide["SPY"][c]) else np.nan
+    feat["qqq_minus_spy_"+c]=wide["QQQ"][c].astype(float)-wide["SPY"][c].astype(float) if pd.api.types.is_numeric_dtype(wide["SPY"][c]) else np.nan
 # Event inventory: recorded state-machine transitions plus completed-month changes.
 calendar=pd.DatetimeIndex(sorted(px.date.unique()))
 events=[]
