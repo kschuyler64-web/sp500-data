@@ -153,7 +153,7 @@ for e in events.itertuples():
     controls=matched[(matched.model==e.model)&(matched.event_type==e.event_type)&(matched.signal_date==e.signal_date)]
     if controls.empty: continue
     for a,ca,ta,pa,b,cb,tb,pb in pair_specs:
-        if (a.startswith("QQQ_") or b.startswith("QQQ_")) and not e.event_type.startswith("QQQ_leadership"): continue
+        if (a.startswith("QQQ_") or b.startswith("QQQ_")) and not (e.event_type.startswith("QQQ_leadership") or e.event_type=="B_monthly_risk_on_QQQ"): continue
         def both_stats(d):
             w=window(pd.Timestamp(d))
             xa=pd.to_numeric(panel.reindex(w)[ca],errors="coerce").to_numpy(dtype=float)
