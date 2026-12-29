@@ -43,7 +43,7 @@ specs={}
 for name,(col,center,polarity) in base.items():
     specs[name]=(col,center,polarity,0.0)
 # Changes over 5 and 10 sessions, with zero as the fixed threshold.
-for name in ["constituent_net_volume_share_10d","constituent_up_down_ratio_10d",
+for name in ["constituent_net_volume_share_10d","constituent_up_down_ratio_10d","constituent_TRIN_5d",
              "SPY_CMF20","SPY_MFI14","SPY_OBV_slope20",
              "QQQ_minus_SPY_CMF20","QQQ_minus_SPY_MFI14","QQQ_minus_SPY_OBV_slope20"]:
     col,center,pol=base[name]
