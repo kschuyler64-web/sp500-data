@@ -136,7 +136,7 @@ for (typ,name,h),g in ret.groupby(["event_type","signal_name","horizon_sessions"
                  "mean_incremental_lift":ev.incremental_return.mean()-ctl_by_event.mean(),
                  "mean_incremental_lift_after_cost":ev.incremental_return_after_cost.mean()-(ctl_by_event.mean()-ev.transition_cost.mean()),
                  "median_lead_to_candidate_signal_sessions":ev.lead_to_anchor_date_sessions.median(),
-                 "left_censored_event_rate":ev.left_censored.mean()})
+                 "left_censored_event_rate":ev_hit.left_censored.mean()})
 pd.DataFrame(summ).to_csv(O/"flow_trigger_forward_return_summary.csv",index=False)
 print(json.dumps({"signal_specs":len(specs),"event_or_control_windows":len(detail),
                   "triggered_windows":int(detail.triggered.sum()),"forward_return_rows":len(ret)},indent=2))
