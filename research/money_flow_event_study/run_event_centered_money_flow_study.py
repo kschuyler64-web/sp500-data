@@ -45,7 +45,7 @@ px["ret"]=px.close/px.prev_close-1
 mc={r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{m}')").fetchall()}
 if not {"ticker","start","end"}.issubset(mc):
     raise RuntimeError(f"Unexpected membership schema: {sorted(mc)}")
-mem=con.execute(f'SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet("{m}")').df()
+mem=con.execute(f"""SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet('{m}')""").df()
 mem["start"]=pd.to_datetime(mem.start); mem["end"]=pd.to_datetime(mem.end)
 # Point-in-time member rows only. Missing coverage is reported, not imputed.
 active=px.merge(mem,on="ticker",how="inner")
@@ -140,15 +140,18 @@ def wilder_rsi(s,n=14):
 rsi_spy=wilder_rsi(months.SPY,14); rsi_qqq=wilder_rsi(months.QQQ,14)
 qqq_lead=rsi_qqq>rsi_spy
 calendar=pd.DatetimeIndex(sorted(px.date.unique()))
+month_last_dates=pd.Series(etf_month.index,index=etf_month.index.to_period("M")).groupby(level=0).max()
 for k,month_end in enumerate(months.index):
     if k==0: continue
-    nxt=calendar[calendar>month_end]
+    period=month_end.to_period("M")
+    signal_day=pd.Timestamp(month_last_dates.loc[period])
+    nxt=calendar[calendar>signal_day]
     if len(nxt)==0: continue
     execution=nxt[0]
     if pd.notna(risk_on.iloc[k]) and pd.notna(risk_on.iloc[k-1]) and bool(risk_on.iloc[k])!=bool(risk_on.iloc[k-1]):
         for model in ["A","B"]:
             events.append(dict(model=model,event_type="monthly_risk_on" if bool(risk_on.iloc[k]) else "monthly_defensive",
-                               signal_date=month_end,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details=""))
+                               signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details=""))
     if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
         events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
                            signal_date=month_end,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
