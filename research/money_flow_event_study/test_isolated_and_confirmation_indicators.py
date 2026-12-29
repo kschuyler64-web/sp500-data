@@ -142,7 +142,7 @@ for e in events.itertuples():
     if m.empty: continue
     ctrl_rows=panel.reindex(pd.to_datetime(m.control_date))
     bullish=e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"]
-    relevant=[p for p in pairs if (not p[0].startswith("QQQ_") and not p[1].startswith("QQQ_")) or e.event_type.startswith("QQQ_leadership")]
+    relevant=[p for p in pairs if (not p[0].startswith("QQQ_") and not p[1].startswith("QQQ_")) or e.event_type.startswith("QQQ_leadership") or e.event_type=="B_monthly_risk_on_QQQ"]
     for a,b in relevant:
         def hit(r,key):
             col,cut=thresholds[key]
