@@ -38,11 +38,9 @@ base={
  "SPY_CMF20":("spy_cmf20",0.0),
  "SPY_MFI14":("spy_mfi14",50.0),
  "SPY_OBV_slope20":("spy_obv_slope20_norm",0.0),
- "SPY_AD_slope20":("spy_ad_slope20_norm",0.0),
  "QQQ_minus_SPY_CMF20":("qqq_minus_spy_cmf20",0.0),
  "QQQ_minus_SPY_MFI14":("qqq_minus_spy_mfi14",0.0),
  "QQQ_minus_SPY_OBV_slope20":("qqq_minus_spy_obv_slope20_norm",0.0),
- "QQQ_minus_SPY_AD_slope20":("qqq_minus_spy_ad_slope20_norm",0.0),
 }
 # Add 5-session and 10-session changes, then trailing 252-session ranks.
 for name,(col,center) in list(base.items()):
@@ -57,6 +55,10 @@ dynamic={
  "AD_divergence_60":("spy_ad_div_bull60","spy_ad_div_bear60"),
  "constituent_cum_flow_divergence_20":("constituent_cum_flow_div_bull20","constituent_cum_flow_div_bear20"),
  "constituent_cum_flow_divergence_60":("constituent_cum_flow_div_bull60","constituent_cum_flow_div_bear60"),
+ "QQQ_vs_SPY_OBV_divergence_20":("qqq_obv_div_bull20","qqq_obv_div_bear20"),
+ "QQQ_vs_SPY_OBV_divergence_60":("qqq_obv_div_bull60","qqq_obv_div_bear60"),
+ "QQQ_vs_SPY_AD_divergence_20":("qqq_ad_div_bull20","qqq_ad_div_bear20"),
+ "QQQ_vs_SPY_AD_divergence_60":("qqq_ad_div_bull60","qqq_ad_div_bear60"),
 }
 for name,(col,center) in list(base.items()):
     pct=col+"_rank252"
