@@ -117,15 +117,23 @@ def main():
     nf = read_alfred(SERIES["NFCI"])
 
     event_rows = []
+    # Match the canonical event IDs used by the state-matched control file.
+    event_id_map = {}
+    for key, grp in matched.groupby(["model", "event_type", "signal_date"]):
+        ids = pd.to_numeric(grp.event_id, errors="coerce").dropna().unique()
+        if len(ids):
+            event_id_map[key] = int(ids[0])
     # Event decisions are assessed at the completed signal date.
     for e in ledger.itertuples():
         cutoff = pd.Timestamp(e.signal_date).normalize()
+        key = (e.model, e.event_type, pd.Timestamp(e.signal_date))
         row = {
             "record_type": "event",
             "model": e.model,
             "event_type": e.event_type,
             "signal_date": cutoff.date().isoformat(),
             "decision_date": cutoff.date().isoformat(),
+            "event_id": event_id_map.get(key, np.nan),
         }
         row.update(features_for("KCFSI", kc, cutoff))
         row.update(features_for("NFCI", nf, cutoff))
