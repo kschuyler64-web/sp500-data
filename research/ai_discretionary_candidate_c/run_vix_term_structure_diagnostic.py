@@ -47,7 +47,7 @@ def main():
             raise ValueError(f"{symbol}: unexpected columns {df.columns.tolist()}")
         df["DATE"] = pd.to_datetime(df["DATE"], errors="coerce")
         df["CLOSE"] = pd.to_numeric(df["CLOSE"], errors="coerce")
-        df.dropna(subset=["DATE","CLOSE"], inplace=True)
+        df = df.dropna(subset=["DATE","CLOSE"])
         if df.DATE.duplicated().any() or (df.CLOSE <= 0).any():
             raise ValueError(f"{symbol}: invalid date/close values")
     vix = vix[["DATE","CLOSE"]].rename(columns={"CLOSE":"VIX"})
@@ -114,12 +114,13 @@ def main():
                          bins=[2007,2009,2019,2021,2026],
                          labels=["2008-09","2010-19","2020-21","2022-26"],include_lowest=True)
     era=[]
-    for (period,feature),g in events.groupby("era",observed=True):
-        rev=g.loc[g.outcome.eq("reversal"),feature].dropna().to_numpy()
-        ov=g.loc[g.outcome.eq("monthly_override"),feature].dropna().to_numpy()
-        if len(rev) and len(ov):
-            auc=float(np.mean([(x>y)+0.5*(x==y) for x in rev for y in ov]))
-            era.append({"era":str(period),"feature":feature,"n_reversal":len(rev),"n_override":len(ov),"auc":auc})
+    for period,g in events.groupby("era",observed=True):
+        for feature in ("vix_vix3m_ratio","backwardation_days_5"):
+            rev=g.loc[g.outcome.eq("reversal"),feature].dropna().to_numpy()
+            ov=g.loc[g.outcome.eq("monthly_override"),feature].dropna().to_numpy()
+            if len(rev) and len(ov):
+                auc=float(np.mean([(x>y)+0.5*(x==y) for x in rev for y in ov]))
+                era.append({"era":str(period),"feature":feature,"n_reversal":len(rev),"n_override":len(ov),"auc":auc})
     pd.DataFrame(era).to_csv(OUT/"vix_term_structure_era_diagnostics.csv",index=False)
     manifest={
       "source":"Cboe official daily index CSV",
