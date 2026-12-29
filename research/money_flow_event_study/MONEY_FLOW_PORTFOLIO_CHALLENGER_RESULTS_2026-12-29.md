@@ -134,6 +134,8 @@ Further testing of these same indicators with additional thresholds or combinati
 - 60-session sensitivity: research/money_flow_event_study/test_60_session_lead_times.py
 - Forward-return tests: research/money_flow_event_study/event_forward_return_tests.py
 - Portfolio challengers: research/money_flow_event_study/run_portfolio_challengers.py
+- Permanent portfolio metrics: research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_METRICS_2026-12-29.csv
+- Permanent 20-session forward-return summary: research/money_flow_event_study/MONEY_FLOW_FORWARD_RETURN_SUMMARY_20D_2026-12-29.csv
 - Workflow run and output artifact: https://github.com/kschuyler64-web/sp500-data/actions/runs/52577815202
 - Branch: research/full-pipeline-validation-2026-12-29
 
