@@ -189,9 +189,17 @@ for k,month_end in enumerate(months.index):
         "monthly_qqq_rsi_spread":rsi_qqq.iloc[k]-rsi_spy.iloc[k],
         "monthly_qqq_lead":qqq_lead.iloc[k]})
     if pd.notna(risk_on.iloc[k]) and pd.notna(risk_on.iloc[k-1]) and bool(risk_on.iloc[k])!=bool(risk_on.iloc[k-1]):
-        for model in ["A","B"]:
-            events.append(dict(model=model,event_type="monthly_risk_on" if bool(risk_on.iloc[k]) else "monthly_defensive",
-                               signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details=""))
+        if bool(risk_on.iloc[k]):
+            events.append(dict(model="A",event_type="monthly_risk_on",
+                               signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details="100% SPY"))
+            # Candidate B enters QQQ directly when QQQ already leads at the risk-on transition.
+            if pd.notna(qqq_lead.iloc[k]) and bool(qqq_lead.iloc[k]):
+                events.append(dict(model="B",event_type="B_monthly_risk_on_QQQ",
+                                   signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio_plus_14m_RSI",
+                                   details="100% QQQ"))
+        else:
+            events.append(dict(model="A",event_type="monthly_defensive",
+                               signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details="75% IEF / 25% XLP"))
     if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
         events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
                            signal_date=signal_day,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
