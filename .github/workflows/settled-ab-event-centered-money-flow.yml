@@ -9,6 +9,10 @@ on:
       - ".github/workflows/settled-ab-event-centered-money-flow.yml"
   workflow_dispatch:
 
+concurrency:
+  group: settled-ab-money-flow-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
