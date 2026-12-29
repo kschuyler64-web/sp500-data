@@ -32,7 +32,7 @@ WITH ranked AS (
         CAST(volume AS DOUBLE) volume{adj_select},
         row_number() OVER(PARTITION BY CAST(date AS DATE),upper(ticker) ORDER BY {src_expr}) rn
  FROM read_parquet('{p}')
- WHERE close IS NOT NULL AND close>0 AND volume IS NOT NULL AND volume>=0
+ WHERE CAST(date AS DATE) >= DATE '1990-01-01' AND close IS NOT NULL AND close>0 AND volume IS NOT NULL AND volume>=0
 )
 SELECT date,ticker,open,high,low,close,volume{adj_outer} FROM ranked WHERE rn=1
 """
@@ -93,6 +93,10 @@ def indicators(g):
     g["ad_line"]=(clv.fillna(0)*g.volume).cumsum()
     g["ad_slope20_norm"]=(g.ad_line-g.ad_line.shift(20))/g.volume.rolling(20,min_periods=15).sum()
     g["close_ret5"]=g.close.pct_change(5); g["close_ret20"]=g.close.pct_change(20)
+    g["ret_daily"]=g.close.pct_change()
+    g["realized_vol20"]=g.ret_daily.rolling(20,min_periods=15).std()*np.sqrt(252)
+    g["sma200"]=g.close.rolling(200,min_periods=150).mean()
+    g["above_sma200"]=g.close>g.sma200
     # Simple rolling divergence: price at a 20-session extreme while flow fails to confirm.
     g["obv_div_bear20"]=(g.close>=g.close.rolling(20).max())&(g.obv<g.obv.rolling(20).max())
     g["obv_div_bull20"]=(g.close<=g.close.rolling(20).min())&(g.obv>g.obv.rolling(20).min())
@@ -158,9 +162,11 @@ for k,month_end in enumerate(months.index):
                                signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details=""))
     if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
         events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
-                           signal_date=month_end,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
+                           signal_date=signal_day,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
 ledger=pd.DataFrame(events).drop_duplicates(["model","event_type","signal_date","execution_date"]).sort_values(["signal_date","model","event_type"])
 ledger.to_csv(O/"event_ledger.csv",index=False)
+# Full daily feature panel enables matched non-event controls and lead-time analysis.
+feat.reset_index(names="date").to_csv(O/"daily_feature_panel.csv",index=False)
 # Windows are anchored on signal date D; predictors stop at D-1. D close is separate.
 snap=[]; trajectories=[]
 for ev in ledger.to_dict("records"):
@@ -190,6 +196,7 @@ if len(sn):
 coverage={
  "price_rows":int(len(px)),"price_tickers":int(px.ticker.nunique()),
  "price_date_min":str(px.date.min().date()),"price_date_max":str(px.date.max().date()),
+ "spy_date_min":str(etf[etf.ticker=="SPY"].date.min().date()),"spy_date_max":str(etf[etf.ticker=="SPY"].date.max().date()),
  "membership_intervals":int(len(mem)),"breadth_dates":int(len(breadth)),
  "median_member_rows":float(breadth.member_rows.median()),
  "median_valid_return_coverage":float((breadth.valid_return_rows/breadth.member_rows).median()),
