@@ -85,7 +85,7 @@ for e in events.itertuples():
                          "oriented_event":float((evv-center)*direction*polarity),
                          "oriented_control":float((cv-center)*direction*polarity),
                          "event_hit":bool((evv-center)*direction*polarity>0)})
-    bullish=e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"]
+    bullish=e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry","B_monthly_risk_on_QQQ"]
     for name,(bull_col,bear_col) in dynamic.items():
         col=bull_col if bullish else bear_col
         evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
