@@ -33,6 +33,8 @@ trin_improve_confirm=persist(ctx.trin5_change5,lambda x:x<0.0)
 trin10_confirm=persist(ctx.trin_sp500_10d,lambda x:x<1.0)
 trin5_confirm=persist(ctx.trin_sp500_5d,lambda x:x<1.0)
 netvol_confirm=persist(ctx.net_volume_share_10d,lambda x:x>0.0)
+qqq_rel_cmf_mfi_confirm=persist(ctx.qqq_minus_spy_cmf20,lambda x:x>0.0) & persist(ctx.qqq_minus_spy_mfi14,lambda x:x>0.0)
+qqq_trin_rel_confirm=trin5_confirm & qqq_rel_cmf_mfi_confirm
 # Pair for monthly risk-on: up/down volume and positive SPY OBV slope.
 updown_obv_confirm=persist(ctx.up_down_ratio_10d,lambda x:x>1.0) & persist(ctx.spy_obv_slope20_norm,lambda x:x>0.0)
 # Number of trading sessions remaining through the last session of each month.
@@ -213,6 +215,8 @@ tests["Candidate_A_monthly_early_updown_OBV"]=weights_monthly_early("A",updown_o
 # Candidate B direct QQQ pre-entry tests: 10-session window, prior monthly QQQ leadership required.
 tests["Candidate_B_monthly_early_QQQ_TRIN5"]=weights_B_monthly_QQQ_early(trin5_confirm,10)
 tests["Candidate_B_monthly_early_QQQ_netvolume10"]=weights_B_monthly_QQQ_early(netvol_confirm,10)
+tests["Candidate_B_monthly_early_QQQ_relative_CMF_MFI"]=weights_B_monthly_QQQ_early(qqq_rel_cmf_mfi_confirm,10)
+tests["Candidate_B_monthly_early_QQQ_TRIN5_relative_CMF_MFI"]=weights_B_monthly_QQQ_early(qqq_trin_rel_confirm,20)
 # Combined best simple overlays.
 # Apply monthly early overlay to A after early-exit state for combined candidate.
 wa=weights_trin_early_exit("A")
