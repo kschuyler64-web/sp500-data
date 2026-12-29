@@ -21,9 +21,15 @@ events=events.dropna(subset=["panel_date"]).copy()
 # Independent indicators; no composite is allowed to contain two near-duplicates from the same formula family.
 base={
  "constituent_net_volume_10d":("net_volume_share_10d",0.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0),
  "constituent_net_volume_slope":("net_volume_share_20d_slope",0.0),
  "constituent_up_down_volume_5d":("up_down_ratio_5d",1.0),
  "constituent_up_down_volume_10d":("up_down_ratio_10d",1.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0),
+ "constituent_TRIN_10d":("trin_sp500_10d",1.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0),
+ "constituent_TRIN_10d":("trin_sp500_10d",1.0),
  "constituent_adv_dec_ratio_5d":("adv_dec_ratio_5d",1.0),
  "constituent_adv_dec_ratio_10d":("adv_dec_ratio_10d",1.0),
  "constituent_net_advancer_share_5d":("net_advancer_share_5d",0.0),
@@ -77,7 +83,7 @@ for e in events.itertuples():
     for name,(col,center) in base.items():
         evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
         cv=pd.to_numeric(ctrl_rows[col],errors="coerce").mean()
-        polarity=-1 if "down_volume_share" in name else 1
+        polarity=-1 if ("down_volume_share" in name or "TRIN" in name) else 1
         if pd.notna(evv) and pd.notna(cv):
             rows.append({"model":e.model,"event_type":e.event_type,"signal_date":e.signal_date,
                          "indicator":name,"raw_event":float(evv),"raw_control":float(cv),
@@ -113,7 +119,7 @@ thresholds={
  "SPY_CMF20":("spy_cmf20",0.0),
  "SPY_MFI14":("spy_mfi14",50.0),
  "SPY_OBV_slope20":("spy_obv_slope20_norm",0.0),
- "SPY_AD_slope20":("spy_ad_slope20_norm",0.0),
+
  "QQQ_minus_SPY_CMF20":("qqq_minus_spy_cmf20",0.0),
  "QQQ_minus_SPY_MFI14":("qqq_minus_spy_mfi14",0.0),
 }
