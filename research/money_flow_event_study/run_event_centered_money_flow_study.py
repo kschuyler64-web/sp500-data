@@ -172,7 +172,7 @@ coverage={
  "membership_intervals":int(len(mem)),"breadth_dates":int(len(breadth)),
  "median_member_rows":float(breadth.member_rows.median()),
  "median_valid_return_coverage":float((breadth.valid_return_rows/breadth.member_rows).median()),
- "event_ledger_rows":int(len(ledger)),"event_counts":ledger.groupby(["model","event_type"]).size().to_dict(),
+ "event_ledger_rows":int(len(ledger)),"event_counts":ledger.groupby(["model","event_type"]).size().reset_index(name="count").to_dict(orient="records"),
  "predictor_rule":"D-20 through D-1 only; D close separately; no post-signal values",
  "price_sha256":hashlib.sha256(PRICE.read_bytes()).hexdigest(),
  "membership_sha256":hashlib.sha256(MEMBERS.read_bytes()).hexdigest()
