@@ -112,7 +112,7 @@ def weights_monthly_early(model,signal,window):
             active=False
         elif early[i]:
             active=False
-        elif i>0 and not active and sessions_to_month_end[i-1]<=window and signal[i-1]:
+        elif i>0 and not active and sessions_to_month_end[i-1]<=window and dates[i-1].to_period("M")==period and signal[i-1]:
             active=True
         if base[i]:
             out[i]=SPY if model=="A" or not qlead[i] else QQQ
@@ -132,7 +132,7 @@ def weights_B_monthly_QQQ_early(signal,window):
             prior_period=period
         if base[i] or early[i]:
             active=False
-        elif i>0 and not active and sessions_to_month_end[i-1]<=window and qlead[i-1] and signal[i-1]:
+        elif i>0 and not active and sessions_to_month_end[i-1]<=window and dates[i-1].to_period("M")==period and qlead[i-1] and signal[i-1]:
             active=True
         if base[i]:
             out[i]=QQQ if qlead[i] else SPY
@@ -195,14 +195,13 @@ tests["Candidate_A_monthly_early_updown_OBV"]=weights_monthly_early("A",updown_o
 tests["Candidate_B_monthly_early_QQQ_TRIN5"]=weights_B_monthly_QQQ_early(trin5_confirm,10)
 tests["Candidate_B_monthly_early_QQQ_netvolume10"]=weights_B_monthly_QQQ_early(netvol_confirm,10)
 # Combined best simple overlays.
-tests["Candidate_A_combined_TRIN_exit_plus_monthly_TRIN10"]=weights_trin_early_exit("A")
 # Apply monthly early overlay to A after early-exit state for combined candidate.
 wa=weights_trin_early_exit("A")
 # Preserve the early-exit result, but allow pre-month-end SPY entry only when base defensive and no early sleeve.
 early_month=weights_monthly_early("A",trin10_confirm,15)
 mask=(~base)&(~early)
 wa[mask]=early_month[mask]
-tests["Candidate_A_TRIN_exit_plus_monthly_TRIN10"]=wa
+tests["Candidate_A_combined_TRIN_exit_plus_monthly_TRIN10"]=wa
 # Benchmarks.
 tests["Buy_hold_SPY"]=bench_weights("SPY")
 tests["Buy_hold_QQQ"]=bench_weights("QQQ")
