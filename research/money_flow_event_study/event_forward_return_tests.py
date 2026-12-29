@@ -123,13 +123,16 @@ for (typ,name,variant,h),g in ret.groupby(["event_type","signal_name","trigger_v
     ctl_by_event=ctl.groupby("candidate_signal_date").incremental_return.mean()
     ev_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.trigger_variant==variant)&(detail.sample_type=="event")]
     ctl_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.trigger_variant==variant)&(detail.sample_type=="control")]
+    ctl_trigger_by_event=ctl_hit.groupby("candidate_signal_date").triggered.mean()
+    ctl_nonleft_by_event=(ctl_hit.triggered & (~ctl_hit.left_censored)).groupby(ctl_hit.candidate_signal_date).mean()
+    ctl_left_by_event=ctl_hit.groupby("candidate_signal_date").left_censored.mean()
     summ.append({"event_type":typ,"signal_name":name,"trigger_variant":variant,"horizon_sessions":h,
                  "event_trigger_rate":ev_hit.triggered.mean() if len(ev_hit) else np.nan,
-                 "matched_control_trigger_rate":ctl_hit.triggered.mean() if len(ctl_hit) else np.nan,
+                 "matched_control_trigger_rate":ctl_trigger_by_event.mean() if len(ctl_trigger_by_event) else np.nan,
                  "event_non_left_censored_trigger_rate":(ev_hit.triggered & (~ev_hit.left_censored)).mean() if len(ev_hit) else np.nan,
-                 "matched_control_non_left_censored_trigger_rate":(ctl_hit.triggered & (~ctl_hit.left_censored)).mean() if len(ctl_hit) else np.nan,
+                 "matched_control_non_left_censored_trigger_rate":ctl_nonleft_by_event.mean() if len(ctl_nonleft_by_event) else np.nan,
                  "event_left_censored_rate":ev_hit.left_censored.mean() if len(ev_hit) else np.nan,
-                 "matched_control_left_censored_rate":ctl_hit.left_censored.mean() if len(ctl_hit) else np.nan,
+                 "matched_control_left_censored_rate":ctl_left_by_event.mean() if len(ctl_left_by_event) else np.nan,
                  "events_with_return":len(ev),"control_events_with_return":len(ctl_by_event),
                  "event_mean_incremental_return":ev.incremental_return.mean(),
                  "event_mean_incremental_return_after_cost":ev.incremental_return_after_cost.mean(),
