@@ -22,17 +22,19 @@ if missing: raise RuntimeError(f"prices.parquet missing columns: {sorted(missing
 # Select one source per ticker/date. Prefer Yahoo, then first stable source.
 src="source" if "source" in cols else None
 src_expr="CASE WHEN lower(coalesce(source,''))='yahoo' THEN 0 ELSE 1 END" if src else "0"
+adj_select=", CAST(adj_close AS DOUBLE) adj_close" if "adj_close" in cols else ""
+adj_outer=",adj_close" if "adj_close" in cols else ""
 q=f"""
 WITH ranked AS (
  SELECT CAST(date AS DATE) date, upper(ticker) ticker,
         CAST(open AS DOUBLE) open, CAST(high AS DOUBLE) high,
         CAST(low AS DOUBLE) low, CAST(close AS DOUBLE) close,
-        CAST(volume AS DOUBLE) volume,
+        CAST(volume AS DOUBLE) volume{adj_select},
         row_number() OVER(PARTITION BY CAST(date AS DATE),upper(ticker) ORDER BY {src_expr}) rn
  FROM read_parquet('{p}')
  WHERE close IS NOT NULL AND close>0 AND volume IS NOT NULL AND volume>=0
 )
-SELECT date,ticker,open,high,low,close,volume FROM ranked WHERE rn=1
+SELECT date,ticker,open,high,low,close,volume{adj_outer} FROM ranked WHERE rn=1
 """
 px=con.execute(q).df()
 px["date"]=pd.to_datetime(px.date)
@@ -43,7 +45,7 @@ px["ret"]=px.close/px.prev_close-1
 mc={r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{m}')").fetchall()}
 if not {"ticker","start","end"}.issubset(mc):
     raise RuntimeError(f"Unexpected membership schema: {sorted(mc)}")
-mem=con.execute(f"SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet('{m}')").df()
+mem=con.execute(f'SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet("{m}")').df()
 mem["start"]=pd.to_datetime(mem.start); mem["end"]=pd.to_datetime(mem.end)
 # Point-in-time member rows only. Missing coverage is reported, not imputed.
 active=px.merge(mem,on="ticker",how="inner")
