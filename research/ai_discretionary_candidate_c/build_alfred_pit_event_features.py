@@ -160,8 +160,8 @@ def main():
             "control_date": cutoff.date().isoformat(),
             "event_id": getattr(c, "event_id", np.nan),
         }
-        row.update(features_for("KCFSI", kc, cutoff))
-        row.update(features_for("NFCI", nf, cutoff))
+        for series, df in data.items():
+            row.update(features_for(series, df, cutoff))
         control_rows.append(row)
 
     result = pd.DataFrame(event_rows + control_rows)
