@@ -11,6 +11,12 @@ panel=pd.read_csv(O/"daily_feature_panel.csv",parse_dates=["date"]).set_index("d
 ledger=pd.read_csv(O/"event_ledger.csv",parse_dates=["signal_date","execution_date"])
 raw=pd.read_csv(I/"candidate_A_events.csv",parse_dates=["date","signal_date"])
 dates=panel.index
+def as_bool(x):
+    if pd.isna(x): return None
+    if isinstance(x,str): return x.strip().lower() in ("true","1","yes")
+    return bool(x)
+panel["base_risk_on_bool"]=panel.monthly_base_risk_on.map(as_bool)
+panel["qqq_lead_bool"]=panel.monthly_qqq_lead.map(as_bool)
 # Canonical signal rows: shared A/B allocation changes once, Candidate B QQQ switches separately.
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
@@ -31,8 +37,8 @@ armed=False; active=False; running_low=np.nan; entry_fill=np.nan; reversal_ref=n
 prev_risk=None; entry_date=None
 for d in dates:
     r=panel.loc[d]
-    rr=r.get("monthly_base_risk_on",np.nan)
-    if pd.isna(rr):
+    rr=r.get("base_risk_on_bool",None)
+    if rr is None:
         state_rows.append({"date":d,"entry_armed":False,"early_entry_active":False,"running_low":np.nan,
                            "entry_fill":np.nan,"entry_age":np.nan,"rebound_pct":np.nan,"drawdown_from_fill":np.nan})
         continue
@@ -94,7 +100,7 @@ for e in events.itertuples():
     trend=int(er.trend); yb=(e.panel_date.year//5)*5
     if e.event_type=="entry_signal":
         pool=panel[(~panel.blocked)&panel.entry_armed&(~panel.early_entry_active)&
-                   (~panel.monthly_base_risk_on.fillna(True).astype(bool))&
+                   (panel.base_risk_on_bool==False)&
                    (panel.trend==trend)&(panel.vol_gate_declining==bool(er.vol_gate_declining))&
                    (panel.year_bin==yb)].copy()
         if len(pool)<5:
@@ -134,14 +140,14 @@ for e in events.itertuples():
     candidates["blocked"]=candidates.control_date.map(panel.blocked)
     candidates=candidates[(~candidates.blocked.fillna(True))&(candidates.trend==trend)&(candidates.year_bin==yb)].copy()
     if e.event_type in ["monthly_defensive","monthly_risk_on"]:
-        prior_state=bool(er.monthly_base_risk_on)
+        prior_state=as_bool(er.monthly_base_risk_on)
         candidates=candidates[candidates.state.map(lambda x: pd.notna(x) and bool(x)==prior_state)]
         pool=panel.reindex(candidates.control_date).copy()
         pool.index=candidates.control_date
         pool=choose(pool,er,[("monthly_ratio_mom_10m",1.0),("spy_realized_vol20",0.5),("spy_close_ret20",0.25)])
         cdates=pool.index
     else:
-        prior_lead=bool(er.monthly_qqq_lead)
+        prior_lead=as_bool(er.monthly_qqq_lead)
         candidates=candidates[(candidates.state==True)&(candidates.lead.map(lambda x: pd.notna(x) and bool(x)==prior_lead))]
         # Keep the same side of zero in the existing RSI spread and choose the nearest spread.
         spread=float(er.monthly_qqq_rsi_spread) if pd.notna(er.monthly_qqq_rsi_spread) else np.nan
