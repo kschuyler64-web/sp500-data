@@ -1,3 +1,5 @@
+> **SUPERSEDED / DO NOT USE THE SCREENING METRICS BELOW AS VALID RESULTS.** On 2026-12-29, review found that the first matched-control and isolated-indicator scripts selected the signal date D rather than the strictly prior session D-1. That introduced signal-day information and violated the pre-signal predictor rule. The event-window extraction D-20 through D-1 was correctly anchored, but the matched-control, AUC, and pair-confirmation numbers in this document are invalidated pending rerun. Corrected scripts now use dates strictly earlier than the signal date. This document will be replaced with corrected results after the rerun completes.
+
 # Preliminary Event-Centered Money-Flow Screen — Settled Candidates A & B
 **Date:** 2026-12-29  
 **Status:** Discovery screen only; no candidate rule changes authorized or made.  
