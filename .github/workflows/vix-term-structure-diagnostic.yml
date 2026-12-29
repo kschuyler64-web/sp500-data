@@ -1,0 +1,53 @@
+name: VIX Spot Term Structure Event Diagnostic
+on:
+  push:
+    branches:
+      - research/ai-discretionary-candidate-c-charter-2026-12-29
+    paths:
+      - ".github/workflows/vix-term-structure-diagnostic.yml"
+      - "research/ai_discretionary_candidate_c/run_vix_term_structure_diagnostic.py"
+  workflow_dispatch:
+concurrency:
+  group: vix-term-structure-diagnostic-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  event-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ai-discretionary-candidate-c-charter-2026-12-29
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check pandas numpy scipy requests
+      - name: Download frozen A/B event ledger
+        uses: actions/download-artifact@v4
+        with:
+          name: settled-ab-event-centered-money-flow
+          path: input/event_artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52577815202
+      - name: Stage canonical event ledger
+        run: |
+          mkdir -p output
+          EVENT_FILE="$(find input/event_artifact -type f -name event_ledger.csv -print -quit)"
+          test -n "$EVENT_FILE"
+          cp "$EVENT_FILE" output/event_ledger.csv
+      - name: Run event-only diagnostic
+        run: python research/ai_discretionary_candidate_c/run_vix_term_structure_diagnostic.py
+      - name: Upload raw source and event results
+        uses: actions/upload-artifact@v4
+        with:
+          name: vix-spot-term-structure-event-diagnostic
+          path: |
+            output/VIX_History.csv
+            output/VIX3M_History.csv
+            output/vix_term_structure_daily.csv
+            output/vix_term_structure_early_entry_events.csv
+            output/vix_term_structure_era_diagnostics.csv
+            output/vix_term_structure_manifest.json
+          retention-days: 90
