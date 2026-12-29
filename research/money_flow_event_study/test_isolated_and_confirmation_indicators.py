@@ -71,17 +71,19 @@ for e in events.itertuples():
     evrow=panel.loc[e.panel_date]
     m=matched[(matched.model==e.model)&(matched.event_type==e.event_type)&(matched.signal_date==e.signal_date)]
     if m.empty: continue
-    ctrl=panel.reindex(pd.to_datetime(m.control_date)).mean(numeric_only=True)
+    ctrl_rows=panel.reindex(pd.to_datetime(m.control_date))
+    ctrl=ctrl_rows.mean(numeric_only=True)
     direction=1 if e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"] else -1
     for name,(col,center) in base.items():
         evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
-        cv=pd.to_numeric(pd.Series([ctrl.get(col)]),errors="coerce").iloc[0]
+        cv=pd.to_numeric(ctrl_rows[col],errors="coerce").mean()
+        polarity=-1 if "down_volume_share" in name else 1
         if pd.notna(evv) and pd.notna(cv):
             rows.append({"model":e.model,"event_type":e.event_type,"signal_date":e.signal_date,
                          "indicator":name,"raw_event":float(evv),"raw_control":float(cv),
-                         "oriented_event":float((evv-center)*direction),
-                         "oriented_control":float((cv-center)*direction),
-                         "event_hit":bool((evv-center)*direction>0)})
+                         "oriented_event":float((evv-center)*direction*polarity),
+                         "oriented_control":float((cv-center)*direction*polarity),
+                         "event_hit":bool((evv-center)*direction*polarity>0)})
     bullish=e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"]
     for name,(bull_col,bear_col) in dynamic.items():
         col=bull_col if bullish else bear_col
