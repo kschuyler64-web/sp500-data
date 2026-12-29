@@ -200,7 +200,7 @@ for k,month_end in enumerate(months.index):
         else:
             events.append(dict(model="A",event_type="monthly_defensive",
                                signal_date=signal_day,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details="75% IEF / 25% XLP"))
-    if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
+    if bool(risk_on.iloc[k]) and bool(risk_on.iloc[k-1]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
         events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
                            signal_date=signal_day,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
 # Map completed-month context forward only from the next eligible session open.
