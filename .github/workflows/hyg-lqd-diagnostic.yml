@@ -1,0 +1,66 @@
+name: HYG LQD Event Diagnostic
+
+on:
+  push:
+    branches:
+      - research/ai-discretionary-candidate-c-charter-2026-12-29
+    paths:
+      - ".github/workflows/hyg-lqd-diagnostic.yml"
+      - "research/ai_discretionary_candidate_c/run_hyg_lqd_event_diagnostic.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ai-discretionary-candidate-c-charter-2026-12-29
+      - name: Download frozen event-study artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: settled-ab-event-centered-money-flow
+          path: input/event_artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52577815202
+      - name: Acquire adjusted-close panel
+        run: |
+          mkdir -p input
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://raw.githubusercontent.com/manisahni/marketdata/main/daily_adjclose.csv \
+            -o input/daily_adjclose.csv
+          sha256sum input/daily_adjclose.csv | tee input/daily_adjclose.sha256
+      - name: Validate and run event diagnostic
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          p = pd.read_csv("input/daily_adjclose.csv", parse_dates=["Date"])
+          assert len(p) == 5782, len(p)
+          assert p.Date.is_unique and p.Date.is_monotonic_increasing
+          assert round(float(p.loc[p.Date.eq("2020-03-16"), "^VIX"].iloc[0]), 2) == 82.69
+          assert round(float(p.loc[p.Date.eq("2018-02-05"), "^VIX"].iloc[0]), 2) == 37.32
+          assert round(float(p.loc[p.Date.eq("2008-11-20"), "^VIX"].iloc[0]), 2) == 80.86
+          assert str(p.loc[p.SPY.pct_change().idxmin(), "Date"].date()) == "2020-03-16"
+          assert round(float(p.loc[p.Date.eq("2020-03-23"), "SPY"].iloc[0] /
+                              p.loc[p.Date.eq("2020-02-19"), "SPY"].iloc[0] - 1), 3) == -0.337
+          assert "2011-09-05" not in set(p.Date.dt.strftime("%Y-%m-%d"))
+          assert 250 <= int(p[p.Date.dt.year.eq(2023)].shape[0]) <= 253
+          print("All source-panel integrity checks passed.")
+          PY
+          python research/ai_discretionary_candidate_c/run_hyg_lqd_event_diagnostic.py
+      - name: Upload diagnostic outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyg-lqd-event-diagnostic
+          path: |
+            output/hyg_lqd_event_level.csv
+            output/hyg_lqd_event_summary.csv
+            output/hyg_lqd_era_sensitivity.csv
+            output/hyg_lqd_diagnostic_metadata.json
+            input/daily_adjclose.sha256
+          retention-days: 90
