@@ -1,0 +1,126 @@
+name: Isolated full market-data pipeline validation
+
+on:
+  push:
+    branches:
+      - research/full-pipeline-validation-2026-12-29
+    paths:
+      - ".github/workflows/isolated-full-market-data-pipeline-validation.yml"
+      - "build_universe.py"
+      - "bridge_membership.py"
+      - "fetch_prices.py"
+      - "fetch_delisted_tiingo.py"
+      - "compute_adjusted.py"
+      - "verify.py"
+      - "tools/nightly_guard.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: isolated-full-market-data-pipeline-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pipeline dependencies
+        run: python -m pip install --disable-pip-version-check yfinance pandas pyarrow duckdb beautifulsoup4 lxml
+
+      - name: Build point-in-time universe
+        run: python build_universe.py
+
+      - name: Bridge membership and ticker renames
+        run: python bridge_membership.py
+
+      - name: Fetch full historical OHLCV and corporate actions
+        run: python fetch_prices.py
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+
+      - name: Recover delisted names from Tiingo when configured
+        shell: bash
+        run: |
+          if [ -n "$TIINGO_API_KEY" ]; then
+            python fetch_delisted_tiingo.py
+          else
+            echo "TIINGO_API_KEY is not configured; optional delisted-name recovery was not run."
+          fi
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+
+      - name: Compute adjusted dataset
+        run: python compute_adjusted.py
+
+      - name: Run verification suite
+        run: python verify.py
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+
+      - name: Run nightly data-quality guard without publication
+        run: python tools/nightly_guard.py
+        env:
+          GUARD_STRICT: ""
+
+      - name: Write validation manifest
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("data")
+          records = []
+          candidates = [
+              root / "prices.parquet",
+              root / "verification_report.txt",
+              root / "nightly_guard.txt",
+              root / "nightly_alert.txt",
+              root / "cross_source_ledger.csv",
+              root / "universe" / "members.parquet",
+              root / "universe" / "membership_intervals.parquet",
+              root / "universe" / "renames.csv",
+          ]
+          for p in candidates:
+              if p.exists() and p.is_file():
+                  h = hashlib.sha256()
+                  with p.open("rb") as f:
+                      for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                          h.update(chunk)
+                  records.append({"path": str(p), "bytes": p.stat().st_size, "sha256": h.hexdigest()})
+          raw = root / "raw"
+          raw_files = list(raw.rglob("*")) if raw.exists() else []
+          manifest = {
+              "purpose": "isolated full pipeline validation; no release publication",
+              "raw_file_count": sum(p.is_file() for p in raw_files),
+              "outputs": records,
+          }
+          Path("pipeline_validation_manifest.json").write_text(json.dumps(manifest, indent=2))
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Upload validation outputs (no production release)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-full-market-data-validation-${{ github.run_id }}
+          path: |
+            pipeline_validation_manifest.json
+            data/prices.parquet
+            data/verification_report.txt
+            data/nightly_guard.txt
+            data/nightly_alert.txt
+            data/cross_source_ledger.csv
+            data/universe/members.parquet
+            data/universe/membership_intervals.parquet
+            data/universe/renames.csv
+          if-no-files-found: warn
+          retention-days: 30
