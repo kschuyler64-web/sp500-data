@@ -21,11 +21,7 @@ events=events.dropna(subset=["panel_date"]).copy()
 # Independent indicators; no composite is allowed to contain two near-duplicates from the same formula family.
 base={
  "constituent_net_volume_10d":("net_volume_share_10d",0.0),
- "constituent_TRIN_5d":("trin_sp500_5d",1.0),
- "constituent_TRIN_5d_change5":("trin_sp500_5d_change5",0.0),
- "constituent_TRIN_5d_change5":("trin_sp500_5d_change5",0.0),
- "constituent_TRIN_5d_change5":("trin_sp500_5d_change5",0.0),
- "constituent_net_volume_slope":("net_volume_share_20d_slope",0.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0), "constituent_net_volume_slope":("net_volume_share_20d_slope",0.0),
  "constituent_up_down_volume_5d":("up_down_ratio_5d",1.0),
  "constituent_up_down_volume_10d":("up_down_ratio_10d",1.0),
  "constituent_TRIN_10d":("trin_sp500_10d",1.0),
@@ -116,6 +112,7 @@ thresholds={
  "constituent_net_volume_10d":("net_volume_share_10d",0.0),
  "constituent_up_down_volume_10d":("up_down_ratio_10d",1.0),
  "constituent_TRIN_5d":("trin_sp500_5d",1.0),
+ "constituent_TRIN_5d_change5":("trin_sp500_5d_change5",0.0),
  "SPY_CMF20":("spy_cmf20",0.0),
  "SPY_MFI14":("spy_mfi14",50.0),
  "SPY_OBV_slope20":("spy_obv_slope20_norm",0.0),
