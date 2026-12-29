@@ -88,7 +88,7 @@ for e in events.itertuples():
     for name,(bull_col,bear_col) in dynamic.items():
         col=bull_col if bullish else bear_col
         evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
-        cv=pd.to_numeric(pd.Series([ctrl.get(col)]),errors="coerce").iloc[0]
+        cv=pd.to_numeric(ctrl_rows[col],errors="coerce").mean()
         if pd.notna(evv) and pd.notna(cv):
             rows.append({"model":e.model,"event_type":e.event_type,"signal_date":e.signal_date,
                          "indicator":name,"raw_event":float(evv),"raw_control":float(cv),
