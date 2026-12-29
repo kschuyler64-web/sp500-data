@@ -90,14 +90,17 @@ def features_for(series: str, df: pd.DataFrame, cutoff: pd.Timestamp) -> dict:
     latest_date = vals.index[-1]
     latest = float(vals.iloc[-1])
     # Monthly KCFSI uses 1/3/6 observation lags; weekly NFCI uses 4/13/26.
-    lags = (1, 3, 6) if series == "KCFSI" else (4, 13, 26)
+    if series == "KCFSI":
+        lag_labels = [(1, "change_1m"), (3, "change_3m"), (6, "change_6m")]
+    else:
+        lag_labels = [(4, "change_4w"), (13, "change_13w"), (26, "change_26w")]
     out = {
         f"{series}_value": latest,
         f"{series}_obs_date": latest_date.date().isoformat(),
         f"{series}_revision_age_days": int((cutoff - latest_date).days),
         f"{series}_available": True,
     }
-    for lag, label in zip(lags, ["change_1", "change_3", "change_6"]):
+    for lag, label in lag_labels:
         out[f"{series}_{label}"] = (
             float(vals.iloc[-1] - vals.iloc[-1-lag]) if len(vals) > lag else np.nan
         )
