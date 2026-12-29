@@ -29,6 +29,7 @@ def persist(series, comparator):
     return s.rolling(3,min_periods=3).sum().eq(3).fillna(False).to_numpy()
 updown_confirm=persist(ctx.up_down_ratio_5d,lambda x:x>1.0)
 trin_exit_confirm=persist(ctx.trin5_change5,lambda x:x>0.0)
+trin_improve_confirm=persist(ctx.trin5_change5,lambda x:x<0.0)
 trin10_confirm=persist(ctx.trin_sp500_10d,lambda x:x<1.0)
 trin5_confirm=persist(ctx.trin_sp500_5d,lambda x:x<1.0)
 netvol_confirm=persist(ctx.net_volume_share_10d,lambda x:x>0.0)
@@ -77,6 +78,23 @@ def weights_trin_early_exit(model):
             exited=False
         elif i>0 and not exited and early[i-1] and trin_exit_confirm[i-1]:
             exited=True
+        if base[i]:
+            out[i]=SPY if model=="A" or not qlead[i] else QQQ
+        elif early[i] and not exited:
+            out[i]=EARLY
+        else:
+            out[i]=DEF
+    return out
+def weights_trin_exit_reenter(model):
+    out=np.zeros((n,4)); exited=False
+    for i in range(n):
+        if base[i] or not early[i]:
+            exited=False
+        else:
+            if i>0 and not exited and early[i-1] and trin_exit_confirm[i-1]:
+                exited=True
+            elif i>0 and exited and early[i-1] and trin_improve_confirm[i-1]:
+                exited=False
         if base[i]:
             out[i]=SPY if model=="A" or not qlead[i] else QQQ
         elif early[i] and not exited:
@@ -187,6 +205,7 @@ for model in ["A","B"]:
     tests[f"Candidate_{model}_baseline"]=base_weights(model)
     tests[f"Candidate_{model}_early_entry_flow_delay"]=weights_entry_flow_delay(model)
     tests[f"Candidate_{model}_TRIN_early_exit"]=weights_trin_early_exit(model)
+    tests[f"Candidate_{model}_TRIN_exit_reenter"]=weights_trin_exit_reenter(model)
     tests[f"Candidate_{model}_combined_entry_delay_TRIN_exit"]=weights_entry_delay_plus_trin_exit(model)
 # Monthly risk-on early entries: 15-session window for TRIN10 and breadth/OBV pair.
 tests["Candidate_A_monthly_early_TRIN10"]=weights_monthly_early("A",trin10_confirm,15)
