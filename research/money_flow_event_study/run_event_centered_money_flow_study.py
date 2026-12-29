@@ -45,7 +45,7 @@ px["ret"]=px.close/px.prev_close-1
 mc={r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{m}')").fetchall()}
 if not {"ticker","start","end"}.issubset(mc):
     raise RuntimeError(f"Unexpected membership schema: {sorted(mc)}")
-mem=con.execute(f"SELECT upper(ticker) ticker, CAST(start AS DATE) start, CAST(end AS DATE) end FROM read_parquet('{m}')").df()
+mem=con.execute(f"SELECT upper(ticker) ticker, CAST("start" AS DATE) start, CAST("end" AS DATE) end FROM read_parquet('{m}')").df()
 mem["start"]=pd.to_datetime(mem.start); mem["end"]=pd.to_datetime(mem.end)
 # Point-in-time member rows only. Missing coverage is reported, not imputed.
 active=px.merge(mem,on="ticker",how="inner")
