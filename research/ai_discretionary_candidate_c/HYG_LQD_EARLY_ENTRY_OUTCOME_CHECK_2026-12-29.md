@@ -20,9 +20,8 @@ This classification uses subsequent events only as outcomes, never as predictors
 |---|---:|---:|---:|---:|
 | Negative | 12 | 10 | 2 | 83.3% |
 | Nonnegative | 4 | 3 | 1 | 75.0% |
-| Total | 16 | 13? | 3? | — |
+| Total | 16 | 13 | 3 | 81.3% |
 
-Correction to the total row: the two groups sum to **13 reversals and 3 monthly overrides**? The event-level ledger classification actually yields 13 reversals and 3 overrides from the above rows. The 12/4 split gives 10+3 = 13 reversals and 2+1 = 3 overrides. (The earlier raw ledger count of 12 reversals/4 overrides included a pre-HYG event excluded from the diagnostic coverage.)
 
 - Negative group median calendar days to next state event: 5.5.
 - Nonnegative group median calendar days: 10.5.
