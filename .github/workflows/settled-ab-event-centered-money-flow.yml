@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install analysis dependencies
-        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow scipy
       - name: Prepare recorded event history
         run: |
           mkdir -p input output
@@ -34,6 +34,8 @@ jobs:
           curl -fL --retry 3 -o input/membership_intervals.parquet https://github.com/Johnbrick123/sp500-data/releases/download/data/membership_intervals.parquet
       - name: Build event ledger and money-flow features
         run: python research/money_flow_event_study/run_event_centered_money_flow_study.py
+      - name: Compare event indicators with matched non-event controls
+        run: python research/money_flow_event_study/analyze_money_flow_event_controls.py
       - name: Upload event study outputs
         uses: actions/upload-artifact@v4
         with:
