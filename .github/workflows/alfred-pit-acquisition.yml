@@ -40,8 +40,9 @@ jobs:
       - name: Stage point-in-time series and event ledger
         run: |
           mkdir -p input/alfred_realtime output
-          cp output/alfred_acquired/NFCI.txt input/alfred_realtime/NFCI.txt
-          cp output/alfred_acquired/KCFSI.txt input/alfred_realtime/KCFSI.txt
+          for SERIES in NFCI KCFSI DRTSCILM DRTSCIS; do
+            cp "output/alfred_acquired/${SERIES}.txt" "input/alfred_realtime/${SERIES}.txt"
+          done
           EVENT_FILE="$(find input/event_artifact -type f -name event_ledger.csv -print -quit)"
           MATCH_FILE="$(find input/event_artifact -type f -name state_matched_control_dates.csv -print -quit)"
           test -n "$EVENT_FILE"
@@ -52,7 +53,8 @@ jobs:
           echo "Matched controls: $MATCH_FILE"
           python - <<'PY'
           import pandas as pd
-          for p in ["input/alfred_realtime/NFCI.txt", "input/alfred_realtime/KCFSI.txt"]:
+          for s in ["NFCI", "KCFSI", "DRTSCILM", "DRTSCIS"]:
+              p = f"input/alfred_realtime/{s}.txt"
               d = pd.read_csv(p, sep="\\t")
               assert list(d.columns) == ["observation_date", "value", "realtime_start_date", "realtime_end_date"]
               assert d.observation_date.notna().all()
