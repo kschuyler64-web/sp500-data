@@ -20,6 +20,8 @@ events=events.dropna(subset=["panel_date"]).copy()
 base={
  "constituent_net_volume_share_5d":("net_volume_share_5d",0.0,1),
  "constituent_net_volume_share_10d":("net_volume_share_10d",0.0,1),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0,-1),
+ "constituent_TRIN_10d":("trin_sp500_10d",1.0,-1),
  "constituent_net_volume_slope20":("net_volume_share_20d_slope",0.0,1),
  "constituent_up_down_ratio_5d":("up_down_ratio_5d",1.0,1),
  "constituent_up_down_ratio_10d":("up_down_ratio_10d",1.0,1),
@@ -138,6 +140,8 @@ pd.DataFrame(out).to_csv(O/"lead_time_persistence_tests.csv",index=False)
 pair_specs=[
  ("constituent_net_volume_share_10d","net_volume_share_10d",0.0,1,"SPY_CMF20","spy_cmf20",0.0,1),
  ("constituent_net_volume_share_10d","net_volume_share_10d",0.0,1,"SPY_MFI14","spy_mfi14",50.0,1),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_CMF20","spy_cmf20",0.0,1),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_MFI14","spy_mfi14",50.0,1),
  ("QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,1,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0,1),
 ]
 pairout=[]
