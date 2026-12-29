@@ -10,6 +10,10 @@ on:
       - "research/ai_discretionary_candidate_c/build_alfred_pit_event_features.py"
   workflow_dispatch:
 
+concurrency:
+  group: alfred-pit-acquisition-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
