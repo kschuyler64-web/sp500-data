@@ -11,7 +11,7 @@ ledger=pd.read_csv(O/"event_ledger.csv",parse_dates=["signal_date","execution_da
 matched=pd.read_csv(O/"state_matched_control_dates.csv",parse_dates=["signal_date","event_panel_date","control_date"])
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].drop_duplicates(["model","event_type","signal_date"]).copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].drop_duplicates(["model","event_type","signal_date"]).copy()
 dates=panel.index
 events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
 events=events.dropna(subset=["panel_date"]).copy()
@@ -52,7 +52,7 @@ for name in ["constituent_net_volume_share_5d","constituent_up_down_ratio_5d",
     panel[rank]=panel[col].rolling(252,min_periods=100).rank(pct=True)
     specs[name+"_rank252"]=(rank,0.5,pol,0.10)
 def direction(typ):
-    return 1 if typ in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"] else -1
+    return 1 if typ in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry","B_monthly_risk_on_QQQ"] else -1
 def window(date,n=60):
     p=dates.get_loc(date)
     return dates[max(0,p-n+1):p+1]
