@@ -8,7 +8,7 @@ Settled Candidates A and B remain unchanged.
 
 ## Hypothesis and interpretation
 
-The Cboe SKEW Index measures the skewness of the 30-day implied-volatility curve of out-of-the-money S&P 500 options. It is not a direct forecast of a correction, a crash probability, or a stand-alone measure of market direction. Source: [Cboe SKEW methodology proposal, section 1.1](https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv) and [Cboe methodology proposal](https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv).
+The Cboe SKEW Index measures the skewness of the 30-day implied-volatility curve of out-of-the-money S&P 500 options. It is not a direct forecast of a correction, a crash probability, or a stand-alone measure of market direction. Source: [Cboe SKEW methodology, section 1.1](https://cdn.cboe.com/resources/general/Cboe_SKEW_Index_Methodology_Proposal_2026.pdf) and [Cboe methodology proposal](https://cdn.cboe.com/api/global/us_indices/daily_prices/SKEW_History.csv).
 
 The narrow hypothesis was that unusually high or rising SKEW at a Candidate A early-entry signal might indicate greater downside-tail pricing and help distinguish an early-entry reversal from a monthly risk-on override.
 
