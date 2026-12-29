@@ -1,8 +1,12 @@
 # Corrected Event-Centered Money-Flow Results — Settled Candidates A & B
 **Date:** 2026-12-29  
-**Status:** Corrected pre-signal screening; portfolio-level testing remains pending.  
-**Completed workflow:** [Run 52569809873](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569809873)  
-**Current rerun with refined persistence output:** [Run 52569809873](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569809873)
+**Status:** Historical interim event-screen report; superseded by the completed portfolio-challenger report.  
+**Final completed workflow:** [Run 52577815202](https://github.com/kschuyler64-web/sp500-data/actions/runs/52577815202)  
+**Final report:** research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_RESULTS_2026-12-29.md
+
+## Final status note
+
+The event-level tests described in this interim report were subsequently completed with forward-return diagnostics and full-period portfolio challengers. No money-flow overlay improved the settled candidates robustly. The final report above supersedes the interim next-step recommendations below; the stop condition has been reached and no candidate rules were changed.
 
 ## 1. Timing audit and correction
 
