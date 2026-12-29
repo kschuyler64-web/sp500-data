@@ -45,17 +45,23 @@ def find_persistent_triggers(date,typ,conditions,n=60):
         score=(x-center)*direction(typ)*pol
         vals.append(np.isfinite(score)&(score>threshold))
     ok=np.logical_and.reduce(vals)
-    runs=[]; run=0
+    segments=[]; start=None
     for i,v in enumerate(ok):
-        run=run+1 if v else 0
-        if run>=3:runs.append((i-2,i))
+        if v and start is None:start=i
+        if start is not None and ((not v) or i==len(ok)-1):
+            end=i if v and i==len(ok)-1 else i-1
+            if end-start+1>=3:segments.append((start,end))
+            start=None
     out={}
-    for variant,run_pair in [("first",runs[0] if runs else None),("latest",runs[-1] if runs else None)]:
-        if run_pair is None:
+    for variant,segment in [("first",segments[0] if segments else None),("latest",segments[-1] if segments else None)]:
+        if segment is None:
             out[variant]={"triggered":False,"run_start_date":pd.NaT,"confirmation_date":pd.NaT,
                           "execution_date":pd.NaT,"lead_to_anchor_date_sessions":np.nan,"left_censored":False}
             continue
-        start,confirm=run_pair
+        start,end=segment
+        # First variant executes after the first three-session confirmation.
+        # Latest variant tests the condition still active at the anchor date.
+        confirm=end if variant=="latest" else start+2
         confirm_date=pd.Timestamp(w[confirm])
         exec_pos=dates.get_loc(confirm_date)+1
         exec_date=pd.Timestamp(dates[exec_pos]) if exec_pos<len(dates) else pd.NaT
