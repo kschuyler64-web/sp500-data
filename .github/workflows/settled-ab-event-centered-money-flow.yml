@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: settled-ab-money-flow-${{ github.ref }}
+  group: settled-ab-money-flow-v2-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
