@@ -205,6 +205,14 @@ for i,row in mcx.iterrows():
     daily_ctx.loc[idx,["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"]]=[
         row.monthly_ratio_mom_10m,row.monthly_base_risk_on,row.monthly_qqq_rsi_spread,row.monthly_qqq_lead]
 feat=feat.join(daily_ctx.reindex(feat.index),how="left")
+# Add adjusted open/close series for event-trigger forward-return tests.
+adjcol="adj_close" if "adj_close" in px.columns else "close"
+for ticker in ["SPY","QQQ","IEF","XLP"]:
+    z=px[px.ticker==ticker].set_index("date").sort_index()
+    adj_close=z[adjcol] if adjcol in z.columns else z.close
+    adj_open=z.open*adj_close/z.close
+    feat[ticker.lower()+"_adj_open"]=adj_open.reindex(feat.index)
+    feat[ticker.lower()+"_adj_close"]=adj_close.reindex(feat.index)
 ledger=pd.DataFrame(events).drop_duplicates(["model","event_type","signal_date","execution_date"]).sort_values(["signal_date","model","event_type"])
 ledger.to_csv(O/"event_ledger.csv",index=False)
 # Full daily feature panel enables matched non-event controls and lead-time analysis.
