@@ -55,10 +55,10 @@ dynamic={
  "AD_divergence_60":("spy_ad_div_bull60","spy_ad_div_bear60"),
  "constituent_cum_flow_divergence_20":("constituent_cum_flow_div_bull20","constituent_cum_flow_div_bear20"),
  "constituent_cum_flow_divergence_60":("constituent_cum_flow_div_bull60","constituent_cum_flow_div_bear60"),
- "QQQ_vs_SPY_OBV_divergence_20":("qqq_obv_div_bull20","qqq_obv_div_bear20"),
- "QQQ_vs_SPY_OBV_divergence_60":("qqq_obv_div_bull60","qqq_obv_div_bear60"),
- "QQQ_vs_SPY_AD_divergence_20":("qqq_ad_div_bull20","qqq_ad_div_bear20"),
- "QQQ_vs_SPY_AD_divergence_60":("qqq_ad_div_bull60","qqq_ad_div_bear60"),
+ "QQQ_OBV_divergence_20":("qqq_obv_div_bull20","qqq_obv_div_bear20"),
+ "QQQ_OBV_divergence_60":("qqq_obv_div_bull60","qqq_obv_div_bear60"),
+ "QQQ_AD_divergence_20":("qqq_ad_div_bull20","qqq_ad_div_bear20"),
+ "QQQ_AD_divergence_60":("qqq_ad_div_bull60","qqq_ad_div_bear60"),
 }
 for name,(col,center) in list(base.items()):
     pct=col+"_rank252"
