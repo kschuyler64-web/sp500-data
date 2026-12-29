@@ -42,6 +42,8 @@ jobs:
         run: python research/money_flow_event_study/build_event_state_matched_controls.py
       - name: Test indicators against candidate-state-matched controls
         run: python research/money_flow_event_study/test_state_matched_indicators.py
+      - name: Test 3-session persistence and indicator lead times
+        run: python research/money_flow_event_study/test_money_flow_lead_times.py
       - name: Upload event study outputs
         uses: actions/upload-artifact@v4
         with:
