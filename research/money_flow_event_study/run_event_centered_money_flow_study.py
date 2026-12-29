@@ -110,6 +110,7 @@ for c in qcols:
     feat["qqq_"+c]=wide["QQQ"][c]
     feat["qqq_minus_spy_"+c]=wide["QQQ"][c]-wide["SPY"][c] if pd.api.types.is_numeric_dtype(wide["SPY"][c]) else np.nan
 # Event inventory: recorded state-machine transitions plus completed-month changes.
+calendar=pd.DatetimeIndex(sorted(px.date.unique()))
 events=[]
 for model,ev in [("A",A),("B",B)]:
     for r in ev.to_dict("records"):
@@ -118,6 +119,9 @@ for model,ev in [("A",A),("B",B)]:
         sig=pd.Timestamp(r["date"])
         if pd.isna(sig): continue
         signal=pd.Timestamp(r["signal_date"]) if typ in ("early_entry","early_exit") and pd.notna(r["signal_date"]) else sig
+        if typ=="monthly_risk_on_override":
+            prevs=calendar[calendar<sig]
+            if len(prevs): signal=prevs[-1]
         events.append(dict(model=model,event_type=typ,signal_date=signal,execution_date=sig,
                            signal_source="state_machine",details=json.dumps({k:(v.isoformat() if isinstance(v,pd.Timestamp) else v) for k,v in r.items() if pd.notna(v)})))
 # Reconstruct the frozen monthly regime and Candidate B's monthly RSI leadership transitions.
