@@ -1,0 +1,72 @@
+name: S&P 500 membership source smoke test
+
+on:
+  push:
+    branches:
+      - fix/sp500-membership-source-paths-2026-12-29
+    paths:
+      - "build_universe.py"
+      - ".github/workflows/membership-source-smoke-test.yml"
+  pull_request:
+    paths:
+      - "build_universe.py"
+      - ".github/workflows/membership-source-smoke-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  membership-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check pandas pyarrow lxml
+      - name: Build point-in-time universe from upstream sources
+        run: python build_universe.py
+      - name: Validate source schemas and generated universe
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd
+
+          hist_url = (
+              "https://raw.githubusercontent.com/fja05680/sp500/master/"
+              "S%26P%20500%20Historical%20Components.csv"
+          )
+          curr_url = (
+              "https://raw.githubusercontent.com/fja05680/sp500/master/"
+              "S%26P%20500%20Current%20Components.csv"
+          )
+          hist = pd.read_csv(hist_url)
+          curr = pd.read_csv(curr_url)
+          assert {"date", "tickers"}.issubset(hist.columns), hist.columns.tolist()
+          assert "Symbol" in curr.columns, curr.columns.tolist()
+          dates = pd.to_datetime(hist["date"], errors="raise")
+          assert dates.is_monotonic_increasing
+          assert dates.notna().all()
+          assert hist["tickers"].notna().all()
+          current_symbols = set(curr["Symbol"].astype(str).str.strip())
+          assert len(current_symbols) >= 480, len(current_symbols)
+
+          out = Path("data/universe")
+          members = pd.read_parquet(out / "members.parquet")
+          tickers = set((out / "tickers.txt").read_text().splitlines())
+          assert {"date", "ticker"}.issubset(members.columns)
+          assert not members.duplicated(["date", "ticker"]).any()
+          assert {"SPY", "QQQ", "IEF", "XLP", "XLU"}.issubset(tickers)
+          assert current_symbols.issubset(tickers)
+          assert len(members) > 100_000, len(members)
+          print({
+              "historical_rows": len(hist),
+              "history_start": str(dates.min().date()),
+              "history_latest": str(dates.max().date()),
+              "current_constituents": len(current_symbols),
+              "membership_rows": len(members),
+              "universe_tickers": len(tickers),
+          })
+          PY
