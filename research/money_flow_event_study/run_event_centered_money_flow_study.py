@@ -11,10 +11,8 @@ import pandas as pd
 ROOT=Path(".")
 I=ROOT/"input"; O=ROOT/"output"; O.mkdir(exist_ok=True)
 PRICE=I/"prices.parquet"; MEMBERS=I/"membership_intervals.parquet"
-A=pd.read_csv(I/"candidate_A_events.csv",parse_dates=["date","signal_date"])
-B=pd.read_csv(I/"candidate_B_events.csv",parse_dates=["date","signal_date"])
-DA=pd.read_csv(I/"candidate_A_daily_state.csv",parse_dates=["date"]).set_index("date")
-DB=pd.read_csv(I/"candidate_B_daily_state.csv",parse_dates=["date"]).set_index("date")
+A=pd.read_csv(ROOT/"research/money_flow_event_study/input/candidate_A_events.csv",parse_dates=["date","signal_date"])
+B=A.copy()
 con=duckdb.connect()
 p=str(PRICE.resolve()).replace("'","''"); m=str(MEMBERS.resolve()).replace("'","''")
 cols={r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{p}')").fetchall()}
@@ -109,35 +107,49 @@ qcols=["cmf20","mfi14","obv_slope20_norm","ad_slope20_norm","close_ret5","close_
 for c in qcols:
     feat["qqq_"+c]=wide["QQQ"][c]
     feat["qqq_minus_spy_"+c]=wide["QQQ"][c]-wide["SPY"][c] if pd.api.types.is_numeric_dtype(wide["SPY"][c]) else np.nan
-# Event inventory: actual signals plus next-session executions, monthly flips, and QQQ leadership switches.
+# Event inventory: recorded state-machine transitions plus completed-month changes.
 events=[]
-for model,ev,daily in [("A",A,DA),("B",B,DB)]:
+for model,ev in [("A",A),("B",B)]:
     for r in ev.to_dict("records"):
         typ=r["event"]
         if typ=="rearmed_new_lower_close": continue
         sig=pd.Timestamp(r["date"])
         if pd.isna(sig): continue
-        if typ in ("early_entry","early_exit"):
-            signal=pd.Timestamp(r["signal_date"]) if pd.notna(r["signal_date"]) else sig
-            events.append(dict(model=model,event_type=typ,signal_date=signal,execution_date=sig,signal_source="state_machine",details=json.dumps({k:(v.isoformat() if isinstance(v,pd.Timestamp) else v) for k,v in r.items() if pd.notna(v)})))
-        elif typ in ("entry_signal","exit_signal"):
-            events.append(dict(model=model,event_type=typ,signal_date=sig,execution_date=sig,signal_source="state_machine",details=json.dumps({k:(v.isoformat() if isinstance(v,pd.Timestamp) else v) for k,v in r.items() if pd.notna(v)})))
-        elif typ=="monthly_risk_on_override":
-            events.append(dict(model=model,event_type=typ,signal_date=sig,execution_date=sig,signal_source="monthly_override",details=""))
-    x=daily.copy()
-    prev=x.base_risk_on.shift(1)
-    for day in x.index[prev.notna() & (x.base_risk_on!=prev)]:
-        prior=x.index[x.index.get_loc(day)-1]
-        events.append(dict(model=model,event_type="monthly_risk_on" if bool(x.loc[day,"base_risk_on"]) else "monthly_defensive",
-                           signal_date=prior,execution_date=day,signal_source="monthly_regime",details=""))
-    if model=="B":
-        qprev=x.QQQ_weight.shift(1).fillna(0)
-        for day in x.index[(x.QQQ_weight!=qprev)&(x.QQQ_weight>0)]:
-            prior=x.index[x.index.get_loc(day)-1] if x.index.get_loc(day)>0 else day
-            events.append(dict(model=model,event_type="QQQ_leadership_entry",signal_date=prior,execution_date=day,signal_source="monthly_RSI_leadership",details=""))
-        for day in x.index[(x.QQQ_weight!=qprev)&(x.QQQ_weight==0)&(qprev>0)]:
-            prior=x.index[x.index.get_loc(day)-1] if x.index.get_loc(day)>0 else day
-            events.append(dict(model=model,event_type="QQQ_leadership_exit",signal_date=prior,execution_date=day,signal_source="monthly_RSI_leadership",details=""))
+        signal=pd.Timestamp(r["signal_date"]) if typ in ("early_entry","early_exit") and pd.notna(r["signal_date"]) else sig
+        events.append(dict(model=model,event_type=typ,signal_date=signal,execution_date=sig,
+                           signal_source="state_machine",details=json.dumps({k:(v.isoformat() if isinstance(v,pd.Timestamp) else v) for k,v in r.items() if pd.notna(v)})))
+# Reconstruct the frozen monthly regime and Candidate B's monthly RSI leadership transitions.
+adjcol="adj_close" if "adj_close" in px.columns else "close"
+etf_month=px[px.ticker.isin(["SPY","XLU","QQQ"])].pivot(index="date",columns="ticker",values=adjcol).sort_index()
+months=etf_month.resample("ME").last().dropna(subset=["SPY","XLU","QQQ"])
+ratio=months.SPY/months.XLU
+risk_on=(ratio/ratio.shift(10)-1)>0
+def wilder_rsi(s,n=14):
+    s=s.dropna(); d=s.diff(); up=d.clip(lower=0); dn=(-d).clip(lower=0)
+    out=pd.Series(np.nan,index=s.index,dtype=float)
+    if len(s)<=n:return out
+    ag=float(up.iloc[1:n+1].mean()); al=float(dn.iloc[1:n+1].mean())
+    def value(g,l): return 100.0 if l==0 and g>0 else (50.0 if l==0 else 100-100/(1+g/l))
+    out.iloc[n]=value(ag,al)
+    for k in range(n+1,len(s)):
+        ag=((n-1)*ag+float(up.iloc[k]))/n; al=((n-1)*al+float(dn.iloc[k]))/n
+        out.iloc[k]=value(ag,al)
+    return out
+rsi_spy=wilder_rsi(months.SPY,14); rsi_qqq=wilder_rsi(months.QQQ,14)
+qqq_lead=rsi_qqq>rsi_spy
+calendar=pd.DatetimeIndex(sorted(px.date.unique()))
+for k,month_end in enumerate(months.index):
+    if k==0: continue
+    nxt=calendar[calendar>month_end]
+    if len(nxt)==0: continue
+    execution=nxt[0]
+    if pd.notna(risk_on.iloc[k]) and pd.notna(risk_on.iloc[k-1]) and bool(risk_on.iloc[k])!=bool(risk_on.iloc[k-1]):
+        for model in ["A","B"]:
+            events.append(dict(model=model,event_type="monthly_risk_on" if bool(risk_on.iloc[k]) else "monthly_defensive",
+                               signal_date=month_end,execution_date=execution,signal_source="monthly_SPY_XLU_ratio",details=""))
+    if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
+        events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
+                           signal_date=month_end,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
 ledger=pd.DataFrame(events).drop_duplicates(["model","event_type","signal_date","execution_date"]).sort_values(["signal_date","model","event_type"])
 ledger.to_csv(O/"event_ledger.csv",index=False)
 # Windows are anchored on signal date D; predictors stop at D-1. D close is separate.
