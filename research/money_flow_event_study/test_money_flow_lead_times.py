@@ -74,59 +74,65 @@ def direction(typ): return 1 if typ in bull_types else -1
 def window(date):
     p=dates.get_loc(date)
     return dates[max(0,p-19):p+1]
+def run_stats(ok,minimum=3):
+    runs=[]; run=0
+    for i,v in enumerate(ok):
+        run=run+1 if v else 0
+        if run>=minimum: runs.append((i-minimum+1,i))
+    any_hit=bool(runs)
+    first_lead=(len(ok)-runs[0][0]) if any_hit else np.nan
+    latest_lead=(len(ok)-runs[-1][1]) if any_hit else np.nan
+    current_hit=bool(len(ok)>=minimum and np.asarray(ok[-minimum:]).all())
+    return any_hit,first_lead,current_hit,latest_lead
 def persistent_hit(date,typ,spec,minimum=3):
     w=window(date); col,center,pol,threshold=spec
     x=pd.to_numeric(panel.reindex(w)[col],errors="coerce").to_numpy(dtype=float)
     score=(x-center)*direction(typ)*pol
     ok=np.isfinite(score)&(score>threshold)
-    run=0
-    for i,v in enumerate(ok):
-        run=run+1 if v else 0
-        if run>=minimum:
-            start=i-minimum+1
-            return True, len(w)-start
-    return False,np.nan
+    return run_stats(ok,minimum)
 def divergence_hit(date,typ,cols,minimum=3):
     col=cols[0] if direction(typ)>0 else cols[1]
     x=panel.reindex(window(date))[col].fillna(False).astype(bool).to_numpy()
-    run=0
-    for i,v in enumerate(x):
-        run=run+1 if v else 0
-        if run>=minimum:
-            return True,len(x)-(i-minimum+1)
-    return False,np.nan
+    return run_stats(x,minimum)
 rows=[]
 for e in events.itertuples():
     controls=matched[(matched.model==e.model)&(matched.event_type==e.event_type)&(matched.signal_date==e.signal_date)]
     if controls.empty: continue
     for name,spec in specs.items():
-        eh,el=persistent_hit(e.panel_date,e.event_type,spec)
-        cr=[]
+        eh,el,ecurrent,elatest=persistent_hit(e.panel_date,e.event_type,spec)
+        cr=[]; ccurrent=[]
         for d in controls.control_date:
-            h,_=persistent_hit(pd.Timestamp(d),e.event_type,spec)
-            cr.append(h)
+            h,_,cur,_=persistent_hit(pd.Timestamp(d),e.event_type,spec)
+            cr.append(h); ccurrent.append(cur)
         rows.append({"event_type":e.event_type,"indicator":name,"signal_date":e.signal_date,
-                     "event_hit":eh,"event_lead_sessions":el,"control_hit_rate":np.mean(cr),
-                     "control_n":len(cr)})
+                     "event_hit":eh,"event_first_lead_sessions":el,"event_current_3day_hit":ecurrent,
+                     "event_latest_run_lead_sessions":elatest,"control_hit_rate":np.mean(cr),
+                     "control_current_3day_rate":np.mean(ccurrent),"control_n":len(cr)})
     for name,cols in dynamic.items():
-        eh,el=divergence_hit(e.panel_date,e.event_type,cols)
-        cr=[]
+        eh,el,ecurrent,elatest=divergence_hit(e.panel_date,e.event_type,cols)
+        cr=[]; ccurrent=[]
         for d in controls.control_date:
-            h,_=divergence_hit(pd.Timestamp(d),e.event_type,cols)
-            cr.append(h)
+            h,_,cur,_=divergence_hit(pd.Timestamp(d),e.event_type,cols)
+            cr.append(h); ccurrent.append(cur)
         rows.append({"event_type":e.event_type,"indicator":name,"signal_date":e.signal_date,
-                     "event_hit":eh,"event_lead_sessions":el,"control_hit_rate":np.mean(cr),
-                     "control_n":len(cr)})
+                     "event_hit":eh,"event_first_lead_sessions":el,"event_current_3day_hit":ecurrent,
+                     "event_latest_run_lead_sessions":elatest,"control_hit_rate":np.mean(cr),
+                     "control_current_3day_rate":np.mean(ccurrent),"control_n":len(cr)})
 detail=pd.DataFrame(rows)
 out=[]
 for (typ,ind),g in detail.groupby(["event_type","indicator"]):
-    leads=g.loc[g.event_hit,"event_lead_sessions"].dropna()
+    first_leads=g.loc[g.event_hit,"event_first_lead_sessions"].dropna()
+    latest_leads=g.loc[g.event_hit,"event_latest_run_lead_sessions"].dropna()
     out.append({"event_type":typ,"indicator":ind,"events":len(g),
-                "event_3day_persistence_rate":g.event_hit.mean(),
-                "matched_control_3day_persistence_rate":g.control_hit_rate.mean(),
-                "persistence_lift":g.event_hit.mean()-g.control_hit_rate.mean(),
-                "median_lead_sessions_when_hit":leads.median() if len(leads) else np.nan,
-                "events_with_persistent_hit":int(g.event_hit.sum())})
+                "event_any_3day_persistence_rate":g.event_hit.mean(),
+                "matched_control_any_3day_persistence_rate":g.control_hit_rate.mean(),
+                "any_persistence_lift":g.event_hit.mean()-g.control_hit_rate.mean(),
+                "event_current_3day_persistence_rate":g.event_current_3day_hit.mean(),
+                "matched_control_current_3day_rate":g.control_current_3day_rate.mean(),
+                "current_persistence_lift":g.event_current_3day_hit.mean()-g.control_current_3day_rate.mean(),
+                "median_first_lead_sessions":first_leads.median() if len(first_leads) else np.nan,
+                "median_latest_run_lead_sessions":latest_leads.median() if len(latest_leads) else np.nan,
+                "events_with_any_persistent_hit":int(g.event_hit.sum())})
 pd.DataFrame(out).to_csv(O/"lead_time_persistence_tests.csv",index=False)
 # Three prespecified confirmation pairs, both conditions required for the same 3-session run.
 pair_specs=[
