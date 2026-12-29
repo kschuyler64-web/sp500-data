@@ -1,0 +1,47 @@
+name: Settled A-B event-centered money-flow study
+
+on:
+  push:
+    branches: [research/full-pipeline-validation-2026-12-29]
+    paths:
+      - "research/money_flow_event_study/**"
+      - ".github/workflows/settled-ab-event-centered-money-flow.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  event-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install analysis dependencies
+        run: python -m pip install --disable-pip-version-check duckdb pandas numpy pyarrow
+      - name: Retrieve the recorded settled-candidate event histories
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          mkdir -p input output
+          gh run download 49555504092 --repo kschuyler64-web/sp500-data \
+            --name client-ready-daily-allocation-report-49555504092 --dir input
+      - name: Retrieve current full OHLCV and point-in-time membership
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh release download data --repo Johnbrick123/sp500-data \
+            --pattern prices.parquet --pattern membership_intervals.parquet --dir input
+      - name: Build event ledger and money-flow features
+        run: python research/money_flow_event_study/run_event_centered_money_flow_study.py
+      - name: Upload event study outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: settled-ab-event-centered-money-flow-\${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 90
