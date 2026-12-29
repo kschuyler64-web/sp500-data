@@ -1,6 +1,6 @@
 # Event-Centered Money-Flow Study — Settled Candidates A and B
 Date: 2026-12-29
-Status: Approved research direction; exploratory only; no strategy rules changed
+Status: Completed 2026-12-29; stop condition reached; no strategy rules changed
 
 ## Research question
 
@@ -138,3 +138,10 @@ The currently running isolated full-pipeline validation is separate infrastructu
 ## Decision rule for ending the research
 
 If no isolated indicator or small confirmation pair produces a robust, incremental improvement in CAGR, Sharpe, drawdown, or a clearly superior risk/return tradeoff across multiple periods, conclude that money-flow overlays have not added value. Do not continue adding indicators indefinitely. At that point, report that the settled candidates may be as good as the evidence supports and recommend ending this line of model refinement unless new evidence or a genuinely new hypothesis emerges.
+
+
+## Final disposition — 2026-12-29
+
+All planned event-centered indicator, confirmation-pair, persistence, 60-session, forward-return, and bounded portfolio-challenger tests are complete. The event-level signals did not translate into robust full-portfolio improvements in CAGR, Sharpe, and drawdown. The money-flow research stop condition has been reached; no further threshold expansion within this indicator family is justified.
+
+See research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_RESULTS_2026-12-29.md and workflow run https://github.com/kschuyler64-web/sp500-data/actions/runs/52577815202.
