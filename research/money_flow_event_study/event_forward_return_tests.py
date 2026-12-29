@@ -16,7 +16,7 @@ for col,n in [("spy_cmf20",10),("qqq_minus_spy_mfi14",5),("trin_sp500_5d",5)]:
 # Canonical event groups: shared A/B allocation changes once; QQQ leadership switches remain B-only.
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].drop_duplicates(["model","event_type","signal_date"]).copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].drop_duplicates(["model","event_type","signal_date"]).copy()
 events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
 events=events.dropna(subset=["panel_date"]).copy()
 # Each signal is confirmed by three consecutive closes. Direction is encoded in polarity:
@@ -29,13 +29,14 @@ specs=[
  {"name":"A_exit_TRIN5_change5","event_type":"exit_signal","conditions":[("trin_sp500_5d_change5",0.0,-1,0.0)],"return_type":"A_exit"},
  {"name":"A_monthly_risk_on_CMF_change10","event_type":"monthly_risk_on","conditions":[("spy_cmf20_change10",0.0,1,0.0)],"return_type":"A_monthly_risk_on"},
  {"name":"A_monthly_risk_on_TRIN10","event_type":"monthly_risk_on","conditions":[("trin_sp500_10d",1.0,-1,0.0)],"return_type":"A_monthly_risk_on"},
+ {"name":"B_monthly_risk_on_QQQ_relative_CMF_MFI","event_type":"B_monthly_risk_on_QQQ","conditions":[("qqq_minus_spy_cmf20",0.0,1,0.0),("qqq_minus_spy_mfi14",0.0,1,0.0)],"return_type":"B_monthly_risk_on_QQQ"},
  {"name":"A_monthly_defensive_TRIN5_change5","event_type":"monthly_defensive","conditions":[("trin_sp500_5d_change5",0.0,-1,0.0)],"return_type":"A_monthly_defensive"},
  {"name":"B_QQQ_entry_relative_CMF_MFI","event_type":"QQQ_leadership_entry","conditions":[("qqq_minus_spy_cmf20",0.0,1,0.0),("qqq_minus_spy_mfi14",0.0,1,0.0)],"return_type":"B_QQQ_entry"},
  {"name":"B_QQQ_exit_relative_CMF_MFI","event_type":"QQQ_leadership_exit","conditions":[("qqq_minus_spy_cmf20",0.0,1,0.0),("qqq_minus_spy_mfi14",0.0,1,0.0)],"return_type":"B_QQQ_exit"},
  {"name":"B_QQQ_exit_TRIN_change_plus_relative_MFI","event_type":"QQQ_leadership_exit","conditions":[("trin_sp500_5d_change5",0.0,-1,0.0),("qqq_minus_spy_mfi14",0.0,1,0.0)],"return_type":"B_QQQ_exit"},
 ]
 def direction(typ):
-    return 1 if typ in ["entry_signal","monthly_risk_on","QQQ_leadership_entry"] else -1
+    return 1 if typ in ["entry_signal","monthly_risk_on","B_monthly_risk_on_QQQ","QQQ_leadership_entry"] else -1
 def find_persistent_triggers(date,typ,conditions,n=60):
     p=dates.get_loc(pd.Timestamp(date))
     w=dates[max(0,p-n+1):p+1]
@@ -89,6 +90,7 @@ def delta_return(return_type,exec_date,h):
     elif return_type=="A_exit": delta=0.5*(defensive-spy); cost=0.0005
     elif return_type=="A_monthly_risk_on": delta=spy-defensive; cost=0.0010
     elif return_type=="A_monthly_defensive": delta=defensive-spy; cost=0.0010
+    elif return_type=="B_monthly_risk_on_QQQ": delta=qqq-defensive if pd.notna(qqq) else np.nan; cost=0.0010
     elif return_type=="B_QQQ_entry": delta=qqq-spy if pd.notna(qqq) else np.nan; cost=0.0010
     elif return_type=="B_QQQ_exit": delta=spy-qqq if pd.notna(qqq) else np.nan; cost=0.0010
     else: delta=np.nan; cost=np.nan
