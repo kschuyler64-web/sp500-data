@@ -125,6 +125,8 @@ pairs=[
  ("constituent_net_volume_10d","SPY_MFI14"),
  ("constituent_TRIN_5d","SPY_CMF20"),
  ("constituent_TRIN_5d","SPY_MFI14"),
+ ("constituent_TRIN_5d","QQQ_minus_SPY_CMF20"),
+ ("constituent_TRIN_5d","QQQ_minus_SPY_MFI14"),
  ("constituent_TRIN_5d_change5","SPY_CMF20"),
  ("constituent_TRIN_5d_change5","SPY_MFI14"),
  ("constituent_TRIN_5d_change5","QQQ_minus_SPY_CMF20"),
