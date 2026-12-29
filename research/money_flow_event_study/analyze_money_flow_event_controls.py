@@ -12,7 +12,7 @@ ledger=pd.read_csv(O/"event_ledger.csv",parse_dates=["signal_date","execution_da
 # Keep one record per actual signal. A/B share the SPY decision stream; retain A only.
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].copy()
 events=events.drop_duplicates(["model","event_type","signal_date"]).reset_index(drop=True)
 events["signal_date"]=pd.to_datetime(events.signal_date)
 # Feature values are measured at D-1, strictly before the signal close.
@@ -91,7 +91,7 @@ piv.columns=[f"{a}_Dminus{b}" for a,b in piv.columns]
 piv=piv.reset_index()
 piv.to_csv(O/"event_indicator_trajectory_changes.csv",index=False)
 # Group summary with expected direction (positive for bullish transitions, negative for bearish transitions).
-bull=["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"]
+bull=["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry","B_monthly_risk_on_QQQ"]
 bear=["exit_signal","monthly_defensive","QQQ_leadership_exit"]
 tr=[]
 for f in traj_features:
