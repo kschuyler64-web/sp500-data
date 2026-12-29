@@ -36,7 +36,7 @@ specs=[
 ]
 def direction(typ):
     return 1 if typ in ["entry_signal","monthly_risk_on","QQQ_leadership_entry"] else -1
-def find_first_persistent(date,typ,conditions,n=60):
+def find_persistent_triggers(date,typ,conditions,n=60):
     p=dates.get_loc(pd.Timestamp(date))
     w=dates[max(0,p-n+1):p+1]
     vals=[]
@@ -45,20 +45,25 @@ def find_first_persistent(date,typ,conditions,n=60):
         score=(x-center)*direction(typ)*pol
         vals.append(np.isfinite(score)&(score>threshold))
     ok=np.logical_and.reduce(vals)
-    run=0
+    runs=[]; run=0
     for i,v in enumerate(ok):
         run=run+1 if v else 0
-        if run>=3:
-            start=i-2; confirm=i
-            confirm_date=pd.Timestamp(w[confirm])
-            exec_pos=dates.get_loc(confirm_date)+1
-            exec_date=pd.Timestamp(dates[exec_pos]) if exec_pos<len(dates) else pd.NaT
-            lead=int(p-confirm+1) # sessions from confirmation to candidate signal close D
-            return {"triggered":True,"run_start_date":pd.Timestamp(w[start]),
-                    "confirmation_date":confirm_date,"execution_date":exec_date,
-                    "lead_to_anchor_date_sessions":lead,"left_censored":bool(start==0)}
-    return {"triggered":False,"run_start_date":pd.NaT,"confirmation_date":pd.NaT,
-            "execution_date":pd.NaT,"lead_to_anchor_date_sessions":np.nan,"left_censored":False}
+        if run>=3:runs.append((i-2,i))
+    out={}
+    for variant,run_pair in [("first",runs[0] if runs else None),("latest",runs[-1] if runs else None)]:
+        if run_pair is None:
+            out[variant]={"triggered":False,"run_start_date":pd.NaT,"confirmation_date":pd.NaT,
+                          "execution_date":pd.NaT,"lead_to_anchor_date_sessions":np.nan,"left_censored":False}
+            continue
+        start,confirm=run_pair
+        confirm_date=pd.Timestamp(w[confirm])
+        exec_pos=dates.get_loc(confirm_date)+1
+        exec_date=pd.Timestamp(dates[exec_pos]) if exec_pos<len(dates) else pd.NaT
+        out[variant]={"triggered":True,"run_start_date":pd.Timestamp(w[start]),
+                      "confirmation_date":confirm_date,"execution_date":exec_date,
+                      "lead_to_anchor_date_sessions":int(p-confirm+1),
+                      "left_censored":bool(start==0)}
+    return out
 def total_return(asset,exec_date,h):
     if pd.isna(exec_date) or exec_date not in dates:return np.nan
     i=dates.get_loc(exec_date); end=i+h-1
@@ -93,32 +98,32 @@ for spec in specs:
         samples=[("event",pd.Timestamp(e.panel_date),None)]
         samples += [("control",pd.Timestamp(d),pd.Timestamp(d)) for d in control_rows.control_date]
         for sample_type,anchor,control_date in samples:
-            sig=find_first_persistent(anchor,typ,spec["conditions"],60)
-            base={"model":e.model,"event_type":typ,"signal_name":spec["name"],
-                  "candidate_signal_date":e.signal_date,"candidate_panel_date":e.panel_date,
-                  "sample_type":sample_type,"control_date":control_date,
-                  **sig}
-            details.append(base)
-            # A left-censored first run began before the 60-session window; its true first trigger date is unknown.
-            # Keep it in trigger diagnostics, but exclude it from forward-return scoring.
-            if not sig["triggered"] or sig["left_censored"] or pd.isna(sig["execution_date"]):continue
-            for h in [5,10,20]:
-                r=delta_return(spec["return_type"],sig["execution_date"],h)
-                if not r or pd.isna(r.get("incremental_return")):continue
-                returns.append({**base,"horizon_sessions":h,**r})
+            triggers=find_persistent_triggers(anchor,typ,spec["conditions"],60)
+            for variant,sig in triggers.items():
+                base={"model":e.model,"event_type":typ,"signal_name":spec["name"],
+                      "trigger_variant":variant,"candidate_signal_date":e.signal_date,
+                      "candidate_panel_date":e.panel_date,"sample_type":sample_type,
+                      "control_date":control_date,**sig}
+                details.append(base)
+                # A left-censored run began before the 60-session window; retain diagnostics but exclude returns.
+                if not sig["triggered"] or sig["left_censored"] or pd.isna(sig["execution_date"]):continue
+                for h in [5,10,20]:
+                    r=delta_return(spec["return_type"],sig["execution_date"],h)
+                    if not r or pd.isna(r.get("incremental_return")):continue
+                    returns.append({**base,"horizon_sessions":h,**r})
 detail=pd.DataFrame(details)
 ret=pd.DataFrame(returns)
 detail.to_csv(O/"flow_trigger_forward_return_details.csv",index=False)
 ret.to_csv(O/"flow_trigger_forward_returns.csv",index=False)
 # Summaries give each event equal weight: average its matched control triggers/returns first.
 summ=[]
-for (typ,name,h),g in ret.groupby(["event_type","signal_name","horizon_sessions"]):
+for (typ,name,variant,h),g in ret.groupby(["event_type","signal_name","trigger_variant","horizon_sessions"]):
     ev=g[g.sample_type=="event"]
     ctl=g[g.sample_type=="control"]
     ctl_by_event=ctl.groupby("candidate_signal_date").incremental_return.mean()
-    ev_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.sample_type=="event")]
-    ctl_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.sample_type=="control")]
-    summ.append({"event_type":typ,"signal_name":name,"horizon_sessions":h,
+    ev_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.trigger_variant==variant)&(detail.sample_type=="event")]
+    ctl_hit=detail[(detail.event_type==typ)&(detail.signal_name==name)&(detail.trigger_variant==variant)&(detail.sample_type=="control")]
+    summ.append({"event_type":typ,"signal_name":name,"trigger_variant":variant,"horizon_sessions":h,
                  "event_trigger_rate":ev_hit.triggered.mean() if len(ev_hit) else np.nan,
                  "matched_control_trigger_rate":ctl_hit.triggered.mean() if len(ctl_hit) else np.nan,
                  "event_non_left_censored_trigger_rate":(ev_hit.triggered & (~ev_hit.left_censored)).mean() if len(ev_hit) else np.nan,
