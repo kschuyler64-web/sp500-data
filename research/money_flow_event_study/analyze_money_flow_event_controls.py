@@ -34,9 +34,9 @@ controls["blocked"]=blocked
 features=[
 "net_volume_share","net_volume_share_5d","net_volume_share_10d","net_volume_share_20d_slope",
 "up_down_volume_ratio","up_down_ratio_5d","up_down_ratio_10d",
-"spy_cmf20","spy_mfi14","spy_obv_slope20_norm","spy_ad_slope20_norm",
+"spy_cmf20","spy_mfi14","spy_obv_slope20_norm",
 "spy_obv_div_bear20","spy_ad_div_bear20","spy_obv_div_bull20","spy_ad_div_bull20",
-"qqq_minus_spy_cmf20","qqq_minus_spy_mfi14","qqq_minus_spy_obv_slope20_norm","qqq_minus_spy_ad_slope20_norm"]
+"qqq_minus_spy_cmf20","qqq_minus_spy_mfi14","qqq_minus_spy_obv_slope20_norm"]
 matched=[]; summary=[]
 for e in events.itertuples():
     row=panel.loc[e.panel_date]
@@ -84,8 +84,8 @@ if len(sd):
 sn=pd.read_csv(O/"event_snapshots.csv",parse_dates=["signal_date","snapshot_date"])
 sn=sn.merge(events[["model","event_type","signal_date","event_id"]],on=["model","event_type","signal_date"],how="inner")
 traj_features=["net_volume_share_10d","net_volume_share_20d_slope","up_down_ratio_10d",
-"spy_cmf20","spy_mfi14","spy_obv_slope20_norm","spy_ad_slope20_norm",
-"qqq_minus_spy_cmf20","qqq_minus_spy_mfi14","qqq_minus_spy_obv_slope20_norm","qqq_minus_spy_ad_slope20_norm"]
+"spy_cmf20","spy_mfi14","spy_obv_slope20_norm",
+"qqq_minus_spy_cmf20","qqq_minus_spy_mfi14","qqq_minus_spy_obv_slope20_norm"]
 piv=sn[sn.sessions_before.isin([20,1])].pivot_table(index=["event_id","model","event_type","signal_date"],columns="sessions_before",values=traj_features,aggfunc="first")
 piv.columns=[f"{a}_Dminus{b}" for a,b in piv.columns]
 piv=piv.reset_index()
