@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/hyg-lqd-diagnostic.yml"
       - "research/ai_discretionary_candidate_c/run_hyg_lqd_event_diagnostic.py"
+      - "research/ai_discretionary_candidate_c/run_hyg_lqd_early_entry_outcome_check.py"
   workflow_dispatch:
 
 permissions:
@@ -55,6 +56,7 @@ jobs:
           print("All source-panel integrity checks passed.")
           PY
           python research/ai_discretionary_candidate_c/run_hyg_lqd_event_diagnostic.py
+          python research/ai_discretionary_candidate_c/run_hyg_lqd_early_entry_outcome_check.py
       - name: Upload diagnostic outputs
         uses: actions/upload-artifact@v4
         with:
@@ -64,5 +66,8 @@ jobs:
             output/hyg_lqd_event_summary.csv
             output/hyg_lqd_era_sensitivity.csv
             output/hyg_lqd_diagnostic_metadata.json
+            output/hyg_lqd_early_entry_outcomes.csv
+            output/hyg_lqd_early_entry_outcome_summary.csv
+            output/hyg_lqd_early_entry_outcome_metadata.json
             input/daily_adjclose.sha256
           retention-days: 90
