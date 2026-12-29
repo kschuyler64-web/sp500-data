@@ -22,7 +22,19 @@ events=events.dropna(subset=["panel_date"]).copy()
 base={
  "constituent_net_volume_10d":("net_volume_share_10d",0.0),
  "constituent_net_volume_slope":("net_volume_share_20d_slope",0.0),
+ "constituent_up_down_volume_5d":("up_down_ratio_5d",1.0),
  "constituent_up_down_volume_10d":("up_down_ratio_10d",1.0),
+ "constituent_adv_dec_ratio_5d":("adv_dec_ratio_5d",1.0),
+ "constituent_adv_dec_ratio_10d":("adv_dec_ratio_10d",1.0),
+ "constituent_net_advancer_share_5d":("net_advancer_share_5d",0.0),
+ "constituent_net_advancer_share_10d":("net_advancer_share_10d",0.0),
+ "constituent_up_volume_share_5d":("up_volume_share_5d",0.5),
+ "constituent_up_volume_share_10d":("up_volume_share_10d",0.5),
+ "constituent_down_volume_share_5d":("down_volume_share_5d",0.5),
+ "constituent_down_volume_share_10d":("down_volume_share_10d",0.5),
+ "constituent_cum_net_volume_slope20":("cum_net_volume_share_slope20",0.0),
+ "constituent_net_volume_share_5d":("net_volume_share_5d",0.0),
+ "constituent_net_volume_share_10d":("net_volume_share_10d",0.0),
  "SPY_CMF20":("spy_cmf20",0.0),
  "SPY_MFI14":("spy_mfi14",50.0),
  "SPY_OBV_slope20":("spy_obv_slope20_norm",0.0),
@@ -38,6 +50,14 @@ for name,(col,center) in list(base.items()):
         new=f"{col}_change{n}"
         panel[new]=panel[col]-panel[col].shift(n)
         base[name+f"_change{n}"]=(new,0.0)
+dynamic={
+ "OBV_divergence_20":("spy_obv_div_bull20","spy_obv_div_bear20"),
+ "OBV_divergence_60":("spy_obv_div_bull60","spy_obv_div_bear60"),
+ "AD_divergence_20":("spy_ad_div_bull20","spy_ad_div_bear20"),
+ "AD_divergence_60":("spy_ad_div_bull60","spy_ad_div_bear60"),
+ "constituent_cum_flow_divergence_20":("constituent_cum_flow_div_bull20","constituent_cum_flow_div_bear20"),
+ "constituent_cum_flow_divergence_60":("constituent_cum_flow_div_bull60","constituent_cum_flow_div_bear60"),
+}
 for name,(col,center) in list(base.items()):
     pct=col+"_rank252"
     panel[pct]=panel[col].rolling(252,min_periods=100).rank(pct=True)
@@ -60,6 +80,16 @@ for e in events.itertuples():
                          "oriented_event":float((evv-center)*direction),
                          "oriented_control":float((cv-center)*direction),
                          "event_hit":bool((evv-center)*direction>0)})
+    bullish=e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"]
+    for name,(bull_col,bear_col) in dynamic.items():
+        col=bull_col if bullish else bear_col
+        evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
+        cv=pd.to_numeric(pd.Series([ctrl.get(col)]),errors="coerce").iloc[0]
+        if pd.notna(evv) and pd.notna(cv):
+            rows.append({"model":e.model,"event_type":e.event_type,"signal_date":e.signal_date,
+                         "indicator":name,"raw_event":float(evv),"raw_control":float(cv),
+                         "oriented_event":float(evv),"oriented_control":float(cv),
+                         "event_hit":bool(evv>0.5)})
 iso=pd.DataFrame(rows)
 out=[]
 for (typ,ind),g in iso.groupby(["event_type","indicator"]):
