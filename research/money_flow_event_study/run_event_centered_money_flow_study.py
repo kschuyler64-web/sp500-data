@@ -62,6 +62,12 @@ breadth=active.groupby("date").agg(
  total_volume=("volume","sum")).sort_index()
 breadth["up_down_volume_ratio"]=breadth.up_volume/breadth.down_volume.replace(0,np.nan)
 breadth["net_volume_share"]=breadth.net_volume/breadth.total_volume.replace(0,np.nan)
+breadth["up_volume_share"]=breadth.up_volume/breadth.total_volume.replace(0,np.nan)
+breadth["down_volume_share"]=breadth.down_volume/breadth.total_volume.replace(0,np.nan)
+breadth["adv_dec_ratio"]=breadth.advancers/breadth.decliners.replace(0,np.nan)
+breadth["net_advancer_share"]=(breadth.advancers-breadth.decliners)/(breadth.advancers+breadth.decliners).replace(0,np.nan)
+breadth["cum_net_volume_share"]=breadth.net_volume.cumsum()/breadth.total_volume.cumsum().replace(0,np.nan)
+breadth["cum_net_volume_share_slope20"]=breadth.cum_net_volume_share-breadth.cum_net_volume_share.shift(20)
 for c in ["up_volume","down_volume","net_volume","total_volume","advancers","decliners","member_rows","valid_return_rows"]:
     breadth[c+"_5d_mean"]=breadth[c].rolling(5,min_periods=3).mean()
     breadth[c+"_10d_mean"]=breadth[c].rolling(10,min_periods=5).mean()
@@ -70,6 +76,14 @@ breadth["net_volume_share_10d"]=breadth.net_volume_share.rolling(10,min_periods=
 breadth["net_volume_share_20d_slope"]=breadth.net_volume_share_10d-breadth.net_volume_share_10d.shift(10)
 breadth["up_down_ratio_5d"]=breadth.up_down_volume_ratio.rolling(5,min_periods=3).mean()
 breadth["up_down_ratio_10d"]=breadth.up_down_volume_ratio.rolling(10,min_periods=5).mean()
+breadth["adv_dec_ratio_5d"]=breadth.advancers_5d_mean/breadth.decliners_5d_mean.replace(0,np.nan)
+breadth["adv_dec_ratio_10d"]=breadth.advancers_10d_mean/breadth.decliners_10d_mean.replace(0,np.nan)
+breadth["net_advancer_share_5d"]=breadth.net_advancer_share.rolling(5,min_periods=3).mean()
+breadth["net_advancer_share_10d"]=breadth.net_advancer_share.rolling(10,min_periods=5).mean()
+breadth["up_volume_share_5d"]=breadth.up_volume_share.rolling(5,min_periods=3).mean()
+breadth["up_volume_share_10d"]=breadth.up_volume_share.rolling(10,min_periods=5).mean()
+breadth["down_volume_share_5d"]=breadth.down_volume_share.rolling(5,min_periods=3).mean()
+breadth["down_volume_share_10d"]=breadth.down_volume_share.rolling(10,min_periods=5).mean()
 # SPY/QQQ price-volume indicators
 etf=px[px.ticker.isin(["SPY","QQQ"])].copy()
 def indicators(g):
@@ -102,6 +116,10 @@ def indicators(g):
     g["obv_div_bull20"]=(g.close<=g.close.rolling(20).min())&(g.obv>g.obv.rolling(20).min())
     g["ad_div_bear20"]=(g.close>=g.close.rolling(20).max())&(g.ad_line<g.ad_line.rolling(20).max())
     g["ad_div_bull20"]=(g.close<=g.close.rolling(20).min())&(g.ad_line>g.ad_line.rolling(20).min())
+    g["obv_div_bear60"]=(g.close>=g.close.rolling(60).max())&(g.obv<g.obv.rolling(60).max())
+    g["obv_div_bull60"]=(g.close<=g.close.rolling(60).min())&(g.obv>g.obv.rolling(60).min())
+    g["ad_div_bear60"]=(g.close>=g.close.rolling(60).max())&(g.ad_line<g.ad_line.rolling(60).max())
+    g["ad_div_bull60"]=(g.close<=g.close.rolling(60).min())&(g.ad_line>g.ad_line.rolling(60).min())
     return g
 etf=pd.concat([indicators(g) for _,g in etf.groupby("ticker")],ignore_index=True)
 wide={}
@@ -109,7 +127,10 @@ for t in ["SPY","QQQ"]:
     x=etf[etf.ticker==t].set_index("date")
     wide[t]=x
 feat=breadth.join(wide["SPY"].drop(columns=["ticker","open","high","low","volume","prev_close","ret"],errors="ignore").add_prefix("spy_"),how="left")
-qcols=["cmf20","mfi14","obv_slope20_norm","ad_slope20_norm","close_ret5","close_ret20","obv_div_bear20","obv_div_bull20","ad_div_bear20","ad_div_bull20"]
+for w in [20,60]:
+    feat[f"constituent_cum_flow_div_bear{w}"]=(feat.spy_close>=feat.spy_close.rolling(w).max())&(feat.cum_net_volume_share<feat.cum_net_volume_share.rolling(w).max())
+    feat[f"constituent_cum_flow_div_bull{w}"]=(feat.spy_close<=feat.spy_close.rolling(w).min())&(feat.cum_net_volume_share>feat.cum_net_volume_share.rolling(w).min())
+qcols=["cmf20","mfi14","obv_slope20_norm","ad_slope20_norm","close_ret5","close_ret20","obv_div_bear20","obv_div_bull20","ad_div_bear20","ad_div_bull20","obv_div_bear60","obv_div_bull60","ad_div_bear60","ad_div_bull60"]
 for c in qcols:
     feat["qqq_"+c]=wide["QQQ"][c]
     feat["qqq_minus_spy_"+c]=wide["QQQ"][c].astype(float)-wide["SPY"][c].astype(float) if pd.api.types.is_numeric_dtype(wide["SPY"][c]) else np.nan
