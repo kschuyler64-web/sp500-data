@@ -32,7 +32,7 @@ These are 132 event-type observations across 121 distinct signal dates. The 9 mo
 - Daily feature panel contains 8,072 dates.
 - Measures include constituent advancing/declining volume and counts, up/down-volume ratios, net-volume share, normalized cumulative net-volume flow, SPY CMF(20), MFI(14), OBV, true OBV/A-D divergences over 20/60 sessions, and QQQ-versus-SPY CMF/MFI/OBV flow measures.
 - A normalized 20-session A/D-line slope is mathematically identical to CMF(20) under the implementation's formula. It is not treated as an independent indicator or confirmation.
-- TRIN was not present in the repository's historical datasets or code. It was not included rather than delaying the main study to source a separate exchange-wide series.
+- An S&P 500 constituent TRIN proxy is now computed directly from the same point-in-time breadth data: (advancers / decliners) divided by (advancing volume / declining volume), with 5- and 10-session smoothing, changes, and percentile ranks. This follows the standard Arms Index formula ([StockCharts reference](https://chartschool.stockcharts.com/table-of-contents/market-indicators/arms-index-trin)). It is an S&P 500 constituent measure, not NYSE-wide TRIN. No separate exchange-wide historical TRIN series was found in the repository.
 
 ## 4. Controls
 
