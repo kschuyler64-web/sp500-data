@@ -38,6 +38,10 @@ jobs:
         run: python research/money_flow_event_study/analyze_money_flow_event_controls.py
       - name: Test indicators individually and in limited confirmation pairs
         run: python research/money_flow_event_study/test_isolated_and_confirmation_indicators.py
+      - name: Build candidate-state-matched controls
+        run: python research/money_flow_event_study/build_event_state_matched_controls.py
+      - name: Test indicators against candidate-state-matched controls
+        run: python research/money_flow_event_study/test_state_matched_indicators.py
       - name: Upload event study outputs
         uses: actions/upload-artifact@v4
         with:
