@@ -22,6 +22,7 @@ events=events.dropna(subset=["panel_date"]).copy()
 base={
  "constituent_net_volume_10d":("net_volume_share_10d",0.0),
  "constituent_TRIN_5d":("trin_sp500_5d",1.0),
+ "constituent_TRIN_5d_change5":("trin_sp500_5d_change5",0.0),
  "constituent_net_volume_slope":("net_volume_share_20d_slope",0.0),
  "constituent_up_down_volume_5d":("up_down_ratio_5d",1.0),
  "constituent_up_down_volume_10d":("up_down_ratio_10d",1.0),
@@ -125,6 +126,10 @@ pairs=[
  ("constituent_net_volume_10d","SPY_MFI14"),
  ("constituent_TRIN_5d","SPY_CMF20"),
  ("constituent_TRIN_5d","SPY_MFI14"),
+ ("constituent_TRIN_5d_change5","SPY_CMF20"),
+ ("constituent_TRIN_5d_change5","SPY_MFI14"),
+ ("constituent_TRIN_5d_change5","QQQ_minus_SPY_CMF20"),
+ ("constituent_TRIN_5d_change5","QQQ_minus_SPY_MFI14"),
  ("constituent_up_down_volume_10d","SPY_OBV_slope20"),
  ("constituent_net_volume_10d","SPY_OBV_slope20"),
  ("SPY_CMF20","SPY_MFI14"),
