@@ -120,23 +120,23 @@ for (typ,ind),g in detail.groupby(["event_type","indicator"]):
 pd.DataFrame(summary).to_csv(O/"lead_time_60_session_tests.csv",index=False)
 # Prespecified 3-day persistent pairs.
 pairs=[
- ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,"SPY_CMF20","spy_cmf20",0.0),
- ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,"SPY_MFI14","spy_mfi14",50.0),
- ("constituent_TRIN_5d","trin_sp500_5d",1.0,"SPY_CMF20","spy_cmf20",0.0),
- ("constituent_TRIN_5d","trin_sp500_5d",1.0,"SPY_MFI14","spy_mfi14",50.0),
- ("QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0),
+ ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,1,"SPY_CMF20","spy_cmf20",0.0,1),
+ ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,1,"SPY_MFI14","spy_mfi14",50.0,1),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_CMF20","spy_cmf20",0.0,1),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_MFI14","spy_mfi14",50.0,1),
+ ("QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,1,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0,1),
 ]
 pr=[]
 for e in events.itertuples():
     controls=clean_controls(e)
     if controls.empty: continue
-    for a,ca,ta,b,cb,tb in pairs:
+    for a,ca,ta,pa,b,cb,tb,pb in pairs:
         if a.startswith("QQQ_") and not e.event_type.startswith("QQQ_leadership"):continue
         def stats(d):
             w=window(pd.Timestamp(d))
             xa=pd.to_numeric(panel.reindex(w)[ca],errors="coerce").to_numpy(float)
             xb=pd.to_numeric(panel.reindex(w)[cb],errors="coerce").to_numpy(float)
-            ok=np.isfinite(xa)&np.isfinite(xb)&(((xa-ta)*direction(e.event_type))>0)&(((xb-tb)*direction(e.event_type))>0)
+            ok=np.isfinite(xa)&np.isfinite(xb)&(((xa-ta)*direction(e.event_type)*pa)>0)&(((xb-tb)*direction(e.event_type)*pb)>0)
             return run_stats(ok)
         es=stats(e.panel_date); cs=[stats(d) for d in controls.control_date]
         pr.append({"event_type":e.event_type,"pair":a+" + "+b,"signal_date":e.signal_date,
