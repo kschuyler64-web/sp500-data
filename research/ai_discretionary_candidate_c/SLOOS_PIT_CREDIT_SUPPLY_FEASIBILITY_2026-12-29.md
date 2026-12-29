@@ -63,6 +63,10 @@ No threshold search or multivariable model is planned. DRTSCILM and DRTSCIS will
 
 ## Current status
 
-The ALFRED acquisition script and workflow have been extended to retrieve DRTSCILM and DRTSCIS alongside NFCI and KCFSI. The new workflow run is in progress. No SLOOS vintages or event results are claimed as complete yet.
+The ALFRED acquisition workflow completed successfully on 2026-12-29 (run [52590358195](https://github.com/kschuyler64-web/sp500-data/actions/runs/52590358195)). It retrieved 67 vintages for each SLOOS series, from 2010-04-20 through 2026-11-02. Internal vintage-matrix checks found zero mismatches across 15,276 SLOOS observation-vintage cells.
+
+The point-in-time event diagnostic is complete. The small-firm quarter-over-quarter change showed nominal pooled separation, but the result did not survive Holm adjustment and was near random in within-era comparisons. The existing matched-control sample has complete post-vintage coverage for only four early-entry events. **No SLOOS overlay or portfolio challenger is advanced.**
+
+Full outcome report: [SLOOS point-in-time credit-supply outcome check](SLOOS_PIT_CREDIT_SUPPLY_OUTCOME_CHECK_2026-12-29.md).
 
 Candidate A and Candidate B remain frozen and unchanged.
