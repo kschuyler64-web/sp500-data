@@ -40,6 +40,10 @@ specs={
  "QQQ_minus_SPY_MFI14":("qqq_minus_spy_mfi14",0.0,1,0.0),
  "QQQ_minus_SPY_OBV_slope20":("qqq_minus_spy_obv_slope20_norm",0.0,1,0.0),
 }
+panel["trin_sp500_5d_change5"]=panel.trin_sp500_5d-panel.trin_sp500_5d.shift(5)
+panel["trin_sp500_5d_change10"]=panel.trin_sp500_5d-panel.trin_sp500_5d.shift(10)
+specs["constituent_TRIN_5d_change5"]=("trin_sp500_5d_change5",0.0,-1,0.0)
+specs["constituent_TRIN_5d_change10"]=("trin_sp500_5d_change10",0.0,-1,0.0)
 # Trailing percentile ranks for a few leading indicators, fixed 60/40 bands.
 for name in ["constituent_net_volume_share_5d","constituent_up_down_ratio_5d",
              "constituent_up_volume_share_5d","QQQ_minus_SPY_CMF20","QQQ_minus_SPY_MFI14"]:
@@ -124,6 +128,10 @@ pairs=[
  ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,1,"SPY_MFI14","spy_mfi14",50.0,1),
  ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_CMF20","spy_cmf20",0.0,1),
  ("constituent_TRIN_5d","trin_sp500_5d",1.0,-1,"SPY_MFI14","spy_mfi14",50.0,1),
+ ("constituent_TRIN_5d_change5","trin_sp500_5d_change5",0.0,-1,"SPY_CMF20","spy_cmf20",0.0,1),
+ ("constituent_TRIN_5d_change5","trin_sp500_5d_change5",0.0,-1,"SPY_MFI14","spy_mfi14",50.0,1),
+ ("constituent_TRIN_5d_change5","trin_sp500_5d_change5",0.0,-1,"QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,1),
+ ("constituent_TRIN_5d_change5","trin_sp500_5d_change5",0.0,-1,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0,1),
  ("QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,1,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0,1),
 ]
 pr=[]
