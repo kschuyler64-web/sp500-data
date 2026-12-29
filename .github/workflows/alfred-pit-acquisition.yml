@@ -1,0 +1,75 @@
+name: ALFRED Point-in-Time Credit Stress Acquisition
+
+on:
+  push:
+    branches:
+      - research/ai-discretionary-candidate-c-charter-2026-12-29
+    paths:
+      - ".github/workflows/alfred-pit-acquisition.yml"
+      - "research/ai_discretionary_candidate_c/acquire_alfred_vintages.py"
+      - "research/ai_discretionary_candidate_c/build_alfred_pit_event_features.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  acquire-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/ai-discretionary-candidate-c-charter-2026-12-29
+
+      - name: Acquire ALFRED listed vintages
+        run: |
+          python -m pip install --disable-pip-version-check requests pandas numpy
+          python research/ai_discretionary_candidate_c/acquire_alfred_vintages.py
+
+      - name: Download frozen A/B event ledger artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: settled-ab-event-centered-money-flow
+          path: input/event_artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52577815202
+
+      - name: Stage point-in-time series and event ledger
+        run: |
+          mkdir -p input/alfred_realtime output
+          cp output/alfred_acquired/NFCI.txt input/alfred_realtime/NFCI.txt
+          cp output/alfred_acquired/KCFSI.txt input/alfred_realtime/KCFSI.txt
+          EVENT_FILE="$(find input/event_artifact -type f -name event_ledger.csv -print -quit)"
+          MATCH_FILE="$(find input/event_artifact -type f -name state_matched_control_dates.csv -print -quit)"
+          test -n "$EVENT_FILE"
+          test -n "$MATCH_FILE"
+          cp "$EVENT_FILE" output/event_ledger.csv
+          cp "$MATCH_FILE" output/state_matched_control_dates.csv
+          echo "Event ledger: $EVENT_FILE"
+          echo "Matched controls: $MATCH_FILE"
+          python - <<'PY'
+          import pandas as pd
+          for p in ["input/alfred_realtime/NFCI.txt", "input/alfred_realtime/KCFSI.txt"]:
+              d = pd.read_csv(p, sep="\\t")
+              assert list(d.columns) == ["observation_date", "value", "realtime_start_date", "realtime_end_date"]
+              assert d.observation_date.notna().all()
+              assert d.realtime_start_date.notna().all()
+              assert d.duplicated(["observation_date", "realtime_start_date"]).sum() == 0
+              print(p, "rows=", len(d), "first=", d.realtime_start_date.min(), "last=", d.realtime_start_date.max())
+          PY
+
+      - name: Build point-in-time event features
+        run: python research/ai_discretionary_candidate_c/build_alfred_pit_event_features.py
+
+      - name: Upload ALFRED raw vintages and event diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: alfred-pit-credit-stress-diagnostic
+          path: |
+            output/alfred_acquired/
+            output/alfred_pit_event_features.csv
+            output/alfred_pit_coverage_summary.csv
+          retention-days: 90
