@@ -1,7 +1,7 @@
 # Corrected Event-Centered Money-Flow Results — Settled Candidates A & B
 **Date:** 2026-12-29  
 **Status:** Corrected pre-signal screening; portfolio-level testing remains pending.  
-**Completed workflow:** [Run 52569100703](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569100703)  
+**Completed workflow:** [Run 52569809873](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569809873)  
 **Current rerun with refined persistence output:** [Run 52569809873](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569809873)
 
 ## 1. Timing audit and correction
@@ -122,11 +122,31 @@ This is the clearest initial screen: constituent breadth plus SPY flow may add c
 
 The first persistence pass asked whether a condition appeared at least once during D-20 through D-1. Many signals were already present at the start of that window, and some also appeared in controls. That "ever in the window" measure is not a useful timing rule by itself.
 
-The refined script now reports both:
-- any three-session persistent signal during D-20..D-1; and
-- a three-session condition still active at D-1, with the latest run's lead to the candidate signal.
+The refined test requires a condition to hold for three consecutive sessions and separately reports whether that three-session condition is still active at D-1. The D-1-active rates below are the more useful timing measure.
 
-The refined workflow run is the current authoritative output for these timing columns. The main interpretation will rely on the D-1-active rate and matched-control lift, not on the earliest occurrence alone.
+| Event type | Three-session condition active at D-1 | Matched controls | Lift |
+|---|---|---|---:|
+| Early entry | Constituent up/down-volume ratio 5-day trailing rank: 72.2% | 22.2% | **+50.0 pp** |
+| Early entry | Constituent up-volume share (5-day): 63.9% | 16.7% | **+47.2 pp** |
+| Early entry | Constituent net-volume share (5-day): 63.9% | 22.2% | **+41.7 pp** |
+| Early entry | Advancer/decliner count ratio (5-day): 55.6% | 18.3% | +37.2 pp |
+| Reversal exit | Best individual: QQQ-minus-SPY MFI trailing rank | 51.9% | 37.0% | +14.8 pp |
+| Monthly defensive | Best individual: constituent up-volume share trailing rank | 38.1% | 21.0% | +17.1 pp |
+| Monthly risk-on | SPY OBV slope (20-day) | 80.0% | 52.0% | +28.0 pp |
+| QQQ leadership entry | QQQ-minus-SPY CMF(20) | 100.0% | 35.0% | **+65.0 pp** |
+| QQQ leadership entry | QQQ-minus-SPY MFI(14) | 77.8% | 39.4% | +38.3 pp |
+| QQQ leadership exit | QQQ-minus-SPY MFI(14) | 100.0% | 26.7% | **+73.3 pp** |
+| QQQ leadership exit | QQQ-minus-SPY CMF(20) | 87.5% | 30.8% | **+56.7 pp** |
+
+For the leading pair confirmations, the three-session condition was still active at D-1 in:
+- Early entry: constituent net-volume share + SPY MFI, 22.2% versus 10.0% controls; constituent net-volume share + SPY CMF, 22.2% versus 10.6%.
+- Reversal exit: the same pairs were less common than controls (7.4% versus 17.8%; 0.0% versus 16.3%).
+- Monthly defensive: both pairs were less common than controls (19.0% versus 35.2% and 36.2%).
+- Monthly risk-on: net-volume share + CMF was 60.0% versus 42.0%.
+- QQQ leadership entry: QQQ-relative CMF + MFI was 77.8% versus 21.7%.
+- QQQ leadership exit: QQQ-relative CMF + MFI was 87.5% versus 11.7%.
+
+When a condition remained active at D-1, the latest three-session run necessarily ended at D-1 (one session before the candidate signal close). The earliest persistent occurrence often began much earlier in the 20-session window; that is not evidence of a precise 20-day lead. The useful observation is whether the condition remains active immediately before the signal and is uncommon in matched controls.
 
 ## 9. Current screening judgment and next tests
 
