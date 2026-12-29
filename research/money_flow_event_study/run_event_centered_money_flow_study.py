@@ -154,7 +154,8 @@ adjcol="adj_close" if "adj_close" in px.columns else "close"
 etf_month=px[px.ticker.isin(["SPY","XLU","QQQ"])].pivot(index="date",columns="ticker",values=adjcol).sort_index()
 months=etf_month.resample("ME").last().dropna(subset=["SPY","XLU","QQQ"])
 ratio=months.SPY/months.XLU
-risk_on=(ratio/ratio.shift(10)-1)>0
+ratio_mom_10m=ratio/ratio.shift(10)-1
+risk_on=ratio_mom_10m>0
 def wilder_rsi(s,n=14):
     s=s.dropna(); d=s.diff(); up=d.clip(lower=0); dn=(-d).clip(lower=0)
     out=pd.Series(np.nan,index=s.index,dtype=float)
@@ -170,6 +171,7 @@ rsi_spy=wilder_rsi(months.SPY,14); rsi_qqq=wilder_rsi(months.QQQ,14)
 qqq_lead=rsi_qqq>rsi_spy
 calendar=pd.DatetimeIndex(sorted(px.date.unique()))
 month_last_dates=pd.Series(etf_month.index,index=etf_month.index.to_period("M")).groupby(level=0).max()
+monthly_context_rows=[]
 for k,month_end in enumerate(months.index):
     if k==0: continue
     period=month_end.to_period("M")
@@ -177,6 +179,11 @@ for k,month_end in enumerate(months.index):
     nxt=calendar[calendar>signal_day]
     if len(nxt)==0: continue
     execution=nxt[0]
+    monthly_context_rows.append({"signal_date":signal_day,"execution_date":execution,
+        "monthly_ratio_mom_10m":ratio_mom_10m.iloc[k],
+        "monthly_base_risk_on":risk_on.iloc[k],
+        "monthly_qqq_rsi_spread":rsi_qqq.iloc[k]-rsi_spy.iloc[k],
+        "monthly_qqq_lead":qqq_lead.iloc[k]})
     if pd.notna(risk_on.iloc[k]) and pd.notna(risk_on.iloc[k-1]) and bool(risk_on.iloc[k])!=bool(risk_on.iloc[k-1]):
         for model in ["A","B"]:
             events.append(dict(model=model,event_type="monthly_risk_on" if bool(risk_on.iloc[k]) else "monthly_defensive",
@@ -184,6 +191,16 @@ for k,month_end in enumerate(months.index):
     if bool(risk_on.iloc[k]) and pd.notna(qqq_lead.iloc[k]) and pd.notna(qqq_lead.iloc[k-1]) and bool(qqq_lead.iloc[k])!=bool(qqq_lead.iloc[k-1]):
         events.append(dict(model="B",event_type="QQQ_leadership_entry" if bool(qqq_lead.iloc[k]) else "QQQ_leadership_exit",
                            signal_date=signal_day,execution_date=execution,signal_source="monthly_14m_Wilder_RSI",details=""))
+# Map completed-month context forward only from the next eligible session open.
+mcx=pd.DataFrame(monthly_context_rows).sort_values("execution_date").reset_index(drop=True)
+daily_ctx=pd.DataFrame(index=calendar,columns=["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"])
+for i,row in mcx.iterrows():
+    start=pd.Timestamp(row.execution_date)
+    end=pd.Timestamp(mcx.iloc[i+1].execution_date) if i+1<len(mcx) else calendar[-1]+pd.Timedelta(days=1)
+    idx=calendar[(calendar>=start)&(calendar<end)]
+    daily_ctx.loc[idx,["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"]]=[
+        row.monthly_ratio_mom_10m,row.monthly_base_risk_on,row.monthly_qqq_rsi_spread,row.monthly_qqq_lead]
+feat=feat.join(daily_ctx.reindex(feat.index),how="left")
 ledger=pd.DataFrame(events).drop_duplicates(["model","event_type","signal_date","execution_date"]).sort_values(["signal_date","model","event_type"])
 ledger.to_csv(O/"event_ledger.csv",index=False)
 # Full daily feature panel enables matched non-event controls and lead-time analysis.
