@@ -78,23 +78,30 @@ AUC is oriented in the hypothesized direction: improving flow for bullish transi
 | Event type | Strongest isolated features | AUC |
 |---|---|---:|
 | Early-entry trigger (36) | Constituent up-volume share (5-day) | 0.832 |
+|  | S&P 500 constituent TRIN (10-day) | 0.718 |
 |  | Constituent net-advancer share (5-day) | 0.826 |
 |  | Constituent up/down-volume ratio (5-day) | 0.819 |
 |  | Constituent net-volume share (5-day) | 0.819 |
 |  | Advancer/decliner count ratio (5-day) | 0.812 |
 | Reversal exit (27) | SPY CMF(20) | 0.682 |
+|  | S&P 500 constituent TRIN (5-day change over 5 sessions) | 0.676 |
 |  | Constituent cumulative-flow slope (20-day) | 0.632 |
 | Monthly defensive (21) | Best tested feature: constituent up/down-volume ratio change | 0.608 |
+|  | S&P 500 constituent TRIN (5-day change over 5 sessions) | 0.565 |
 | Monthly risk-on (20 matched) | QQQ-minus-SPY MFI(14), 5-day change | 0.722 |
+|  | S&P 500 constituent TRIN (5-day level) | 0.688 |
 |  | QQQ-minus-SPY CMF(20), 5-day change | 0.680 |
 |  | QQQ-minus-SPY OBV slope, 5-day change | 0.678 |
 | QQQ leadership entry (9) | QQQ-minus-SPY CMF(20) | 0.889 |
+|  | S&P 500 constituent TRIN (5-day change over 5 sessions) | 0.716 |
 |  | QQQ-minus-SPY MFI(14) | 0.864 |
 | QQQ leadership exit (8) | QQQ-minus-SPY MFI(14) | 0.969 |
+|  | S&P 500 constituent TRIN (5-day level) | 0.906 |
+|  | S&P 500 constituent TRIN (5-day change over 5 sessions) | 0.875 |
 |  | QQQ-minus-SPY CMF(20) | 0.922 |
 |  | QQQ-minus-SPY OBV slope | 0.906 |
 
-The 252-session trailing percentile ranks were also tested using fixed 60th/40th percentile directional bands. They often rank well around QQQ transitions, but the 8–9-event samples make extreme AUCs unstable. No thresholds were optimized.
+The TRIN composite is derived from the same constituent advance/decline and up/down-volume inputs, so it is a compact breadth composite rather than an independent data source. Its short-term change is notable around reversal exits, while its level has moderate value around risk-on and early-entry events. The 252-session trailing percentile ranks were also tested using fixed 60th/40th percentile directional bands. They often rank well around QQQ transitions, but the 8–9-event samples make extreme AUCs unstable. No thresholds were optimized.
 
 ### True divergence tests
 
@@ -107,14 +114,17 @@ Thresholds were neutral and prespecified (net-volume share / CMF / OBV above or 
 | Event type | Pair | Event rate | Matched-control rate | Difference |
 |---|---|---:|---:|---:|
 | Early entry | Constituent net-volume share + SPY CMF(20) | 52.8% | 21.7% | **+31.1 pp** |
+| Early entry | Constituent TRIN (5-day) + SPY CMF(20) | 30.6% | 10.0% | +20.6 pp |
 | Early entry | Constituent net-volume share + SPY MFI(14) | 41.7% | 16.1% | **+25.6 pp** |
 | Early entry | SPY CMF(20) + SPY MFI(14) | 38.9% | 14.4% | +24.4 pp |
 | Reversal exit | Constituent net-volume share + SPY CMF(20) | 7.4% | 32.6% | -25.2 pp |
 | Reversal exit | Constituent net-volume share + SPY MFI(14) | 14.8% | 32.6% | -17.8 pp |
 | Monthly defensive | Constituent net-volume share + SPY MFI(14) | 28.6% | 51.4% | -22.9 pp |
 | Monthly risk-on | Up/down-volume ratio + SPY OBV slope | 80.0% | 57.0% | +23.0 pp |
+| Monthly risk-on | Constituent TRIN (5-day) + SPY CMF(20) | 40.0% | 19.0% | +21.0 pp |
 | QQQ leadership entry | QQQ-minus-SPY CMF(20) + MFI(14) | 88.9% | 30.6% | **+58.3 pp** |
 | QQQ leadership exit | QQQ-minus-SPY CMF(20) + MFI(14) | 87.5% | 16.7% | **+70.8 pp** |
+| QQQ leadership exit | Constituent TRIN (5-day) + SPY MFI(14) | 50.0% | 30.0% | +20.0 pp |
 
 This is the clearest initial screen: constituent breadth plus SPY flow may add confirmation around Candidate A early entries; the QQQ-relative CMF/MFI pair strongly distinguishes Candidate B leadership changes. These findings still require persistence and portfolio-level testing.
 
@@ -127,15 +137,20 @@ The refined test requires a condition to hold for three consecutive sessions and
 | Event type | Three-session condition active at D-1 | Matched controls | Lift |
 |---|---|---|---:|
 | Early entry | Constituent up/down-volume ratio 5-day trailing rank: 72.2% | 22.2% | **+50.0 pp** |
+| Early entry | Constituent TRIN (10-day) | 19.4% | 1.1% | +18.3 pp |
 | Early entry | Constituent up-volume share (5-day): 63.9% | 16.7% | **+47.2 pp** |
 | Early entry | Constituent net-volume share (5-day): 63.9% | 22.2% | **+41.7 pp** |
 | Early entry | Advancer/decliner count ratio (5-day): 55.6% | 18.3% | +37.2 pp |
 | Reversal exit | Best individual: QQQ-minus-SPY MFI trailing rank | 51.9% | 37.0% | +14.8 pp |
+| Reversal exit | Constituent TRIN (5-day change over 5 sessions) | 40.7% | 11.1% | **+29.6 pp** |
 | Monthly defensive | Best individual: constituent up-volume share trailing rank | 38.1% | 21.0% | +17.1 pp |
 | Monthly risk-on | SPY OBV slope (20-day) | 80.0% | 52.0% | +28.0 pp |
+| Monthly risk-on | Constituent TRIN (10-day) | 25.0% | 14.0% | +11.0 pp |
 | QQQ leadership entry | QQQ-minus-SPY CMF(20) | 100.0% | 35.0% | **+65.0 pp** |
+| QQQ leadership entry | Constituent TRIN (5-day) | 33.3% | 13.3% | +20.0 pp |
 | QQQ leadership entry | QQQ-minus-SPY MFI(14) | 77.8% | 39.4% | +38.3 pp |
 | QQQ leadership exit | QQQ-minus-SPY MFI(14) | 100.0% | 26.7% | **+73.3 pp** |
+| QQQ leadership exit | Constituent TRIN (5-day change over 5 sessions) | 87.5% | 14.2% | **+73.3 pp** |
 | QQQ leadership exit | QQQ-minus-SPY CMF(20) | 87.5% | 30.8% | **+56.7 pp** |
 
 For the leading pair confirmations, the three-session condition was still active at D-1 in:
