@@ -13,7 +13,7 @@ ledger=pd.read_csv(O/"event_ledger.csv",parse_dates=["signal_date","execution_da
 matched=pd.read_csv(O/"state_matched_control_dates.csv",parse_dates=["signal_date","control_date"])
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].copy()
 events=events.drop_duplicates(["model","event_type","signal_date"])
 dates=panel.index
 events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
@@ -74,7 +74,7 @@ for e in events.itertuples():
     if m.empty: continue
     ctrl_rows=panel.reindex(pd.to_datetime(m.control_date))
     ctrl=ctrl_rows.mean(numeric_only=True)
-    direction=1 if e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"] else -1
+    direction=1 if e.event_type in ["entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry","B_monthly_risk_on_QQQ"] else -1
     for name,(col,center) in base.items():
         evv=pd.to_numeric(pd.Series([evrow.get(col)]),errors="coerce").iloc[0]
         cv=pd.to_numeric(ctrl_rows[col],errors="coerce").mean()
