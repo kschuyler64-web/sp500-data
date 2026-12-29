@@ -153,7 +153,7 @@ def main():
     session = requests.Session()
     session.headers.update(HEADERS)
     results = []
-    for series in ("NFCI", "KCFSI"):
+    for series in ("NFCI", "KCFSI", "DRTSCILM", "DRTSCIS"):
         results.append(acquire_series(session, series))
         time.sleep(DELAY_SECONDS)
     manifest = {
