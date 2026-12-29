@@ -27,6 +27,8 @@ def clean_controls(e):
 # Fixed thresholds only. These are selected from the 20-session screen, not re-optimized.
 specs={
  "constituent_net_volume_share_5d":("net_volume_share_5d",0.0,1,0.0),
+ "constituent_TRIN_5d":("trin_sp500_5d",1.0,-1,0.0),
+ "constituent_TRIN_10d":("trin_sp500_10d",1.0,-1,0.0),
  "constituent_up_down_ratio_5d":("up_down_ratio_5d",1.0,1,0.0),
  "constituent_adv_dec_ratio_5d":("adv_dec_ratio_5d",1.0,1,0.0),
  "constituent_up_volume_share_5d":("up_volume_share_5d",0.5,1,0.0),
@@ -120,6 +122,8 @@ pd.DataFrame(summary).to_csv(O/"lead_time_60_session_tests.csv",index=False)
 pairs=[
  ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,"SPY_CMF20","spy_cmf20",0.0),
  ("constituent_net_volume_share_5d","net_volume_share_5d",0.0,"SPY_MFI14","spy_mfi14",50.0),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,"SPY_CMF20","spy_cmf20",0.0),
+ ("constituent_TRIN_5d","trin_sp500_5d",1.0,"SPY_MFI14","spy_mfi14",50.0),
  ("QQQ_minus_SPY_CMF20","qqq_minus_spy_cmf20",0.0,"QQQ_minus_SPY_MFI14","qqq_minus_spy_mfi14",0.0),
 ]
 pr=[]
