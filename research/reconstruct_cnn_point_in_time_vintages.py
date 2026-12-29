@@ -79,7 +79,7 @@ def main():
         raise RuntimeError("No usable CNN archive snapshots found in Git history")
 
     cal = mcal.get_calendar("NYSE")
-    schedule = cal.schedule(start_date=START, end_date=END)
+    schedule = cal.schedule(start_date=START, end_date=(pd.Timestamp(END) + pd.Timedelta(days=10)).date().isoformat())
     sessions = pd.DataFrame({
         "session_date": pd.to_datetime(schedule.index).tz_localize(None).normalize(),
         "market_close_utc": pd.to_datetime(schedule.market_close, utc=True).to_numpy(),
