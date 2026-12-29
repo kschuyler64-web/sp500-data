@@ -414,3 +414,8 @@ Final successful workflow: https://github.com/kschuyler64-web/sp500-data/actions
 Artifact ID: 18169277808 (full event data, feature panels, test outputs and daily challenger allocations; retained by GitHub for 90 days).
 
 Baseline challenger-engine results are close to, but do not replace, the December 10 reported settled-candidate figures. The control register remains authoritative. All portfolio comparisons above are within the same recovered data/state engine.
+
+
+Permanent result tables added:
+- research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_METRICS_2026-12-29.csv
+- research/money_flow_event_study/MONEY_FLOW_FORWARD_RETURN_SUMMARY_20D_2026-12-29.csv
