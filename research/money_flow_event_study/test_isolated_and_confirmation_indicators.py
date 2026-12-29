@@ -16,7 +16,7 @@ events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
               ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].copy()
 events=events.drop_duplicates(["model","event_type","signal_date"])
 dates=panel.index
-events["panel_date"]=[dates[dates<=d][-1] if (dates<=d).any() else pd.NaT for d in events.signal_date]
+events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
 events=events.dropna(subset=["panel_date"]).copy()
 # Independent indicators; no composite is allowed to contain two near-duplicates from the same formula family.
 base={
