@@ -146,28 +146,31 @@ for e in events.itertuples():
     if controls.empty: continue
     for a,ca,ta,pa,b,cb,tb,pb in pair_specs:
         if (a.startswith("QQQ_") or b.startswith("QQQ_")) and not e.event_type.startswith("QQQ_leadership"): continue
-        def both_hit(d):
+        def both_stats(d):
             w=window(pd.Timestamp(d))
             xa=pd.to_numeric(panel.reindex(w)[ca],errors="coerce").to_numpy(dtype=float)
             xb=pd.to_numeric(panel.reindex(w)[cb],errors="coerce").to_numpy(dtype=float)
             sa=(xa-ta)*direction(e.event_type)*pa>0
             sb=(xb-tb)*direction(e.event_type)*pb>0
             ok=np.isfinite(xa)&np.isfinite(xb)&sa&sb
-            run=0
-            for v in ok:
-                run=run+1 if v else 0
-                if run>=3:return True
-            return False
+            return run_stats(ok)
+        eh,efirst,ecurrent,elatest=both_stats(e.panel_date)
+        cs=[both_stats(d) for d in controls.control_date]
         pairout.append({"event_type":e.event_type,"pair":a+" + "+b,"signal_date":e.signal_date,
-                        "event_hit":both_hit(e.panel_date),
-                        "control_hit_rate":np.mean([both_hit(d) for d in controls.control_date]),
+                        "event_hit":eh,"event_current_3day_hit":ecurrent,
+                        "event_latest_run_lead_sessions":elatest,
+                        "control_hit_rate":np.mean([x[0] for x in cs]),
+                        "control_current_3day_rate":np.mean([x[2] for x in cs]),
                         "control_n":len(controls)})
 po=pd.DataFrame(pairout)
 summ=[]
 for (typ,pair),g in po.groupby(["event_type","pair"]):
     summ.append({"event_type":typ,"pair":pair,"events":len(g),
-                 "event_3day_confirmation_rate":g.event_hit.mean(),
-                 "matched_control_3day_confirmation_rate":g.control_hit_rate.mean(),
-                 "confirmation_lift":g.event_hit.mean()-g.control_hit_rate.mean()})
+                 "event_any_3day_confirmation_rate":g.event_hit.mean(),
+                 "matched_control_any_3day_confirmation_rate":g.control_hit_rate.mean(),
+                 "any_confirmation_lift":g.event_hit.mean()-g.control_hit_rate.mean(),
+                 "event_current_3day_confirmation_rate":g.event_current_3day_hit.mean(),
+                 "matched_control_current_3day_rate":g.control_current_3day_rate.mean(),
+                 "current_confirmation_lift":g.event_current_3day_hit.mean()-g.control_current_3day_rate.mean()})
 pd.DataFrame(summ).to_csv(O/"lead_time_confirmation_pair_tests.csv",index=False)
 print(json.dumps({"events":len(events),"indicator_tests":len(detail),"pair_tests":len(po)},indent=2))
