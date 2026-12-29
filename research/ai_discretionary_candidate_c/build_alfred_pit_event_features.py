@@ -6,6 +6,8 @@ Inputs:
   output/state_matched_control_dates.csv
   input/alfred_realtime/KCFSI.txt
   input/alfred_realtime/NFCI.txt
+  input/alfred_realtime/DRTSCILM.txt
+  input/alfred_realtime/DRTSCIS.txt
 
 The ALFRED files must be exported as "Observations by Real-Time Period".
 Expected columns are observation_date, value, realtime_start_date,
@@ -32,6 +34,8 @@ MATCHED = OUT / "state_matched_control_dates.csv"
 SERIES = {
     "KCFSI": ALFRED / "KCFSI.txt",
     "NFCI": ALFRED / "NFCI.txt",
+    "DRTSCILM": ALFRED / "DRTSCILM.txt",
+    "DRTSCIS": ALFRED / "DRTSCIS.txt",
 }
 
 def read_alfred(path: Path) -> pd.DataFrame:
@@ -82,9 +86,13 @@ def asof_vintage(df: pd.DataFrame, cutoff: pd.Timestamp) -> pd.DataFrame:
 def features_for(series: str, df: pd.DataFrame, cutoff: pd.Timestamp) -> dict:
     v = asof_vintage(df, cutoff)
     if v.empty:
-        horizons = (["change_1m", "change_3m", "change_6m"] if series == "KCFSI"
-                    else ["change_4w", "change_13w", "change_26w"])
-        keys = ["value", "obs_date", *horizons, "revision_age_days", "available"]
+        if series == "KCFSI":
+            horizons = ["change_1m", "change_3m", "change_6m"]
+        elif series == "NFCI":
+            horizons = ["change_4w", "change_13w", "change_26w"]
+        else:
+            horizons = ["change_1q", "change_4q"]
+        keys = ["value", "obs_date", *horizons, "observation_age_days", "available"]
         return {f"{series}_{k}": np.nan for k in keys}
     vals = v.set_index("observation_date")["value"].sort_index()
     latest_date = vals.index[-1]
@@ -92,12 +100,14 @@ def features_for(series: str, df: pd.DataFrame, cutoff: pd.Timestamp) -> dict:
     # Monthly KCFSI uses 1/3/6 observation lags; weekly NFCI uses 4/13/26.
     if series == "KCFSI":
         lag_labels = [(1, "change_1m"), (3, "change_3m"), (6, "change_6m")]
-    else:
+    elif series == "NFCI":
         lag_labels = [(4, "change_4w"), (13, "change_13w"), (26, "change_26w")]
+    else:
+        lag_labels = [(1, "change_1q"), (4, "change_4q")]
     out = {
         f"{series}_value": latest,
         f"{series}_obs_date": latest_date.date().isoformat(),
-        f"{series}_revision_age_days": int((cutoff - latest_date).days),
+        f"{series}_observation_age_days": int((cutoff - latest_date).days),
         f"{series}_available": True,
     }
     for lag, label in lag_labels:
@@ -113,8 +123,7 @@ def main():
         )
     ledger = pd.read_csv(LEDGER, parse_dates=["signal_date", "execution_date"])
     matched = pd.read_csv(MATCHED, parse_dates=["signal_date", "control_date"])
-    kc = read_alfred(SERIES["KCFSI"])
-    nf = read_alfred(SERIES["NFCI"])
+    data = {series: read_alfred(path) for series, path in SERIES.items()}
 
     event_rows = []
     # Match the canonical event IDs used by the state-matched control file.
@@ -135,8 +144,8 @@ def main():
             "decision_date": cutoff.date().isoformat(),
             "event_id": event_id_map.get(key, np.nan),
         }
-        row.update(features_for("KCFSI", kc, cutoff))
-        row.update(features_for("NFCI", nf, cutoff))
+        for series, df in data.items():
+            row.update(features_for(series, df, cutoff))
         event_rows.append(row)
 
     control_rows = []
@@ -159,12 +168,12 @@ def main():
     result.to_csv(OUT / "alfred_pit_event_features.csv", index=False)
 
     summary = []
-    for s in ["KCFSI", "NFCI"]:
+    for s, df in data.items():
         summary.append({
             "series": s,
-            "input_rows": len(kc if s == "KCFSI" else nf),
-            "first_vintage": (kc if s == "KCFSI" else nf).realtime_start_date.min().date(),
-            "last_vintage": (kc if s == "KCFSI" else nf).realtime_start_date.max().date(),
+            "input_rows": len(df),
+            "first_vintage": df.realtime_start_date.min().date(),
+            "last_vintage": df.realtime_start_date.max().date(),
             "event_rows_available": int(result.loc[result.record_type.eq("event"), f"{s}_available"].fillna(False).sum()),
             "control_rows_available": int(result.loc[result.record_type.eq("control"), f"{s}_available"].fillna(False).sum()),
         })
