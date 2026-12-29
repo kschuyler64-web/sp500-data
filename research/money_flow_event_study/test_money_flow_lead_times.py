@@ -11,7 +11,7 @@ ledger=pd.read_csv(O/"event_ledger.csv",parse_dates=["signal_date","execution_da
 matched=pd.read_csv(O/"state_matched_control_dates.csv",parse_dates=["signal_date","event_panel_date","control_date"])
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].copy()
 events=events.drop_duplicates(["model","event_type","signal_date"]).reset_index(drop=True)
 dates=panel.index
 events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
@@ -71,7 +71,7 @@ dynamic={
  "QQQ_AD_divergence_20":("qqq_ad_div_bull20","qqq_ad_div_bear20"),
  "QQQ_AD_divergence_60":("qqq_ad_div_bull60","qqq_ad_div_bear60"),
 }
-bull_types={"entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry"}
+bull_types={"entry_signal","monthly_risk_on","monthly_risk_on_override","QQQ_leadership_entry","B_monthly_risk_on_QQQ"}
 def direction(typ): return 1 if typ in bull_types else -1
 def window(date):
     p=dates.get_loc(date)
