@@ -143,7 +143,9 @@ for e in events.itertuples():
         def hit(r,key):
             col,cut=thresholds[key]
             val=pd.to_numeric(pd.Series([r.get(col)]),errors="coerce").iloc[0]
-            return bool(val>cut) if bullish else bool(val<cut)
+            polarity=-1 if "TRIN" in key else 1
+            direction=1 if bullish else -1
+            return bool((val-cut)*direction*polarity>0)
         ea,eb=hit(row,a),hit(row,b)
         controls_hit=[hit(r,a) and hit(r,b) for _,r in ctrl_rows.iterrows()]
         pair_rows.append({"event_type":e.event_type,"signal_date":e.signal_date,"pair":a+" + "+b,
