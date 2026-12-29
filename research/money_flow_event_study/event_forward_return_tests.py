@@ -68,7 +68,7 @@ def find_persistent_triggers(date,typ,conditions,n=60):
         exec_date=pd.Timestamp(dates[exec_pos]) if exec_pos<len(dates) else pd.NaT
         out[variant]={"triggered":True,"run_start_date":pd.Timestamp(w[start]),
                       "confirmation_date":confirm_date,"execution_date":exec_date,
-                      "lead_to_anchor_date_sessions":int(p-confirm+1),
+                      "lead_to_anchor_date_sessions":int(len(w)-confirm),
                       "left_censored":bool(start==0)}
     return out
 def total_return(asset,exec_date,h):
