@@ -139,7 +139,7 @@ for e in events.itertuples():
     controls=clean_controls(e)
     if controls.empty: continue
     for a,ca,ta,pa,b,cb,tb,pb in pairs:
-        if (a.startswith("QQQ_") or b.startswith("QQQ_")) and not e.event_type.startswith("QQQ_leadership"):continue
+        if (a.startswith("QQQ_") or b.startswith("QQQ_")) and not (e.event_type.startswith("QQQ_leadership") or e.event_type=="B_monthly_risk_on_QQQ"):continue
         def stats(d):
             w=window(pd.Timestamp(d))
             xa=pd.to_numeric(panel.reindex(w)[ca],errors="coerce").to_numpy(float)
