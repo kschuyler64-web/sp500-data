@@ -99,7 +99,7 @@ def indicators(g):
     g["ad_div_bear20"]=(g.close>=g.close.rolling(20).max())&(g.ad_line<g.ad_line.rolling(20).max())
     g["ad_div_bull20"]=(g.close<=g.close.rolling(20).min())&(g.ad_line>g.ad_line.rolling(20).min())
     return g
-etf=etf.groupby("ticker",group_keys=False).apply(indicators)
+etf=pd.concat([indicators(g) for _,g in etf.groupby("ticker")],ignore_index=True)
 wide={}
 for t in ["SPY","QQQ"]:
     x=etf[etf.ticker==t].set_index("date")
