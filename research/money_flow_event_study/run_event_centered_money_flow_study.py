@@ -201,6 +201,16 @@ for i,row in mcx.iterrows():
     daily_ctx.loc[idx,["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"]]=[
         row.monthly_ratio_mom_10m,row.monthly_base_risk_on,row.monthly_qqq_rsi_spread,row.monthly_qqq_lead]
 feat=feat.join(daily_ctx.reindex(feat.index),how="left")
+# Map completed-month context forward only from the next eligible session open.
+mcx=pd.DataFrame(monthly_context_rows).sort_values("execution_date").reset_index(drop=True)
+daily_ctx=pd.DataFrame(index=calendar,columns=["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"])
+for i,row in mcx.iterrows():
+    start=pd.Timestamp(row.execution_date)
+    end=pd.Timestamp(mcx.iloc[i+1].execution_date) if i+1<len(mcx) else calendar[-1]+pd.Timedelta(days=1)
+    idx=calendar[(calendar>=start)&(calendar<end)]
+    daily_ctx.loc[idx,["monthly_ratio_mom_10m","monthly_base_risk_on","monthly_qqq_rsi_spread","monthly_qqq_lead"]]=[
+        row.monthly_ratio_mom_10m,row.monthly_base_risk_on,row.monthly_qqq_rsi_spread,row.monthly_qqq_lead]
+feat=feat.join(daily_ctx.reindex(feat.index),how="left")
 ledger=pd.DataFrame(events).drop_duplicates(["model","event_type","signal_date","execution_date"]).sort_values(["signal_date","model","event_type"])
 ledger.to_csv(O/"event_ledger.csv",index=False)
 # Full daily feature panel enables matched non-event controls and lead-time analysis.
