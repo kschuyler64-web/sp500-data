@@ -17,7 +17,7 @@ events=events.drop_duplicates(["model","event_type","signal_date"]).reset_index(
 events["signal_date"]=pd.to_datetime(events.signal_date)
 # Feature values are measured at D-1, strictly before the signal close.
 dates=panel.index
-events["panel_date"]=[dates[dates<=d][-1] if (dates<=d).any() else pd.NaT for d in events.signal_date]
+events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
 events=events.dropna(subset=["panel_date"]).copy()
 events["event_id"]=np.arange(len(events))
 # No control observation may lie within 20 sessions of any event signal.
