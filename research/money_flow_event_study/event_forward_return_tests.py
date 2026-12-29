@@ -108,7 +108,7 @@ for spec in specs:
             for variant,sig in triggers.items():
                 base={"model":e.model,"event_type":typ,"signal_name":spec["name"],
                       "trigger_variant":variant,"candidate_signal_date":e.signal_date,
-                      "candidate_panel_date":e.panel_date,"sample_type":sample_type,
+                      "candidate_panel_date":e.panel_date,"sample_type":sample_type,"anchor_date":anchor,
                       "control_date":control_date,**sig}
                 details.append(base)
                 # A left-censored run began before the 60-session window; retain diagnostics but exclude returns.
