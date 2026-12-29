@@ -22,10 +22,11 @@ def main():
     (OUT/"SKEW_History.csv").write_bytes(raw)
     d=pd.read_csv(OUT/"SKEW_History.csv")
     d.columns=[c.strip().upper() for c in d.columns]
-    if not {"DATE","CLOSE"}.issubset(d.columns):
+    value_col = "SKEW" if "SKEW" in d.columns else "CLOSE" if "CLOSE" in d.columns else None
+    if "DATE" not in d.columns or value_col is None:
         raise ValueError(f"Unexpected SKEW CSV headers: {d.columns.tolist()}")
     d["DATE"]=pd.to_datetime(d["DATE"],errors="coerce")
-    d["SKEW"]=pd.to_numeric(d["CLOSE"],errors="coerce")
+    d["SKEW"]=pd.to_numeric(d[value_col],errors="coerce")
     d=d.dropna(subset=["DATE","SKEW"]).sort_values("DATE").reset_index(drop=True)
     if d.DATE.duplicated().any() or (d.SKEW<=0).any():
         raise ValueError("Duplicate dates or non-positive SKEW values")
