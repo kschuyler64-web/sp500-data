@@ -1,6 +1,6 @@
 # Money-Flow Research Plan for Settled Candidates A and B
 Date: 2026-12-29
-Status: Research protocol; no strategy changes authorized
+Status: Completed 2026-12-29; no strategy changes authorized
 
 ## Objective
 
@@ -96,3 +96,13 @@ The CNN extreme-fear early-entry assist remains an unresolved exploratory hypoth
 - Do not alter live allocation rules.
 - Do not publish or merge production data changes without explicit authorization.
 - Preserve raw inputs, hashes, scripts, feature definitions, coverage diagnostics, and result ledgers for reproducibility.
+
+
+## Final disposition — 2026-12-29
+
+The event-centered study, isolated indicator tests, state-matched confirmation pairs, persistence/lead-time tests, 60-session sensitivity tests, forward-return diagnostics, and bounded portfolio challengers are complete.
+
+No money-flow overlay produced a robust improvement in full-portfolio risk-adjusted performance. The predefined stop condition has been reached. Do not continue adding thresholds or combinations from this same indicator family. No Settled Candidate A/B rule or allocation was changed.
+
+Final results: research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_RESULTS_2026-12-29.md  
+Successful workflow: https://github.com/kschuyler64-web/sp500-data/actions/runs/52577815202
