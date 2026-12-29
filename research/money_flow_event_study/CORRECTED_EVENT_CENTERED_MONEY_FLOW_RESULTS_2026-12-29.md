@@ -1,0 +1,139 @@
+# Corrected Event-Centered Money-Flow Results — Settled Candidates A & B
+**Date:** 2026-12-29  
+**Status:** Corrected pre-signal screening; portfolio-level testing remains pending.  
+**Completed workflow:** [Run 52569100703](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569100703)  
+**Current rerun with refined persistence output:** [Run 52569809873](https://github.com/kschuyler64-web/sp500-data/actions/runs/52569809873)
+
+## 1. Timing audit and correction
+
+The first matched-control/AUC implementation accidentally selected signal-day close D instead of the strictly prior session D-1. Those first matched-control, AUC, and pair results are invalid and must not be used. The event-window extraction itself was correctly anchored D-20 through D-1. The corrected matched-control, isolated-indicator, and pair scripts now use dates strictly earlier than the signal date. The results below are based on that D-1 correction.
+
+No D or later price/volume observations are used as predictors. Signal-day close is retained separately for descriptive reference only.
+
+## 2. Event inventory
+
+| Decision type | Event observations |
+|---|---:|
+| Early-entry trigger | 36 |
+| Early-entry reversal | 27 |
+| Monthly transition to defensive | 21 |
+| Monthly transition to risk-on | 22 |
+| Monthly risk-on override | 9 |
+| Candidate B QQQ leadership entry | 9 |
+| Candidate B QQQ leadership exit | 8 |
+
+These are 132 event-type observations across 121 distinct signal dates. The 9 monthly overrides coincide with 9 monthly risk-on transition dates; two QQQ leadership changes also coincide with monthly risk-on dates. Common A/B SPY decisions are counted once for analysis, while Candidate B's QQQ switches are kept separate.
+
+## 3. Data coverage
+
+- 6,190,187 OHLCV rows across 1,050 tickers, 1990-01-02 through 2026-12-28.
+- SPY history in the selected source begins 1995-01-03.
+- 1,806 point-in-time membership intervals; median daily represented member count is 479, with 100% valid-return coverage among represented member rows. Missing constituents are not imputed.
+- Daily feature panel contains 8,072 dates.
+- Measures include constituent advancing/declining volume and counts, up/down-volume ratios, net-volume share, normalized cumulative net-volume flow, SPY CMF(20), MFI(14), OBV, true OBV/A-D divergences over 20/60 sessions, and QQQ-versus-SPY CMF/MFI/OBV flow measures.
+- A normalized 20-session A/D-line slope is mathematically identical to CMF(20) under the implementation's formula. It is not treated as an independent indicator or confirmation.
+- TRIN was not present in the repository's historical datasets or code. It was not included rather than delaying the main study to source a separate exchange-wide series.
+
+## 4. Controls
+
+The analysis uses two control designs.
+
+### General matched controls
+Five non-event dates per event where available (660 control observations), excluding the 20-session window around every signal. Controls are selected from the same five-year block and same SPY-above/below-200-day regime where enough observations exist, then matched on 20-session realized volatility and 20-session return.
+
+### Candidate-state-matched controls
+These are the more relevant incremental tests:
+
+- **Early-entry triggers:** other defensive, armed sessions, same SPY 200-day regime and same D-1 volatility-gate status, with nearest rebound from the tracked low, volatility, and return. 36 events / 180 controls.
+- **Reversal triggers:** other active early-entry sessions, same trend regime, matched on drawdown from the actual SPY entry fill, entry age, volatility, and return. 27 / 135.
+- **Monthly defensive:** same prior monthly risk-on state and nearby prior SPY/XLU ratio momentum; 21 events / 81 controls.
+- **Monthly risk-on:** same prior defensive state and nearby prior ratio momentum; 20 of 22 events found eligible controls / 84 controls.
+- **QQQ leadership entry/exit:** same prior risk-on state and same prior QQQ-leadership state, matched on prior monthly RSI spread, trend, volatility, and return; 9 / 35 and 8 / 34 respectively.
+
+The 9 monthly override observations are represented by the coincident monthly risk-on events rather than double-counted as a separate control group.
+
+## 5. Valid D-20-to-D-1 trajectory observations
+
+| Indicator trajectory | Event type | Moved in expected direction |
+|---|---|---:|
+| Constituent net-volume share (10-day) | Early entry | 78% |
+| Constituent up/down-volume ratio (10-day) | Early entry | 75% |
+| SPY MFI(14) | Early entry | 75% |
+| SPY CMF(20) | Early entry | 64% |
+| SPY OBV slope | Early entry | 69% |
+| SPY MFI(14) | Reversal exit | 22% |
+| SPY CMF(20) | Reversal exit | 37% |
+| SPY OBV slope | Reversal exit | 30% |
+| QQQ-minus-SPY CMF(20) | QQQ leadership entry | 100% |
+| QQQ-minus-SPY MFI(14) | QQQ leadership entry | 67% |
+| QQQ-minus-SPY CMF(20) | QQQ leadership exit | 100% |
+| QQQ-minus-SPY MFI(14) | QQQ leadership exit | 75% |
+
+The early-entry group generally shows improving breadth and flow before the candidate's trigger. The reversal group generally does not show broad money-flow deterioration; MFI and OBV often improve into the stop event. QQQ-relative CMF moves consistently with Candidate B's leadership transitions.
+
+## 6. Isolated indicators with candidate-state-matched controls
+
+AUC is oriented in the hypothesized direction: improving flow for bullish transitions and weakening flow for defensive/exit transitions. 0.50 indicates no separation. Values are screening statistics, not proof of causation.
+
+| Event type | Strongest isolated features | AUC |
+|---|---|---:|
+| Early-entry trigger (36) | Constituent up-volume share (5-day) | 0.832 |
+|  | Constituent net-advancer share (5-day) | 0.826 |
+|  | Constituent up/down-volume ratio (5-day) | 0.819 |
+|  | Constituent net-volume share (5-day) | 0.819 |
+|  | Advancer/decliner count ratio (5-day) | 0.812 |
+| Reversal exit (27) | SPY CMF(20) | 0.682 |
+|  | Constituent cumulative-flow slope (20-day) | 0.632 |
+| Monthly defensive (21) | Best tested feature: constituent up/down-volume ratio change | 0.608 |
+| Monthly risk-on (20 matched) | QQQ-minus-SPY MFI(14), 5-day change | 0.722 |
+|  | QQQ-minus-SPY CMF(20), 5-day change | 0.680 |
+|  | QQQ-minus-SPY OBV slope, 5-day change | 0.678 |
+| QQQ leadership entry (9) | QQQ-minus-SPY CMF(20) | 0.889 |
+|  | QQQ-minus-SPY MFI(14) | 0.864 |
+| QQQ leadership exit (8) | QQQ-minus-SPY MFI(14) | 0.969 |
+|  | QQQ-minus-SPY CMF(20) | 0.922 |
+|  | QQQ-minus-SPY OBV slope | 0.906 |
+
+The 252-session trailing percentile ranks were also tested using fixed 60th/40th percentile directional bands. They often rank well around QQQ transitions, but the 8–9-event samples make extreme AUCs unstable. No thresholds were optimized.
+
+### True divergence tests
+
+20- and 60-session OBV and A/D price/flow divergence flags, plus constituent cumulative-flow divergence at 20/60 sessions, were tested separately. They were infrequent and did not produce a robust, repeatable improvement over the level/slope indicators. The earlier A/D-slope/CMF duplicate was removed from the independent-feature set.
+
+## 7. Fixed-threshold confirmation pairs
+
+Thresholds were neutral and prespecified (net-volume share / CMF / OBV above or below zero; MFI above or below 50; up/down-volume ratio above or below 1). These are same-date D-1 confirmations, not optimized rules.
+
+| Event type | Pair | Event rate | Matched-control rate | Difference |
+|---|---|---:|---:|---:|
+| Early entry | Constituent net-volume share + SPY CMF(20) | 52.8% | 21.7% | **+31.1 pp** |
+| Early entry | Constituent net-volume share + SPY MFI(14) | 41.7% | 16.1% | **+25.6 pp** |
+| Early entry | SPY CMF(20) + SPY MFI(14) | 38.9% | 14.4% | +24.4 pp |
+| Reversal exit | Constituent net-volume share + SPY CMF(20) | 7.4% | 32.6% | -25.2 pp |
+| Reversal exit | Constituent net-volume share + SPY MFI(14) | 14.8% | 32.6% | -17.8 pp |
+| Monthly defensive | Constituent net-volume share + SPY MFI(14) | 28.6% | 51.4% | -22.9 pp |
+| Monthly risk-on | Up/down-volume ratio + SPY OBV slope | 80.0% | 57.0% | +23.0 pp |
+| QQQ leadership entry | QQQ-minus-SPY CMF(20) + MFI(14) | 88.9% | 30.6% | **+58.3 pp** |
+| QQQ leadership exit | QQQ-minus-SPY CMF(20) + MFI(14) | 87.5% | 16.7% | **+70.8 pp** |
+
+This is the clearest initial screen: constituent breadth plus SPY flow may add confirmation around Candidate A early entries; the QQQ-relative CMF/MFI pair strongly distinguishes Candidate B leadership changes. These findings still require persistence and portfolio-level testing.
+
+## 8. Three-session persistence and timing
+
+The first persistence pass asked whether a condition appeared at least once during D-20 through D-1. Many signals were already present at the start of that window, and some also appeared in controls. That "ever in the window" measure is not a useful timing rule by itself.
+
+The refined script now reports both:
+- any three-session persistent signal during D-20..D-1; and
+- a three-session condition still active at D-1, with the latest run's lead to the candidate signal.
+
+The refined workflow run is the current authoritative output for these timing columns. The main interpretation will rely on the D-1-active rate and matched-control lift, not on the earliest occurrence alone.
+
+## 9. Current screening judgment and next tests
+
+1. **Continue testing early-entry confirmation.** The strongest candidates are constituent net-volume share / up-volume share / advancer breadth paired with SPY CMF or MFI. Check whether three-session persistence remains active at D-1 and how often it appears in matched controls.
+2. **Do not add money-flow exit vetoes based on this evidence.** The broad flow indicators usually do not deteriorate into the early-entry reversal signal; the fixed pairs are less frequent at exits than in matched controls.
+3. **Continue conditional QQQ-relative testing.** QQQ-minus-SPY CMF/MFI are strong around leadership switches even after matching the prior RSI leadership state, but the sample remains small. Test whether the flow signals precede the RSI switch and add portfolio value.
+4. **Do not add a broad monthly defensive overlay yet.** The isolated measures and pairs do not show a reliable improvement.
+5. Only after the timing tests identify stable, persistent candidates should narrow challengers be run through the portfolio engine with the settled execution convention and 5 bps per traded side. Compare ending wealth, CAGR, Sharpe, max drawdown, turnover, false warnings, and missed recoveries.
+
+All reported tests are in-sample discovery screens with small event counts and multiple indicators. AUCs and confirmation lifts are not multiple-testing-adjusted and do not establish portfolio performance. No settled rule, allocation, or live candidate has been changed.
