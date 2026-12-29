@@ -82,10 +82,10 @@ def asof_vintage(df: pd.DataFrame, cutoff: pd.Timestamp) -> pd.DataFrame:
 def features_for(series: str, df: pd.DataFrame, cutoff: pd.Timestamp) -> dict:
     v = asof_vintage(df, cutoff)
     if v.empty:
-        return {f"{series}_{k}": np.nan for k in [
-            "value", "obs_date", "change_1", "change_3", "change_6",
-            "revision_age_days", "available"
-        ]}
+        horizons = (["change_1m", "change_3m", "change_6m"] if series == "KCFSI"
+                    else ["change_4w", "change_13w", "change_26w"])
+        keys = ["value", "obs_date", *horizons, "revision_age_days", "available"]
+        return {f"{series}_{k}": np.nan for k in keys}
     vals = v.set_index("observation_date")["value"].sort_index()
     latest_date = vals.index[-1]
     latest = float(vals.iloc[-1])
