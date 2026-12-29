@@ -29,7 +29,11 @@ jobs:
         run: |
           mkdir -p input output
           gh run download 49555504092 --repo kschuyler64-web/sp500-data \
-            --name client-ready-daily-allocation-report-49555504092 --dir input
+            --name client-ready-daily-allocation-report-49555504092 --dir input || { \
+              echo "gh run download failed; trying direct artifact endpoint"; \
+              gh api repos/kschuyler64-web/sp500-data/actions/artifacts/16886921269/zip > input/report.zip; \
+              unzip -o input/report.zip -d input; \
+            }
       - name: Retrieve current full OHLCV and point-in-time membership
         env:
           GH_TOKEN: \${{ github.token }}
