@@ -20,7 +20,7 @@ panel["qqq_lead_bool"]=panel.monthly_qqq_lead.map(as_bool)
 # Canonical signal rows: shared A/B allocation changes once, Candidate B QQQ switches separately.
 common=["entry_signal","exit_signal","monthly_defensive","monthly_risk_on","monthly_risk_on_override"]
 events=ledger[((ledger.model=="A")&ledger.event_type.isin(common))|
-              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit"]))].copy()
+              ((ledger.model=="B")&ledger.event_type.isin(["QQQ_leadership_entry","QQQ_leadership_exit","B_monthly_risk_on_QQQ"]))].copy()
 events=events.drop_duplicates(["model","event_type","signal_date"]).reset_index(drop=True)
 events["panel_date"]=[dates[dates<d][-1] if (dates<d).any() else pd.NaT for d in events.signal_date]
 events=events.dropna(subset=["panel_date"]).copy()
@@ -126,7 +126,7 @@ for me in month_ends:
     if len(pre): month_pre.append((pd.Timestamp(me),pre[-1]))
 month_pre=pd.DataFrame(month_pre,columns=["control_signal_date","control_date"])
 for e in events.itertuples():
-    if e.event_type not in ["monthly_defensive","monthly_risk_on","QQQ_leadership_entry","QQQ_leadership_exit"]: continue
+    if e.event_type not in ["monthly_defensive","monthly_risk_on","B_monthly_risk_on_QQQ","QQQ_leadership_entry","QQQ_leadership_exit"]: continue
     er=panel.loc[e.panel_date]; trend=int(er.trend); yb=(e.panel_date.year//5)*5
     candidates=month_pre.copy()
     candidates=candidates[~candidates.control_signal_date.apply(lambda d: bool(np.any(np.abs((events.signal_date-d).dt.days.values)<=20)))]
@@ -145,6 +145,16 @@ for e in events.itertuples():
         pool=panel.reindex(candidates.control_date).copy()
         pool.index=candidates.control_date
         pool=choose(pool,er,[("monthly_ratio_mom_10m",1.0),("spy_realized_vol20",0.5),("spy_close_ret20",0.25)])
+        cdates=pool.index
+    elif e.event_type=="B_monthly_risk_on_QQQ":
+        # Prior month was defensive; match the prior QQQ-lead state and both frozen monthly context variables.
+        prior_lead=as_bool(er.monthly_qqq_lead)
+        candidates=candidates[(candidates.state==False)&
+            (candidates.lead.map(lambda x: pd.notna(x) and bool(x)==prior_lead))]
+        pool=panel.reindex(candidates.control_date).copy()
+        pool.index=candidates.control_date
+        pool=choose(pool,er,[("monthly_ratio_mom_10m",1.0),("monthly_qqq_rsi_spread",1.0),
+                             ("spy_realized_vol20",0.5),("spy_close_ret20",0.25)])
         cdates=pool.index
     else:
         prior_lead=as_bool(er.monthly_qqq_lead)
