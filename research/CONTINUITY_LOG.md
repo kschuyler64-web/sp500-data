@@ -1232,3 +1232,23 @@ The final run after adding strategy identifiers to every distribution-entitlemen
 - 60-session strict-control sensitivity retained 29/36 early entries (102 controls), 12/27 reversals (17 controls), and 7/8 QQQ exits (16 controls). First persistent conditions often began 45–60 sessions before the event, suggesting persistent backdrop rather than precise fresh trigger; use 20-session state-matched D-1 tests as primary.
 - The latest rerun adds TRIN-change5 confirmation pairs with SPY CMF/MFI and QQQ-relative CMF/MFI, and extends TRIN-change lead-time analysis to 60 sessions. Await that run before finalizing these combinations.
 - Corrected report updated at research/money_flow_event_study/CORRECTED_EVENT_CENTERED_MONEY_FLOW_RESULTS_2026-12-29.md. No Settled Candidate A/B rule or live allocation changed.
+
+
+## 2026-12-29 — Event-centered money-flow testing and portfolio challengers completed
+
+Completed the event-centered money-flow investigation requested for Settled Candidates A and B. No settled rules or allocations were changed.
+
+- Final event ledger: 338 model-labelled rows, 121 distinct signal dates. Includes 36 shared early-entry executions, 27 reversals, 21 monthly defensive transitions, 22 monthly risk-on transitions, 10 Candidate B direct QQQ entries at monthly risk-on, 8 QQQ leadership entries and 7 QQQ leadership exits. Nine monthly override diagnostic records are retained.
+- Final data snapshot: 6,190,187 OHLCV rows, 1,050 tickers, 1,806 point-in-time membership intervals, 8,072 constituent-breadth dates, median 479 constituent rows/date, 100% valid-return coverage among observed member rows.
+- Tested 148 isolated feature variants, 78 state-matched confirmation-pair comparisons, 57 persistence/lead-time pair tests and 57 60-session pair tests. Features covered constituent volume breadth and cumulative net-volume flow, SPY CMF/MFI/OBV/A-D, QQQ-relative flow, 20/60-session divergences, ranks/changes, and the constituent-based TRIN proxy.
+- Event-forward diagnostics found positive conditional spreads for some signals, notably A early-entry up/down volume, A reversal TRIN change, A monthly risk-on TRIN10/up-down+OBV, and B direct QQQ-entry TRIN/net-volume/relative-flow signals. These are event-study findings, not portfolio improvements.
+- Full-period portfolio challengers were run from 2007-01-03 through 2026-12-28 (5,028 sessions), using adjusted open/close prices and 5 bps per traded side. Tested early-entry flow delay, TRIN early exit with and without TRIN re-entry, early monthly SPY/QQQ entries using TRIN, net-volume, OBV, and QQQ-relative CMF/MFI, plus limited combinations.
+- No overlay delivered robust improvement in CAGR, Sharpe and drawdown together. Small CAGR gains came with lower Sharpe, worse drawdown or materially higher turnover; most challengers reduced CAGR. The TRIN early-exit and re-entry variants were particularly poor at portfolio level.
+- Stop condition met: do not continue searching thresholds or combinations within this same money-flow indicator family. Reopen only for a genuinely new independent indicator/data source or materially different hypothesis.
+
+Final report: research/money_flow_event_study/MONEY_FLOW_PORTFOLIO_CHALLENGER_RESULTS_2026-12-29.md  
+Portfolio challenger script: research/money_flow_event_study/run_portfolio_challengers.py  
+Final successful workflow: https://github.com/kschuyler64-web/sp500-data/actions/runs/52577815202  
+Artifact ID: 18169277808 (full event data, feature panels, test outputs and daily challenger allocations; retained by GitHub for 90 days).
+
+Baseline challenger-engine results are close to, but do not replace, the December 10 reported settled-candidate figures. The control register remains authoritative. All portfolio comparisons above are within the same recovered data/state engine.
